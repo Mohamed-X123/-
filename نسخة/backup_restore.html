@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النسخ الاحتياطي والاستعادة</title>
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>
+        <script src="permissions.js"></script>
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #0b1f8b;
+            --accent-secondary: #0ea5e9;
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            direction: rtl;
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: var(--card-shadow);
+            animation: containerEntry 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        @keyframes containerEntry {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3));
+        }
+ 
+
+        p.subtitle {
+            text-align: center;
+             font-size: 1.2rem;
+            margin-bottom: 50px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) perspective(1000px) rotateX(2deg);
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 35px rgba(0, 242, 254, 0.15);
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+         }
+
+        .card p {
+             line-height: 1.6;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 20px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0f172a;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            filter: brightness(1.1);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 800;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .status-box.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-box.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .data-summary {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .data-summary h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+             text-align: right;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px;
+        }
+
+        .data-summary ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            list-style: none;
+        }
+
+        .data-summary li {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .data-summary li:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+        }
+
+        .data-summary li strong {
+
+            font-size: 1.1rem;
+            color: rgb(177, 7, 7);
+        }
+ 
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>💾 النسخ الاحتياطي والاستعادة</h1>
+        <p class="subtitle">قم بحماية بياناتك عن طريق حفظ نسخة احتياطية أو استعادتها عند الحاجة</p>
+
+        <!-- Auto-Backup Status Banner -->
+        <div id="autoBackupBanner" style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 20px; padding: 18px 24px; margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="font-size: 2.2rem;">⏰</span>
+                <div>
+                    <div style="font-weight: 900; font-size: 1.15rem;  ">نظام النسخ الاحتياطي التلقائي نشط (كل 30 دقيقة)</div>
+                    <div style="  font-size: 0.95rem;">يأخذ النظام نسخة شاملة لجميع بيانات السيستم تلقائياً كل نصف ساعة ويضعها في مجلد (النسخ) مع حذف القديم تلقائياً.</div>
+                </div>
+            </div>
+            <div id="latestBackupInfo" style="background: rgba(0, 0, 0, 0.35); padding: 10px 18px; border-radius: 12px; font-size: 0.95rem;  border: 1px solid rgba(0, 242, 254, 0.2); font-weight: bold;">
+                🔄 جاري فحص مجلد النسخ...
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Backup Section -->
+            <div class="card">
+                <h2>📥 حفظ نسخة احتياطية شاملة</h2>
+                <p>يتم أخذ نسخة كاملة لجميع بيانات السيستم (الفواتير، المنتجات، المصاريف، العملاء، السائقين، الإعدادات) وحفظها مباشرة في مجلد <strong>(النسخ)</strong> داخل السيستم مع تنزيل نسخة لجهازك.</p>
+                <button class="btn btn-primary" onclick="exportData()" id="btnExport">
+                    <i class="fa-solid fa-download"></i> أخذ وحفظ نسخة احتياطية الآن
+                </button>
+                <div id="exportStatus" class="status-box"></div>
+            </div>
+
+            <!-- Restore Section -->
+            <div class="card">
+                <h2>📤 استعادة نسخة سابقة</h2>
+                <p>قم باستعادة جميع البيانات من ملف نسخة احتياطية سابق.<br><span
+                        style="color: #ef4444; font-weight: bold;">تحذير: سيتم استبدال البيانات الحالية بالنسخة المستعادة!</span></p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn btn-primary" onclick="restoreLatestFromFolder()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white;">
+                        <i class="fa-solid fa-clock-rotate-left"></i> استعادة آخر نسخة من مجلد (النسخ)
+                    </button>
+
+                    <input type="file" id="fileInput" style="display: none;" accept=".json"
+                        onchange="importFromFile(event)">
+                    <button class="btn btn-success" onclick="document.getElementById('fileInput').click()">
+                        <i class="fa-solid fa-upload"></i> اختيار ملف نسخة احتياطية من الجهاز
+                    </button>
+                </div>
+                <div id="importStatus" class="status-box"></div>
+            </div>
+        </div>
+
+        <div class="data-summary">
+            <h3>📊 ملخص البيانات الحالية في النظام:</h3>
+            <ul id="summaryList">
+                <li>جاري التحميل...</li>
+            </ul>
+        </div>
+    </div>
+
+   
+
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('backup_restore');
+            }
+            if (window.DB) {
+                try {
+                    await DB.pull();
+                    await DB.pull('daily_closings');
+                    await DB.pull('invoices_archive');
+                    await DB.pull('expenses_archive');
+                } catch (e) {}
+            }
+            updateSummary();
+            checkLatestBackup();
+        });
+
+        // التحقق من آخر نسخة تم حفظها في مجلد النسخ (أوفلاين بالكامل)
+        async function checkLatestBackup() {
+            const infoEl = document.getElementById('latestBackupInfo');
+            if (!infoEl) return;
+
+            // 1. فحص عبر Electron مباشرة بدون أي شبكة
+            if (window.ElectronBridge && typeof window.ElectronBridge.getLatestBackup === 'function') {
+                try {
+                    const data = await window.ElectronBridge.getLatestBackup();
+                    if (data && data.exists) {
+                        const timeStr = data.metadata?.localDateTime || new Date(data.mtime).toLocaleString('ar-EG');
+                        infoEl.innerHTML = `📁 آخر نسخة في مجلد (النسخ): <br><span  >${timeStr}</span> (${data.sizeKB} KB)`;
+                        return;
+                    }
+                } catch(e) {}
+            }
+
+            // 2. فحص عبر السيرفر المحلي كـ fallback
+            try {
+                const res = await fetch('http://localhost:3001/api/backup/latest');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.exists) {
+                        const timeStr = data.metadata?.localDateTime || new Date(data.mtime).toLocaleString('ar-EG');
+                        infoEl.innerHTML = `📁 آخر نسخة في مجلد (النسخ): <br>${timeStr} (${data.sizeKB} KB)`;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            infoEl.innerHTML = `📁 مجلد النسخ: يعمل تلقائياً كل 30 دقيقة محلياً`;
+        }
+
+        function updateSummary() {
+            const list = document.getElementById('summaryList');
+            list.innerHTML = '';
+
+            const getCount = (key) => {
+                const raw = localStorage.getItem(key);
+                if (!raw) return 0;
+                try {
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed.length : (typeof parsed === 'object' ? Object.keys(parsed).length : 1);
+                } catch (e) {
+                    return 1;
+                }
+            };
+
+            const sections = [
+                {
+                    title: '1️⃣ المستخدمين والصلاحيات',
+                    details: `الموظفين:<strong>${getCount('pos_employees_data') || getCount('employees')}</strong>`
+                },
+                {
+                    title: '2️⃣ إدارة الوظائف',
+                    details: `الوظائف المسجلة: <strong>${getCount('jobs')}</strong>`
+                },
+                {
+                    title: '3️⃣ إدارة العمال',
+                    details: `العمال المسجلين: <strong>${getCount('workers')}</strong>`
+                },
+                {
+                    title: '4️⃣ المنتجات والأقسام',
+                    details: `المنتجات: <strong>${getCount('products')}</strong>`
+                },
+                {
+                    title: '5️⃣ المخازن والجرد والمشتريات',
+                    details: `سجلات حركة المخزن: <strong>${getCount('inventory_logs')}</strong> | سجلات المشتريات: <strong>${getCount('procurement_logs')}</strong> | إدارة المخزون: <strong>${localStorage.getItem('inventoryControlEnabled') === 'false' ? 'معطل' : 'نشط'}</strong>`
+                },
+                {
+                    title: '6️⃣ السائقين وبيانات التوصيل',
+                    details: `السائقين: <strong>${getCount('drivers')}</strong>`
+                },
+                {
+                    title: '7️⃣ إدارة الطباعة',
+                    details: `مواقع الطابعات: <strong>${getCount('printerLocations')}</strong> `
+                },
+                {
+                    title: '8️⃣ توجيه الطابعات',
+                    details: `قواعد التوجيه الذكية: <strong>${getCount('printRoutingRulesV2') || getCount('printRoutingRules')}</strong>`
+                },
+                {
+                    title: '9️⃣ إضافة الملاحظات',
+                    details: `الملاحظات السريعة: <strong>${getCount('quick_notes')}</strong>`
+                },
+                {
+                    title: '🔟 التقارير الشهرية وإغلاق اليومية',
+                    details: `إغلاقات الأيام: <strong>${getCount('daily_closings') || getCount('dailyClosings')}</strong> | أرشيف الفواتير: <strong>${getCount('invoices_archive')}</strong> | أرشيف المصاريف: <strong>${getCount('expenses_archive')}</strong>`
+                },
+                {
+                    title: '1️⃣1️⃣ سجل فواتير العميل',
+                    details: `العملاء: <strong>${getCount('clients')}</strong> `
+                },
+                {
+                    title: '1️⃣2️⃣ تسعير المناطق',
+                    details: `المناطق المسجلة: <strong>${getCount('area_pricing') || getCount('areaPricing')}</strong>`
+                },
+                {
+                    title: '1️⃣3️⃣ إدارة الصالات والطاولات',
+                    details: `الصالات: <strong>${getCount('restaurant_halls')}</strong> | الطاولات: <strong>${getCount('all_hall_tables') || getCount('hall_tables')}</strong>`
+                }
+            ];
+
+            sections.forEach(sec => {
+                const li = document.createElement('li');
+                li.style.display = 'flex';
+                li.style.flexDirection = 'column';
+                li.style.alignItems = 'flex-start';
+                li.style.gap = '6px';
+                li.style.padding = '14px 18px';
+                li.innerHTML = `
+                    <div style="font-weight: 800; color: linear-gradient(135deg, #fff, var(--accent-primary)); font-size: 1.2rem;">${sec.title}</div>
+                    <div style="color: linear-gradient(135deg, #fff, var(--accent-primary)); font-weight:bold; font-size: 1.05rem;">${sec.details}</div>
+                `;
+                list.appendChild(li);
+            });
+
+            const usedSpace = JSON.stringify(localStorage).length;
+            const liSize = document.createElement('li');
+            liSize.style.gridColumn = '1 / -1';
+            liSize.style.background = 'rgba(0, 242, 254, 0.1)';
+            liSize.style.border = '1px solid rgba(0, 242, 254, 0.3)';
+            liSize.style.display = 'flex';
+            liSize.style.justifyContent = 'space-between';
+            liSize.style.alignItems = 'center';
+            liSize.innerHTML = `<span>💾 إجمالي حجم البيانات المحفوظة محلياً:</span> <strong>${(usedSpace / 1024).toFixed(2)} KB</strong>`;
+            list.appendChild(liSize);
+        }
+
+        // أخذ وحفظ نسخة احتياطية شاملة (أوفلاين 100% بدون إنترنت)
+        async function exportData() {
+            const confirmed = await showPremiumConfirm('حفظ نسخة احتياطية شاملة', 'هل تود أخذ وحفظ نسخة احتياطية كاملة لجميع بيانات السيستم وحفظها في مجلد (النسخ)؟');
+            if (!confirmed) return;
+
+            const btn = document.getElementById('btnExport');
+            const statusDiv = document.getElementById('exportStatus');
+            statusDiv.style.display = 'none';
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري حفظ النسخة الاحتياطية...';
+
+                // جلب أحدث بيانات التقارير الشهرية والأرشيف من السيرفر إن وجد لضمان كمالها
+                try {
+                    const [closingsRes, invArchRes, expArchRes] = await Promise.all([
+                        fetch('http://localhost:3001/api/daily_closings').catch(() => null),
+                        fetch('http://localhost:3001/api/invoices_archive').catch(() => null),
+                        fetch('http://localhost:3001/api/expenses_archive').catch(() => null)
+                    ]);
+                    if (closingsRes && closingsRes.ok) {
+                        const d = await closingsRes.json();
+                        if (Array.isArray(d) && d.length > 0) localStorage.setItem('daily_closings', JSON.stringify(d));
+                    }
+                    if (invArchRes && invArchRes.ok) {
+                        const d = await invArchRes.json();
+                        if (Array.isArray(d) && d.length > 0) {
+                            const unrolled = d.map(r => {
+                                try {
+                                    const parsed = JSON.parse(r.invoice_data);
+                                    return { ...parsed, archiveDate: r.archiveDate || parsed.archiveDate || parsed.date, number: r.number || parsed.number };
+                                } catch(e) { return r; }
+                            });
+                            try { localStorage.setItem('invoices_archive', JSON.stringify(unrolled)); } catch(e) {}
+                        }
+                    }
+                    if (expArchRes && expArchRes.ok) {
+                        const d = await expArchRes.json();
+                        if (Array.isArray(d) && d.length > 0) {
+                            try { localStorage.setItem('expenses_archive', JSON.stringify(d)); } catch(e) {}
+                        }
+                    }
+                } catch(e) {}
+
+                // 1. جمع جميع بيانات localStorage محلياً
+                const localData = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    localData[k] = localStorage.getItem(k);
+                }
+
+                const parseSafe = (k) => {
+                    try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; }
+                };
+                const monthlyReportsData = {
+                    daily_closings: parseSafe('daily_closings'),
+                    invoices_archive: parseSafe('invoices_archive'),
+                    expenses_archive: parseSafe('expenses_archive'),
+                    current_invoices: parseSafe('invoices'),
+                    current_expenses: parseSafe('expenses')
+                };
+
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+                let defaultFilename = `Msaber_Backup_${dateStr}.json`;
+                let savedInFolder = false;
+
+                let fullObj = {
+                    metadata: {
+                        title: 'Msaber POS Full Offline Backup',
+                        version: '2.0',
+                        reason: 'manual_offline',
+                        timestamp: now.toISOString(),
+                        localDateTime: now.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }),
+                        monthlyReportsSummary: {
+                            dailyClosings: monthlyReportsData.daily_closings.length,
+                            invoicesArchive: monthlyReportsData.invoices_archive.length,
+                            expensesArchive: monthlyReportsData.expenses_archive.length
+                        }
+                    },
+                    monthly_reports_data: monthlyReportsData,
+                    localStorage: localData
+                };
+
+                // 2. محاولة الحفظ المباشر داخل مجلد (النسخ) عبر تطبيق الإنجاز Electron (أوفلاين 100% بدون نت أو سيرفر)
+                if (window.ElectronBridge && typeof window.ElectronBridge.saveBackup === 'function') {
+                    try {
+                        const elRes = await window.ElectronBridge.saveBackup(fullObj);
+                        if (elRes && elRes.success) {
+                            savedInFolder = true;
+                            if (elRes.filename) defaultFilename = elRes.filename;
+                        }
+                    } catch (e) {
+                        console.warn('Electron saveBackup fallback:', e);
+                    }
+                }
+
+                // 3. إذا لم نكن في Electron أو لم تكتمل، حفظ عبر السيرفر المحلي
+                if (!savedInFolder) {
+                    try {
+                        const res = await fetch('http://localhost:3001/api/backup/create', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ localStorageData: localData })
+                        });
+                        if (res.ok) {
+                            const result = await res.json();
+                            savedInFolder = true;
+                            if (result.filename) defaultFilename = result.filename;
+                            if (result.data) {
+                                fullObj = result.data;
+                                if (!fullObj.monthly_reports_data) fullObj.monthly_reports_data = monthlyReportsData;
+                            }
+                        }
+                    } catch (srvErr) {
+                        console.warn('Local server not reachable, continuing with local download:', srvErr.message);
+                    }
+                }
+
+                // 4. تنزيل نسخة لجهاز المستخدم في كل الأحوال (تنزيل محلي أوفلاين بدون نت)
+                try {
+                    const blob = new Blob([JSON.stringify(fullObj, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = defaultFilename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                } catch(e) {}
+
+                statusDiv.className = 'status-box success';
+                if (savedInFolder) {
+                    statusDiv.innerHTML = `✅ تم حفظ النسخة الاحتياطية بنجاح والأرشيف داخل مجلد <strong>(النسخ)</strong> باسم:<br><code>${defaultFilename}</code> وتنزيل نسخة لجهازك (محلياً 100% بدون إنترنت)!`;
+                } else {
+                    statusDiv.innerHTML = `✅ تم تنزيل النسخة الاحتياطية بنجاح والأرشيف باسم:<br><code>${defaultFilename}</code> (محلياً بدون إنترنت)!`;
+                }
+                statusDiv.style.display = 'block';
+
+                if (window.showPremiumAlert) {
+                    showPremiumAlert('✅ تم أخذ وحفظ النسخة الاحتياطية بنجاح !', 'success');
+                }
+                checkLatestBackup();
+
+            } catch (error) {
+                console.error(error);
+                statusDiv.className = 'status-box error';
+                statusDiv.innerHTML = '❌ حدث خطأ أثناء الحفظ: ' + error.message;
+                statusDiv.style.display = 'block';
+                if (window.showPremiumAlert) showPremiumAlert('❌ حدث خطأ أثناء الحفظ: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-download"></i> أخذ وحفظ نسخة احتياطية الآن';
+            }
+        }
+
+        // استعادة آخر نسخة تلقائية من مجلد النسخ مباشرة (أوفلاين)
+        async function restoreLatestFromFolder() {
+            const confirmed = await showPremiumConfirm(
+                'استعادة من مجلد النسخ',
+                '⚠️ تحذير: سيتم استبدال البيانات الحالية بالكامل بآخر نسخة محفوظة في مجلد (النسخ).\nهل تود الاستمرار؟'
+            );
+            if (!confirmed) return;
+
+            const statusDiv = document.getElementById('importStatus');
+            statusDiv.style.display = 'none';
+
+            try {
+                statusDiv.className = 'status-box success';
+                statusDiv.innerHTML = '🔄 جاري جلب النسخة من مجلد النسخ محلياً...';
+                statusDiv.style.display = 'block';
+
+                let fullBackup = null;
+
+                // 1. محاولة الجلب مباشرة عبر Electron (أوفلاين)
+                if (window.ElectronBridge && typeof window.ElectronBridge.readLatestBackup === 'function') {
+                    try {
+                        const res = await window.ElectronBridge.readLatestBackup();
+                        if (res && res.success && res.data) {
+                            fullBackup = res.data;
+                        }
+                    } catch(e) {}
+                }
+
+                // 2. محاولة الجلب عبر السيرفر المحلي
+                if (!fullBackup) {
+                    try {
+                        const res = await fetch('http://localhost:3001/api/backup/download_latest');
+                        if (res.ok) {
+                            fullBackup = await res.json();
+                        }
+                    } catch(e) {}
+                }
+
+                if (!fullBackup) {
+                    throw new Error('لم يتم العثور على ملف نسخة محفوظة في مجلد النسخ بعد. يمكنك اختيار ملف من جهازك.');
+                }
+
+                await applyFullRestore(fullBackup);
+
+            } catch (err) {
+                console.error(err);
+                statusDiv.className = 'status-box error';
+                statusDiv.innerHTML = '❌ ' + err.message;
+                statusDiv.style.display = 'block';
+                if (window.showPremiumAlert) showPremiumAlert('❌ ' + err.message, 'error');
+            }
+        }
+
+        // استعادة من ملف يختاره المستخدم
+        async function importFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const confirmed = await showPremiumConfirm(
+                'تنبيه استعادة البيانات',
+                '⚠️ تحذير: سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في هذا الملف.\nهل تود الاستمرار؟'
+            );
+
+            if (!confirmed) {
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    await applyFullRestore(data);
+                } catch (error) {
+                    console.error(error);
+                    const statusDiv = document.getElementById('importStatus');
+                    statusDiv.className = 'status-box error';
+                    statusDiv.innerHTML = '❌ فشل الاستيراد: الملف تالف أو غير صالح.';
+                    statusDiv.style.display = 'block';
+                    if (window.showPremiumAlert) showPremiumAlert('❌ فشل استعادة البيانات!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // تطبيق الاستعادة الشاملة بطريقة آمنة لا تتجاوز سعة المتصفح
+        async function applyFullRestore(backupData) {
+            const statusDiv = document.getElementById('importStatus');
+            statusDiv.className = 'status-box success';
+            statusDiv.innerHTML = '⏳ جاري استعادة البيانات وقاعدة البيانات بالكامل والتقارير الشهرية...';
+            statusDiv.style.display = 'block';
+
+            // استخراج وتأكيد بيانات التقارير الشهرية والأرشيف
+            const monthlyData = backupData.monthly_reports_data || {};
+            const dbData = backupData.database || {};
+            const localData = backupData.localStorage || (!backupData.database ? backupData : {});
+
+            // دمج daily_closings
+            let closings = monthlyData.daily_closings || dbData.daily_closings || null;
+            if (!closings && localData.daily_closings) {
+                try { closings = typeof localData.daily_closings === 'string' ? JSON.parse(localData.daily_closings) : localData.daily_closings; } catch(e){}
+            }
+            if (closings && Array.isArray(closings)) {
+                try { localStorage.setItem('daily_closings', JSON.stringify(closings)); } catch(e){}
+                localData.daily_closings = closings;
+            }
+
+            // دمج invoices_archive
+            let invArch = monthlyData.invoices_archive || null;
+            if (!invArch && dbData.invoices_archive) {
+                invArch = dbData.invoices_archive.map(r => {
+                    try {
+                        const inv = JSON.parse(r.invoice_data);
+                        return { ...inv, archiveDate: r.archiveDate || inv.archiveDate || inv.date, number: r.number || inv.number };
+                    } catch(e) { return r; }
+                });
+            }
+            if (!invArch && localData.invoices_archive) {
+                try { invArch = typeof localData.invoices_archive === 'string' ? JSON.parse(localData.invoices_archive) : localData.invoices_archive; } catch(e){}
+            }
+            if (invArch && Array.isArray(invArch)) {
+                try {
+                    localStorage.setItem('invoices_archive', JSON.stringify(invArch));
+                } catch(e) {
+                    try { localStorage.setItem('invoices_archive', JSON.stringify(invArch.slice(-500))); } catch(e2){}
+                }
+                localData.invoices_archive = invArch;
+            }
+
+            // دمج expenses_archive
+            let expArch = monthlyData.expenses_archive || dbData.expenses_archive || null;
+            if (!expArch && localData.expenses_archive) {
+                try { expArch = typeof localData.expenses_archive === 'string' ? JSON.parse(localData.expenses_archive) : localData.expenses_archive; } catch(e){}
+            }
+            if (expArch && Array.isArray(expArch)) {
+                try {
+                    localStorage.setItem('expenses_archive', JSON.stringify(expArch));
+                } catch(e) {
+                    try { localStorage.setItem('expenses_archive', JSON.stringify(expArch.slice(-500))); } catch(e2){}
+                }
+                localData.expenses_archive = expArch;
+            }
+
+            // 1. أولاً: إرسال النسخة بالكامل (بما فيها كل أرشيف الفواتير والمصاريف وإغلاقات الأيام) إلى قاعدة بيانات SQLite
+            try {
+                const res = await fetch('http://localhost:3001/api/backup/restore_full', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: backupData })
+                });
+                if (res.ok) {
+                    console.log('✅ SQLite Full database restored with monthly reports.');
+                }
+            } catch (dbErr) {
+                console.warn('DB restore fallback warning:', dbErr.message);
+            }
+
+            // 2. ثانياً: استعادة بيانات LocalStorage بشكل آمن يمنع تجاوز الـ Quota نهائياً
+            let restoredKeys = 0;
+            if (typeof localData === 'object' && localData !== null) {
+                for (const key of Object.keys(localData)) {
+                    if (key !== 'database' && key !== 'metadata' && key !== 'localStorage' && key !== 'monthly_reports_data') {
+                        const val = localData[key];
+                        const valStr = typeof val === 'string' ? val : JSON.stringify(val);
+
+                        try {
+                            localStorage.setItem(key, valStr);
+                            restoredKeys++;
+                        } catch (quotaErr) {
+                            console.warn(`Storage quota reached for [${key}]. Trimming local cache safely while full data is stored in SQLite.`);
+                            // الأرشيفات الضخمة يتم الاحتفاظ بأحدث السجلات في المتصفح فقط لمنع تجاوز الـ Quota
+                            try {
+                                const parsedArr = typeof val === 'string' ? JSON.parse(val) : val;
+                                if (Array.isArray(parsedArr)) {
+                                    let sliceSizes = [1000, 500, 200, 100, 50];
+                                    let saved = false;
+                                    for (const size of sliceSizes) {
+                                        try {
+                                            const sub = parsedArr.slice(-size);
+                                            localStorage.setItem(key, JSON.stringify(sub));
+                                            saved = true;
+                                            restoredKeys++;
+                                            break;
+                                        } catch (innerErr) {}
+                                    }
+                                    if (!saved) {
+                                        localStorage.setItem(key, '[]');
+                                        restoredKeys++;
+                                    }
+                                }
+                            } catch (parseErr) {}
+                        }
+                    }
+                }
+            }
+
+            // 3. مزامنة البيانات النشطة
+            if (window.DB && typeof DB.push === 'function') {
+                try {
+                    localStorage.removeItem('db_migrated');
+                    await DB.push();
+                } catch (syncErr) {
+                    console.warn('Sync warning:', syncErr);
+                }
+            }
+
+            statusDiv.innerHTML = `✅ تم استعادة جميع بيانات النظام وقاعدة البيانات والتقارير الشهرية بنجاح (${restoredKeys} قسم)!<br>جاري تحديث الصفحة...`;
+            if (window.showPremiumAlert) showPremiumAlert('✅ تم استعادة جميع البيانات والتقارير بنجاح!', 'success');
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 1800);
+        }
+    </script>
+</body>
+
+</html>

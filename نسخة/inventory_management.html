@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="permissions.js"></script>
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --accent-danger: #ef4444;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            min-height: 100vh;
+            color: var(--text-main);
+            direction: rtl;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+            border-radius: 25px;
+        }
+
+        .header-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+
+        .header-glass .status-indicator {
+            position: absolute;
+            top: 10px;
+            left: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px 10px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            box-shadow: 0 0 15px var(--accent-success);
+        }
+
+        .disconnected .dot {
+            background: var(--accent-danger);
+            box-shadow: 0 0 15px var(--accent-danger);
+        }
+
+        .header-glass h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .premium-card {
+             border: 1px solid var(--glass-border);
+            border-radius: 90px;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.4s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .premium-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-primary);
+        }
+
+ 
+        .card-info h3 {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+         }
+
+        .card-info .val {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+             color: var(--accent-primary);
+        }
+
+        .controls-row {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+             align-items: center;
+        }
+
+        .search-group {
+            flex: 1;
+            position: relative;
+            min-width: 300px;
+        }
+
+        .search-group i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-primary);
+            font-size: 1rem;
+        }
+
+        .search-group input {
+            width: 100%;
+            padding: 18px 55px 18px 25px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .tab-group {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px;
+            border-radius: 18px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: 0.3s;
+            color: var(--text-muted);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .table-glass-wrap {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            overflow: hidden;
+            margin-bottom: 30px;
+         }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            margin: 10px 0;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 7px;
+            color: var(--accent-primary);
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        td {
+            padding: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-weight: 500;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-danger);
+            animation: pulse-danger 2s infinite;
+        }
+
+        @keyframes pulse-danger {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .qty-input-small {
+            width: 80px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            text-align: center;
+            font-weight: 900;
+            outline: none;
+        }
+
+        .btn-premium {
+            padding: 12px 25px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            background: var(--accent-primary);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .btn-premium:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .logs-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 40px;
+        }
+
+        .log-item {
+            padding: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .log-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media print {
+            @page {
+                size: 80mm auto;
+                margin: 0;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 75mm !important;
+            }
+
+            .container {
+                max-width: 75mm !important;
+                margin: 0 !important;
+                padding: 2mm !important;
+                animation: none !important;
+            }
+
+            .no-print,
+            .header-glass p,
+            .status-indicator,
+            .back-btn,
+            .stats-grid,
+            .logs-section {
+                display: none !important;
+            }
+
+            .header-glass {
+                background: none !important;
+                border: none !important;
+                padding: 10px 0 !important;
+                margin-bottom: 10px !important;
+                box-shadow: none !important;
+                border-bottom: 2px solid #000 !important;
+                border-radius: 0 !important;
+            }
+
+            .header-glass h1 {
+                font-size: 18px !important;
+                -webkit-text-fill-color: black !important;
+                color: black !important;
+                margin: 0 !important;
+            }
+
+            .table-glass-wrap {
+                background: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+
+            table {
+                width: 100% !important;
+                font-size: 10px !important;
+                border-collapse: collapse !important;
+            }
+
+            th,
+            td {
+                padding: 4px 2px !important;
+                border-bottom: 1px solid #000 !important;
+                color: black !important;
+            }
+
+            th {
+                font-size: 11px !important;
+                background: #eee !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .badge {
+                padding: 0 !important;
+                background: none !important;
+                color: black !important;
+                font-size: 9px !important;
+            }
+
+            .qty-input-small {
+                border: none !important;
+                background: none !important;
+                color: black !important;
+                width: auto !important;
+                padding: 0 !important;
+            }
+
+            /* Show ONLY Product and Quantity for 80mm */
+            th:nth-child(2),
+            td:nth-child(2),
+            /* Hide Category */
+            th:nth-child(4),
+            td:nth-child(4),
+            /* Hide Alert Threshold */
+            th:nth-child(5),
+            td:nth-child(5)
+
+            /* Hide Status */
+                {
+                display: none !important;
+            }
+
+            th:nth-child(1),
+            td:nth-child(1) {
+                width: 70% !important;
+                text-align: right !important;
+            }
+
+            th:nth-child(3),
+            td:nth-child(3) {
+                width: 30% !important;
+                text-align: center !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header-glass">
+            <div id="connectionStatus" class="status-indicator">
+                <div class="dot"></div>
+                <span id="statusText">النظام متصل</span>
+            </div>
+            <h1>إدارة المخازن والجرد</h1>
+         </div>
+
+        <div class="stats-grid">
+            <div class="premium-card">
+                <div class="card-info">
+                    <h3>إجمالي المنتجات</h3>
+                    <div id="totalProducts" class="val">0</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+            <div class="premium-card" style="border-right: 5px solid var(--accent-danger);">
+                <div class="card-info">
+                    <h3 style="color:var(--accent-danger)">أصناف نفذت</h3>
+                    <div id="outOfStockCount" class="val" style="color:var(--accent-danger)">0</div>
+                </div>
+                <div class="card-icon" style="color:var(--accent-danger)"><i
+                        class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="premium-card" style="border-right: 5px solid var(--accent-warning);">
+                <div class="card-info">
+                    <h3 style="color:var(--accent-warning)">تنبيهات انخفاض</h3>
+                    <div id="lowStockCount" class="val" style="color:var(--accent-warning)">0</div>
+                </div>
+                <div class="card-icon" style="color:var(--accent-warning)"><i class="fa-solid fa-bell"></i></div>
+            </div>
+        </div>
+
+        <div class="controls-row no-print">
+            <div style="display:flex;  justify-content: space-between; gap:15px; flex:1;">
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-premium view-tab active" id="tab-products" onclick="switchManagementView('products')">
+                        <i class="fas fa-box"></i> المنتجات
+                    </button>
+                    
+                </div>
+                <div class="search-group">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="inventorySearch" placeholder="ابحث في القائمة الحالية..." oninput="renderInventory()">
+                </div>
+             
+
+             
+                <div class="tab-group" id="inventoryStatusFilters">
+                    <div class="tab active" onclick="setFilter('all')">الكل</div>
+                    <div class="tab" onclick="setFilter('low')">انخفاض</div>
+                    <div class="tab" onclick="setFilter('out')">نفذت</div>
+                </div>
+                <div style="display:flex; gap:12px;">
+                    <button class="btn-premium" onclick="printInventoryReport()"  >
+                        <i class="fa-solid fa-print"></i> طباعة
+                    </button>
+                    <div id="linkControls" style="display:flex; gap:12px;">
+                        <button class="btn-premium btn-gradient" id="btnLink" onclick="toggleSystemLink(true)" style="display:none;">
+                            <i class="fa-solid fa-link"></i> ربط
+                        </button>
+                        <button class="btn-premium" id="btnUnlink" onclick="toggleSystemLink(false)" style="background:var(--accent-danger)">
+                            <i class="fa-solid fa-link-slash"></i> فصل
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-glass-wrap">
+            <table id="mainInventoryTable">
+                <thead id="inventoryHeader"></thead>
+                <tbody id="inventoryBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Logs Section -->
+
+    </div>
+
+    
+    <script src="script.js"></script>
+    <script>
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories')) || [];
+        let subcategories = JSON.parse(localStorage.getItem('subcategories')) || [];
+        let currentFilter = 'all';
+        let currentView = 'products';
+
+        function switchManagementView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-tab').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.background = 'rgba(255,255,255,0.05)';
+                btn.style.color = 'var(--text-muted)';
+            });
+            const activeBtn = document.getElementById('tab-' + view);
+            activeBtn.classList.add('active');
+            activeBtn.style.background = ''; activeBtn.style.color = '';
+
+            // Hide/Show status filters (only relevant for products)
+            document.getElementById('inventoryStatusFilters').style.display = view === 'products' ? 'flex' : 'none';
+            
+            renderInventory();
+        }
+
+        function renderInventory() {
+            // Re-read data
+            products = JSON.parse(localStorage.getItem('products')) || [];
+            categories = JSON.parse(localStorage.getItem('categories')) || [];
+            subcategories = JSON.parse(localStorage.getItem('subcategories')) || [];
+
+            const header = document.getElementById('inventoryHeader');
+            const body = document.getElementById('inventoryBody');
+            const searchInput = document.getElementById('inventorySearch');
+            const search = searchInput ? searchInput.value.toLowerCase() : '';
+
+            header.innerHTML = '';
+            body.innerHTML = '';
+
+            if (currentView === 'products') {
+                header.innerHTML = `
+                    <tr>
+                        <th style="padding-right:30px;">المنتج</th>
+                        <th>القسم</th>
+                        <th style="text-align:center;">الكمية</th>
+                        <th style="text-align:center;">حد التنبيه</th>
+                        <th>الحالة</th>
+                        <th style="text-align:center; " class="no-print">إجراءات المخزون</th>
+                    </tr>
+                `;
+                renderProducts(body, search);
+            } else if (currentView === 'categories') {
+                header.innerHTML = `
+                    <tr>
+                        <th style="padding-right:30px;">اسم القسم</th>
+                        <th>اللون</th>
+                        <th>عدد الفروع التابعة</th>
+                     </tr>
+                `;
+                renderCategories(body, search);
+            } else if (currentView === 'subcategories') {
+                header.innerHTML = `
+                    <tr>
+                        <th style="padding-right:30px;">اسم الفرع</th>
+                        <th>القسم الرئيسي</th>
+                        <th>عدد المنتجات</th>
+                        <th style="text-align:center;" class="no-print">إجراءات</th>
+                    </tr>
+                `;
+                renderSubcategories(body, search);
+            }
+        }
+
+        function renderProducts(body, search) {
+            let stats = { total: 0, low: 0, out: 0 };
+            
+            if (products.length === 0) {
+                body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:50px; color:var(--text-muted); font-weight:800;">' +
+                    '<i class="fa-solid fa-boxes-packing" style="font-size:3rem; display:block; margin-bottom:15px; opacity:0.3;"></i>' +
+                    'لا يوجد منتجات مسجلة. قم بإضافتها من شاشة الإضافة.' +
+                    '<br><button class="btn-premium btn-gradient" onclick="DB.pull().then(renderInventory)" style="margin-top:20px;">' +
+                    '<i class="fa-solid fa-rotate"></i> تحديث البيانات</button></td></tr>';
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            products.forEach((p, pIndex) => {
+                const hasSplitStock = p.prices && p.prices.length > 0 && p.prices.some(pr => pr.label);
+                const variations = hasSplitStock ? p.prices : [{ label: 'أساسي', stockQuantity: p.stockQuantity || 0 }];
+
+                variations.forEach((v, vIndex) => {
+                    stats.total++;
+                    const stock = v.stockQuantity || 0;
+                    const threshold = p.lowStockThreshold || 5;
+                    const isOut = stock <= 0;
+                    const isLow = stock <= threshold && !isOut;
+
+                    if (isOut) stats.out++;
+                    if (isLow) stats.low++;
+
+                    const displayName = hasSplitStock ? `${p.name} (${v.label || '-'})` : p.name;
+                    const category = p.category || 'غير مصنف';
+
+                    if (search && !displayName.toLowerCase().includes(search) && !category.toLowerCase().includes(search)) return;
+                    if (currentFilter === 'low' && !isLow && !isOut) return;
+                    if (currentFilter === 'out' && !isOut) return;
+
+                    const statusBadge = isOut ?
+                        `<span class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> نفذت</span>` :
+                        (isLow ? `<span class="badge badge-warning"><i class="fa-solid fa-triangle-exclamation"></i> منخفض</span>` :
+                            `<span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> متوفر</span>`);
+
+                    const tr = document.createElement('tr');
+                    const iden = hasSplitStock ? `${pIndex}-${vIndex}` : pIndex;
+                    tr.innerHTML = `
+                        <td style="padding-right:30px; font-weight:900; color:var(--accent-primary)">${displayName}</td>
+                        <td><span style="color:var(--text-muted)">${category}</span></td>
+                        <td style="text-align:center;"><span style="font-size:1.3rem; font-weight:900; color:${isOut ? 'var(--accent-danger)' : 'var(--accent-primary)'}">${parseFloat(stock.toFixed(3))}</span></td>
+                        <td style="text-align:center;">
+                            <input type="number" class="qty-input-small" value="${threshold}" onchange="updateThreshold(${pIndex}, this.value)">
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td class="no-print" style="text-align:center">
+                            <div style="display:flex; gap:8px; justify-content:center">
+                                  <button class="btn-premium" onclick="setStock(${pIndex}, ${hasSplitStock ? vIndex : 'null'})" style="padding:10px 15px; ">ضبط حد التنبية</button>
+                             </div>
+                        </td>
+                    `;
+                    fragment.appendChild(tr);
+                });
+            });
+
+            body.appendChild(fragment);
+            document.getElementById('totalProducts').textContent = stats.total;
+            document.getElementById('outOfStockCount').textContent = stats.out;
+            document.getElementById('lowStockCount').textContent = stats.low;
+            renderLogs();
+        }
+
+        window.updateThreshold = async (idx, val) => {
+            const v = parseFloat(val);
+            if (isNaN(v)) return;
+            products[idx].lowStockThreshold = v;
+            await saveAll();
+        };
+
+        function renderCategories(body, search) {
+            categories.forEach((cat, idx) => {
+                const name = typeof cat === 'string' ? cat : cat.name;
+                const color = cat.color || '#6366f1';
+                
+                if (search && !name.toLowerCase().includes(search)) return;
+
+                const branchCount = subcategories.filter(s => s.parentCategory === name).length;
+                const prodCount = products.filter(p => p.category === name).length;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding-right:30px; font-weight:900; color:${color}">${name}</td>
+                    <td><div style="width:25px; height:25px; border-radius:50%; background:${color}; border:2px solid #fff;"></div></td>
+                    <td><span class="badge" style="background:rgba(255,255,255,0.05)">${branchCount} فرع</span></td>
+                    <td><span class="badge" style="background:rgba(255,255,255,0.05)">${prodCount} منتج</span></td>
+                    <td class="no-print" style="text-align:center">
+                        <div style="display:flex; gap:8px; justify-content:center">
+                            <button class="btn-premium" onclick="editCategory(${idx})" style="padding:8px 12px;"><i class="fas fa-edit"></i></button>
+                            <button class="btn-premium" onclick="deleteCategory(${idx})" style="padding:8px 12px; background:var(--accent-danger)"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function renderSubcategories(body, search) {
+            subcategories.forEach((sub, idx) => {
+                if (search && !sub.name.toLowerCase().includes(search) && !sub.parentCategory.toLowerCase().includes(search)) return;
+
+                const prodCount = products.filter(p => p.category === sub.parentCategory && p.subcategory === sub.name).length;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding-right:30px; font-weight:900; color:var(--accent-primary)">${sub.name}</td>
+                    <td><span style="color:var(--text-muted)">${sub.parentCategory}</span></td>
+                    <td><span class="badge" style="background:rgba(255,255,255,0.05)">${prodCount} منتج</span></td>
+                    <td class="no-print" style="text-align:center">
+                        <div style="display:flex; gap:8px; justify-content:center">
+ 
+                            </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        window.setFilter = (f) => {
+            currentFilter = f;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderInventory();
+        };
+
+      
+        window.setStock = async (pIdx, vIndex = null) => {
+            const iden = vIndex !== null ? `${pIdx}-${vIndex}` : pIdx;
+            const val = parseFloat(document.getElementById(`update-qty-${iden}`).value);
+            if (isNaN(val) || val < 0) return;
+
+            const p = products[pIdx];
+            if (vIndex !== null && p.prices && p.prices[vIndex]) {
+                p.prices[vIndex].stockQuantity = val;
+                // Sync main stock
+                p.stockQuantity = p.prices.reduce((sum, pr) => sum + (pr.stockQuantity || 0), 0);
+                logAction(`ضبط مخزون [${p.name} - ${p.prices[vIndex].label}] يدوياً إلى ${val}`);
+            } else {
+                p.stockQuantity = val;
+                logAction(`ضبط مخزون [${p.name}] يدوياً إلى ${val}`);
+            }
+            await saveAndRefresh();
+        };
+
+        
+        window.deleteCategory = async (idx) => {
+            const cat = categories[idx];
+            const name = typeof cat === 'string' ? cat : cat.name;
+
+            // Safety Check
+            const hasBranches = subcategories.some(s => s.parentCategory === name);
+            const hasProducts = products.some(p => p.category === name);
+
+            if (hasBranches || hasProducts) {
+                return showPremiumAlert(`❌ لا يمكن حذف القسم [${name}] لأنه يحتوي على (أفرع أو منتجات). يرجى مسح ما بداخله أولاً.`, 'error');
+            }
+
+            const confirmed = await showPremiumConfirm(`⚠️ هل أنت متأكد من حذف القسم [${name}]؟`);
+            if (confirmed) {
+                categories.splice(idx, 1);
+                logAction(`حذف القسم [${name}]`);
+                await saveAll('categories', categories);
+            }
+        };
+
+       
+        window.editCategory = async (idx) => {
+            const cat = categories[idx];
+            const oldName = typeof cat === 'string' ? cat : cat.name;
+            const newName = await showPremiumPrompt('تعديل اسم القسم', 'قم بإدخال الاسم الجديد للقسم أدناه:', oldName);
+            if (newName && newName !== oldName) {
+                if (typeof cat === 'string') categories[idx] = newName;
+                else categories[idx].name = newName;
+                
+                // Update related
+                subcategories.forEach(s => { if(s.parentCategory === oldName) s.parentCategory = newName; });
+                products.forEach(p => { if(p.category === oldName) p.category = newName; });
+                
+                await saveAll();
+            }
+        };
+
+       
+        async function saveAll(table = null, data = null) {
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('categories', JSON.stringify(categories));
+            localStorage.setItem('subcategories', JSON.stringify(subcategories));
+            
+            if (window.DB) {
+                await DB.push('products', products);
+                await DB.push('categories', categories);
+                await DB.push('subcategories', subcategories);
+            }
+            renderInventory();
+        }
+
+        function logAction(msg) {
+            let logs = JSON.parse(localStorage.getItem('inventory_logs')) || [];
+            const user = JSON.parse(localStorage.getItem('currentUser'))?.username || 'مدير';
+            logs.unshift({ time: new Date().toLocaleString('ar-EG'), msg, user });
+            localStorage.setItem('inventory_logs', JSON.stringify(logs.slice(0, 50)));
+        }
+
+        function renderLogs() {
+            const body = document.getElementById('logsBody');
+            const logs = JSON.parse(localStorage.getItem('inventory_logs')) || [];
+            if (!logs.length) return;
+            body.innerHTML = logs.map(l => `
+                <div class="log-item">
+                    <span style="color:var(--text-muted); font-size:0.9rem;">${l.time}</span>
+                    <span style="font-weight:800;"><i class="fa-solid fa-caret-left" style="margin-left:10px; color:var(--accent-primary)"></i>${l.msg}</span>
+                    <span style="color:var(--accent-primary); font-weight:900;"><i class="fa-solid fa-user-shield" style="margin-left:8px;"></i>${l.user}</span>
+                </div>
+            `).join('');
+        }
+
+        async function toggleSystemLink(enable) {
+            const msg = enable ? 'هل تريد ربط المخزن بنظام المبيعات؟ سيتم خصم الكميات تلقائياً.' : 'تحذير: فصل النظام يعني توقف الخصم التلقائي وتنبيهات النفاذ. هل أنت متأكد؟';
+            const confirmed = await showPremiumConfirm(msg);
+            if (confirmed) {
+                localStorage.setItem('inventoryControlEnabled', enable);
+                if (window.DB) {
+                    await DB.push('settings', { key: 'inventoryControlEnabled', value: enable.toString() });
+                }
+                logAction(`تم ${enable ? 'ربط' : 'فصل'} المخزن عن نظام المبيعات`);
+                updateSystemLinkUI();
+            }
+        }
+
+        function updateSystemLinkUI() {
+            const rawVal = localStorage.getItem('inventoryControlEnabled');
+            const isEnabled = rawVal !== 'false';
+            console.log('🔄 Updating UI - rawVal:', rawVal, 'isEnabled:', isEnabled);
+            
+            const container = document.getElementById('connectionStatus');
+            const text = document.getElementById('statusText');
+            if (isEnabled) {
+                container.classList.remove('disconnected');
+                text.textContent = "النظام متصل";
+                document.getElementById('btnLink').style.display = 'none';
+                document.getElementById('btnUnlink').style.display = 'inline-flex';
+            } else {
+                container.classList.add('disconnected');
+                text.textContent = "النظام منفصل";
+                document.getElementById('btnLink').style.display = 'inline-flex';
+                document.getElementById('btnUnlink').style.display = 'none';
+            }
+        }
+
+        window.printInventoryReport = async () => {
+            const printerName = localStorage.getItem('cashierPrinterName') || 'POS-80';
+            const search = document.getElementById('inventorySearch').value.toLowerCase();
+
+            let rowsHtml = '';
+            products.forEach(p => {
+                const hasSplitStock = p.prices && p.prices.length > 0 && p.prices.some(pr => pr.label);
+                const variations = hasSplitStock ? p.prices : [{ label: 'أساسي', stockQuantity: p.stockQuantity || 0 }];
+
+                variations.forEach(v => {
+                    const stock = v.stockQuantity || 0;
+                    const threshold = p.lowStockThreshold || 5;
+                    const isOut = stock <= 0;
+                    const isLow = stock <= threshold && !isOut;
+
+                    const displayName = hasSplitStock ? `${p.name} (${v.label || 'بدون ليبل'})` : p.name;
+                    const category = p.category || 'غير مصنف';
+
+                    if (search && !displayName.toLowerCase().includes(search) && !category.toLowerCase().includes(search)) return;
+                    if (currentFilter === 'low' && !isLow && !isOut) return;
+                    if (currentFilter === 'out' && !isOut) return;
+
+                    rowsHtml += `
+                        <tr>
+                            <td style="text-align: right; padding: 6px; border-bottom: 1px dashed #ccc; font-weight: bold;">${displayName}</td>
+                            <td style="text-align: center; padding: 6px; border-bottom: 1px dashed #ccc; font-weight: bold; font-size: 14px;">${stock}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            const printHtml = `
+                <!DOCTYPE html>
+                <html dir="rtl" lang="ar">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        @media print {
+                            @page { size: 80mm auto; margin: 0; }
+                            body { width: 72mm; margin: 0; padding: 0; font-family: 'Tahoma', sans-serif; }
+                        }
+                        body { width: 72mm; margin: 0; padding: 5mm; font-family: 'Tahoma', sans-serif; text-align: center; }
+                        h2 { font-size: 18px; margin-bottom: 5px; border-bottom: 2px solid #000; padding-bottom: 5px; }
+                        table { width: 95%; border-collapse: collapse; margin-top: 10px; }
+                        th { border-bottom: 2px solid #000; padding: 5px; font-weight: bold; color:#fff; background: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                        .footer-line { margin-top: 15px; border-top: 2px solid #000; padding-top: 5px; font-weight: bold; font-size: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <h2>تقرير جرد المخزن</h2>
+                    <div style="font-size: 11px; margin-top: 5px;">${new Date().toLocaleString('ar-EG')}</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="text-align: right;">المنتـــــــــــــج</th>
+                                <th style="text-align: center;">الكمية</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            </tbody>
+                            </table>
+                            <div class="footer-line"></div>
+                 </body>
+                </html>
+            `;
+
+            // Try direct print server first
+            if (window.sendToPrintServer) {
+                const success = await sendToPrintServer(printerName, printHtml);
+                if (success) return;
+            }
+
+            // Fallback for kiosk-printing via iframe
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = 'none';
+            document.body.appendChild(iframe);
+
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(printHtml);
+            doc.close();
+
+            iframe.onload = () => {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                setTimeout(() => {
+                    if (document.body.contains(iframe)) document.body.removeChild(iframe);
+                }, 1000);
+            };
+        };
+
+        document.getElementById('inventorySearch').oninput = renderInventory;
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('inventory');
+            }
+            updateSystemLinkUI(); // Show cached status immediately
+            renderInventory(); // Render cached data immediately
+            if (window.DB) {
+                await DB.migrateInitial();
+                await DB.pull();
+                renderInventory(); // Re-render after pull
+            }
+            updateSystemLinkUI();
+
+            // Listen for changes from other tabs (Cashier/Add Product)
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'products') {
+                    console.log('📦 Inventory update detected from another tab!');
+                    renderInventory();
+                } else if (e.key === 'inventoryControlEnabled') {
+                    updateSystemLinkUI();
+                } else if (e.key === 'inventory_logs') {
+                    renderLogs();
+                }
+            });
+
+            // Background update if DB changes
+            window.addEventListener('db-updated', () => {
+                console.log('♻️ DB sync update, refreshing inventory...');
+                renderInventory();
+                updateSystemLinkUI();
+            });
+        });
+    </script>
+</body>
+
+</html>

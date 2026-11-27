@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة ظهور الشاشات | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+ 
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to left, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin: 30px 0 20px;
+            padding-right: 15px;
+            border-right: 5px solid var(--accent-primary);
+            color: var(--accent-primary);
+            font-weight: 800;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .module-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .module-item:hover {
+            border-color: var(--accent-primary);
+            transform: scale(1.02);
+            background: rgba(45, 55, 72, 0.8);
+        }
+
+        .module-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .module-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--accent-primary);
+        }
+
+        .module-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        input:checked+.slider {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(30px);
+        }
+
+        .btn-save {
+            position: fixed;
+            bottom: 8px;
+            left:  38%;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-weight: 900;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4);
+            transition: 0.4s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 45px rgba(59, 130, 246, 0.5);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid var(--glass-border);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.4s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: var(--danger);
+            transform: scale(1.1) rotate(-8deg);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .status-visible {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-hidden {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        @media (max-width: 600px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-save {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                justify-content: center;
+            }
+
+            .back-btn {
+                bottom: 100px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-eye-slash"></i> تخصيص واجهة النظام</h1>
+            <p>قم بالتحكم في الشاشات التي تظهر في اللوحة الرئيسية ولوحة المدير.</p>
+        </div>
+
+        <div class="section-title">شاشات البيع (الرئيسية)</div>
+        <div class="modules-grid" id="mainModules">
+            <!-- Main modules will be loaded here -->
+        </div>
+
+        <div class="section-title">شاشات المدير (إعدادات)</div>
+        <div class="modules-grid" id="adminModules">
+            <!-- Admin modules will be loaded here -->
+        </div>
+
+        <div style="height: 120px;"></div> <!-- Space for fixed buttons -->
+    </div>
+
+    <button class="btn-save" onclick="saveSettings()">
+        <i class="fa-solid fa-cloud-arrow-up"></i> حفظ التغييرات
+    </button>
+
+   
+
+    <script src="script.js"></script>
+    <script>
+        const mainModules = [
+            { id: 'takeaway', name: 'تيك اواي', icon: 'fa-utensils' },
+            { id: 'dine_in', name: 'طلبات الصالة', icon: 'fa-chair' },
+            { id: 'staff_order', name: 'طلب موظفين', icon: 'fa-users-cog' },
+            { id: 'delivery', name: 'توصيل', icon: 'fa-phone' },
+            { id: 'delivery_monitor', name: 'متابعة التوصيل', icon: 'fa-truck' },
+            { id: 'invoice_monitor', name: 'مراقبة الفواتير', icon: 'fa-file-invoice-dollar' },
+            { id: 'expenses', name: 'إضافة المصاريف', icon: 'fa-money-bill-wave' },
+            { id: 'close_day', name: 'اغلاق اليوم', icon: 'fa-lock' },
+            { id: 'add_client', name: 'اضافة عميل جديد', icon: 'fa-user-plus' },
+            { id: 'driver_reports', name: 'تقارير السائقين', icon: 'fa-clipboard-list' },
+            { id: 'purchase', name: 'المشتريات والتوريدات', icon: 'fa-truck-loading' },
+            { id: 'shift_handover', name: 'تسليم الوردية', icon: 'fa-file-invoice' },
+            { id: 'sales_stats', name: 'احصائيات المبيعات', icon: 'fa-chart-line' },
+            { id: 'admin_tools', name: 'أدوات المدير', icon: 'fa-user-shield' },
+            { id: 'logout', name: 'تسجيل خروج', icon: 'fa-sign-out-alt' }
+        ];
+
+        const adminModulesList = [
+            { id: 'structure', name: 'المستخدمين والصلاحيات', icon: 'fa-user-shield' },
+            { id: 'jobs', name: 'إدارة الوظائف', icon: 'fa-user-tie' },
+            { id: 'workers', name: 'إدارة العمال', icon: 'fa-people-group' },
+            { id: 'add_product', name: 'إضافة المنتجات', icon: 'fa-cart-plus' },
+            { id: 'inventory', name: 'إدارة المخازن والجرد', icon: 'fa-warehouse' },
+            { id: 'drivers', name: 'إضافة سائق جديد', icon: 'fa-id-card' },
+            { id: 'printer', name: 'إعدادات الطابعات', icon: 'fa-print' },
+            { id: 'backup', name: 'النسخ الاحتياطي', icon: 'fa-database' },
+            { id: 'notes', name: 'إضافة الملاحظات', icon: 'fa-note-sticky' },
+            { id: 'sales_report', name: 'تقرير مبيعات المنتجات', icon: 'fa-chart-pie' },
+            { id: 'monthly_reports', name: 'التقارير الشهرية الشاملة', icon: 'fa-file-invoice-dollar' },
+            { id: 'client_history', name: 'سجل فواتير العميل', icon: 'fa-clock-rotate-left' },
+            { id: 'customers_analytics', name: 'تحليل بيانات العملاء', icon: 'fa-magnifying-glass-chart' },
+            { id: 'area_pricing', name: 'تسعير المناطق', icon: 'fa-map-location-dot' },
+            { id: 'halls', name: 'إدارة الصالات/الأماكن', icon: 'fa-hotel' },
+            { id: 'clear_data', name: 'مسح البيانات', icon: 'fa-trash-can' },
+             { id: 'activation', name: 'تجديد التفعيل', icon: 'fa-key' }
+        ];
+
+        function init() {
+            const hiddenModules = JSON.parse(localStorage.getItem('hidden_modules')) || [];
+
+            renderList('mainModules', mainModules, hiddenModules);
+            renderList('adminModules', adminModulesList, hiddenModules);
+        }
+
+        function renderList(containerId, list, hiddenList) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            list.forEach(mod => {
+                const isHidden = hiddenList.includes(mod.id);
+                const item = document.createElement('div');
+                item.className = 'module-item';
+                item.innerHTML = `
+                    <div class="module-info">
+                        <div class="module-icon"><i class="fa-solid ${mod.icon}"></i></div>
+                        <div>
+                            <div class="module-name">${mod.name}</div>
+                            <span class="status-badge ${isHidden ? 'status-hidden' : 'status-visible'}">
+                                ${isHidden ? 'مخفية الآن' : 'ظاهرة الآن'}
+                            </span>
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" ${!isHidden ? 'checked' : ''} onchange="updateBadge(this, '${mod.id}')">
+                        <span class="slider"></span>
+                    </label>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function updateBadge(checkbox, id) {
+            const badge = checkbox.closest('.module-item').querySelector('.status-badge');
+            if (checkbox.checked) {
+                badge.className = 'status-badge status-visible';
+                badge.textContent = 'ظاهرة الآن';
+            } else {
+                badge.className = 'status-badge status-hidden';
+                badge.textContent = 'مخفية الآن';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('module_visibility');
+            }
+            initPage();
+        });
+        async function saveSettings() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const hiddenModules = [];
+
+            // Combine both lists for checking
+            const allModules = [...mainModules, ...adminModulesList];
+
+            checkboxes.forEach((cb, index) => {
+                if (!cb.checked) {
+                    // Find which module this checkbox belongs to
+                    // This is simplified, we should really link them better
+                }
+            });
+
+            // Better way: Re-query and collect IDs
+            const allSwitches = document.querySelectorAll('.module-item');
+            allSwitches.forEach(item => {
+                const name = item.querySelector('.module-name').textContent;
+                const isChecked = item.querySelector('input').checked;
+
+                const mod = allModules.find(m => m.name === name);
+                if (mod && !isChecked) {
+                    hiddenModules.push(mod.id);
+                }
+            });
+
+            localStorage.setItem('hidden_modules', JSON.stringify(hiddenModules));
+
+            if (window.DB) {
+                await DB.push('hidden_modules', hiddenModules);
+            }
+
+            if (typeof showPremiumAlert === 'function') {
+                showPremiumAlert('✅ تم حفظ إعدادات الرؤية بنجاح. سيتم تطبيق التغييرات عند الانتقال للشاشات.', 'success');
+            } else {
+                alert('✅ تم حفظ الإعدادات بنجاح');
+            }
+
+            // Optional: Redirect or reload
+            setTimeout(() => {
+                window.location.href = 'admin_dashboard.html';
+            }, 1500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('visibility_settings');
+            }
+            init();
+        });
+
+    </script>
+</body>
+
+</html>

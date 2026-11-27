@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة السائقين | نظام MSABER</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --accent-primary: #6366f1;
+
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --primary: #10b981;
+            --secondary: #0ea5e9;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            border-radius: 150px;
+
+            margin: 0 auto;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .header {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .main-card {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input,
+        textarea {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: #fff;
+            width: 100%;
+        }
+
+        .btn-edit {
+            background: #f59e0b;
+            color: #fff;
+            width: 100%;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .table-section {
+            background: var(--bg-card);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            color: var(--primary);
+            font-weight: 800;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-del {
+            background: #ef4444;
+        }
+
+        .btn-pencil {
+            background: #f59e0b;
+        }
+        .hide-mobile{
+            color: #fff;
+        }
+        .badge {
+            background: rgba(14, 165, 233, 0.15);
+            color:#fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+         }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            backdrop-filter: blur(15px);
+            background: var(--accent-primary);
+
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+        .hide-mobile{
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .hide-mobile {
+                display: none;
+                
+            }
+        }
+ 
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-motorcycle"></i>  تسجيل السائقين</h1>
+            <p style="color:var(--text-muted)">تسجيل وتعديل بيانات مناديب التوصيل</p>
+        </div>
+
+        <div class="main-card">
+            <form id="driverForm">
+                <input type="hidden" id="editIdx" value="-1">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>إسم السائق</label>
+                        <input type="text" id="d-name" required placeholder="الإسم الكامل">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم التليفون</label>
+                        <input type="tel" id="d-phone" required placeholder="01xxxxxxxxx" maxlength="11">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الرقم القومي (14 رقم)</label>
+                        <input type="text" id="d-nid" required placeholder="299xxxxxxxxxxx" maxlength="14">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الرخصة</label>
+                        <input type="text" id="d-license" required placeholder="رقم رخصة القيادة">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label>عنوان السائق</label>
+                    <textarea id="d-addr" rows="2" required placeholder="المحافظة - المنطقة - الشارع"></textarea>
+                </div>
+                <button type="submit" id="saveBtn" class="btn btn-save">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ بيانات السائق
+                </button>
+            </form>
+        </div>
+
+        <div class="table-section">
+            <table id="driversTable">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">الاسم</th>
+                        <th style="width: 20%;">التليفون</th>
+                        <th class="hide-mobile">الرقم القومي</th>
+                        <th class="hide-mobile">العنوان</th>
+                        <th style="text-align: center; width: 15%;">تحكم</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+  
+
+    <!-- Dependencies -->
+    <script src="script.js"></script>
+    <script>
+        const tableBody = document.getElementById('tbody');
+        const form = document.getElementById('driverForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const editIdxInput = document.getElementById('editIdx');
+
+        // Helper: Get drivers from LS
+        function getDrivers() {
+            return JSON.parse(localStorage.getItem('drivers')) || [];
+        }
+
+        // Render Table
+        function render() {
+            const list = getDrivers();
+            console.log("Rendering Drivers:", list);
+            if (list.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:40px; color:var(--text-muted)">لا يوجد مناديب مسجلين</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = list.map((d, i) => `
+                <tr>
+                    <td><span class="badge">${d.name || '---'}</span></td>
+                    <td><span class="badge">${d.phone || '---'}</span></td>
+                    <td><span class="badge" >${d.national_id || d.nationalId || '---'}</span></td>
+                    <td><span class="badge">${d.address || '---'}</span></td>
+                    <td class="actions">
+                        <button class="action-btn btn-pencil" onclick="editD(${i})" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn btn-del" onclick="delD(${i})" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Add / Update
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const list = getDrivers();
+            const idx = parseInt(editIdxInput.value);
+
+            const data = {
+                name: document.getElementById('d-name').value.trim(),
+                phone: document.getElementById('d-phone').value.trim(),
+                national_id: document.getElementById('d-nid').value.trim(),
+                license: document.getElementById('d-license').value.trim(),
+                address: document.getElementById('d-addr').value.trim(),
+                status: 'active'
+            };
+
+            if (idx === -1) {
+                list.push(data);
+            } else {
+                list[idx] = data;
+                editIdxInput.value = "-1";
+                saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> حفظ بيانات السائق`;
+                saveBtn.className = "btn btn-save";
+            }
+
+            localStorage.setItem('drivers', JSON.stringify(list));
+
+            // Sync to DB
+            if (window.DB) {
+                await DB.push('drivers', list);
+            }
+
+            form.reset();
+            render();
+            if (window.showPremiumAlert) showPremiumAlert('تم الحفظ بنجاح', 'success');
+        };
+
+        // Edit
+        window.editD = (i) => {
+            const list = getDrivers();
+            const d = list[i];
+            if (!d) return;
+
+            document.getElementById('editIdx').value = i;
+            document.getElementById('d-name').value = d.name || '';
+            document.getElementById('d-phone').value = d.phone || '';
+            document.getElementById('d-nid').value = d.national_id || d.nationalId || '';
+            document.getElementById('d-license').value = d.license || '';
+            document.getElementById('d-addr').value = d.address || '';
+
+            saveBtn.innerHTML = `<i class="fa-solid fa-check-double"></i> تحديث بيانات ${d.name}`;
+            saveBtn.className = "btn btn-edit";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Delete
+        window.delD = async (i) => {
+            const list = getDrivers();
+            const driverName = list[i].name;
+
+            // Check if driver has active orders in current shift
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const hasActiveOrders = invoices.some(inv => inv.driver === driverName);
+
+            if (hasActiveOrders) {
+                if (window.showPremiumAlert) {
+                    showPremiumAlert(`⚠️ لا يمكن حذف السائق [${driverName}] لوجود أوردرات مسجلة باسمه في الوردية الحالية. يرجى تصفية عهدته أو تغيير السائق من الفواتير أولاً.`, 'error');
+                } else {
+                    alert(`لا يمكن حذف السائق لوجود أوردرات مسجلة باسمه.`);
+                }
+                return;
+            }
+
+            if (!await showPremiumConfirm('تأكيد الحذف', `هل أنت متأكد من حذف السائق [${driverName}]؟`)) return;
+
+            await trackAction(async () => {
+                list.splice(i, 1);
+                localStorage.setItem('drivers', JSON.stringify(list));
+
+                if (window.DB) {
+                    await DB.push('drivers', list);
+                }
+            });
+            render();
+        };
+
+        // Initial Load
+        async function init() {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('driver_register');
+            }
+            if (window.DB) {
+                await DB.pull('drivers'); // Get latest from server
+            }
+            render();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Listen for remote updates
+        let _lastActionTime = 0;
+        window.addEventListener('db-updated', () => {
+            if (Date.now() - _lastActionTime < 3000) {
+                console.log("⏳ Sync ignored: Recent local action detected.");
+                return;
+            }
+            console.log("Remote data updated, refreshing table...");
+            render();
+        });
+
+        async function trackAction(fn) {
+            _lastActionTime = Date.now();
+            await fn();
+            _lastActionTime = Date.now();
+        }
+    </script>
+</body>
+
+</html>

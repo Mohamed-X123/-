@@ -1,0 +1,298 @@
+/* ========================================= */
+/* نظام التصميم الموحد لنظام الكاشير */
+/* مطابق لتصميم شاشة الصلاحيات */
+/* يدعم الثيمات (ليلي/نهاري) */
+/* ========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--main-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+    color: var(--text-primary, #333);
+    min-height: 100vh;
+    padding: 20px;
+    direction: rtl;
+    transition: all 0.3s ease;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--container-bg, white);
+    border-radius: var(--border-radius, 15px);
+    padding: 30px;
+    box-shadow: var(--card-shadow, 0 10px 40px rgba(0, 0, 0, 0.2));
+    transition: all 0.3s ease;
+}
+
+h1 {
+    color: var(--header-text, #667eea);
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+}
+
+h2 {
+    margin: 30px 0 15px;
+    color: var(--header-text, #667eea);
+}
+
+/* ========================================= */
+/* النماذج (Forms) */
+/* ========================================= */
+.form-section {
+    background: var(--input-bg, #f9f9f9);
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    border: 1px solid var(--input-border, #e0e0e0);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-primary, #333);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 12px;
+    border: 2px solid var(--input-border, #e0e0e0);
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border-color 0.3s;
+    background: var(--input-bg, #fff);
+    color: var(--text-primary, #333);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent-color, #667eea);
+}
+
+/* ========================================= */
+/* الأزرار (Buttons) */
+/* ========================================= */
+.btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.btn-primary {
+    background: var(--btn-primary-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+    color: var(--btn-primary-text, white);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+/* ========================================= */
+/* الجداول (Tables) */
+/* ========================================= */
+.table-container {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: var(--container-bg, white);
+    color: var(--text-primary, #333);
+}
+
+table th,
+table td {
+    padding: 15px;
+    text-align: right;
+    border-bottom: 1px solid var(--input-border, #e0e0e0);
+}
+
+table th {
+    background: var(--table-head-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+    color: var(--btn-primary-text, white);
+    font-weight: 600;
+}
+
+table tr:hover {
+    background: var(--table-row-hover, #f5f5f5);
+}
+
+/* ========================================= */
+/* شريط البحث والتحكم (Controls) */
+/* ========================================= */
+.controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: var(--input-bg, #f9f9f9);
+    border-radius: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    border: 1px solid var(--input-border, #e0e0e0);
+}
+
+.search-input {
+    flex: 1;
+    min-width: 250px;
+    padding: 12px;
+    border: 2px solid var(--input-border, #e0e0e0);
+    border-radius: 8px;
+    font-size: 15px;
+    background: var(--input-bg, #fff);
+    color: var(--text-primary, #333);
+}
+
+/* ========================================= */
+/* بطاقات الملخص (Summary Cards) */
+/* ========================================= */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: var(--container-bg, white);
+    border: 2px solid var(--input-border, #e0e0e0);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s;
+    box-shadow: var(--card-shadow, none);
+}
+
+.summary-card h3 {
+    color: var(--text-secondary, #666);
+    margin-bottom: 10px;
+}
+
+.summary-card .value {
+    color: var(--accent-color, #667eea);
+    font-size: 2.5em;
+    font-weight: 700;
+}
+
+/* ========================================= */
+/* النوافذ المنبثقة (Modals) */
+/* ========================================= */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+
+}
+
+.modal-content {
+    background-color: var(--container-bg, white);
+    margin: 10% auto;
+    padding: 7px;
+    border-radius: var(--border-radius, 15px);
+    width: 850px;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    color: var(--text-primary, #333);
+}
+
+/* ========================================= */
+/* زر المظهر العائم - Theme Toggle */
+/* ========================================= */
+.theme-toggle-btn {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    width: 60px;
+    height: 60px;
+    background: var(--btn-primary-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.1) rotate(15deg);
+}
+
+.theme-toggle-btn span {
+    font-size: 30px;
+}
+
+/* ========================================= */
+/* التصميم الاستجابي (Responsive) */
+/* ========================================= */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 1.8em;
+    }
+}
+
+/* ========================================= */
+/* تأثيرات الحركة (Animations) */
+/* ========================================= */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.4s ease-out;
+}

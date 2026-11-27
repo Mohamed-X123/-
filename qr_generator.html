@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="auth-check.js"></script>
+<title>🔲 QR Code — قائمة العملاء</title>
+<link rel="stylesheet" href="lib/google-fonts/cairo.css">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; }
+body { background:#020617; color:#f1f5f9; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px 20px; }
+
+.container { width:100%; max-width:520px; }
+
+.card {
+  background:#0f172a; border:1px solid rgba(255,255,255,0.07);
+  border-radius:28px; padding:36px; text-align:center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.card h1 { font-size:1.4rem; font-weight:900; margin-bottom:6px; }
+.card p { font-size:0.85rem; color:#64748b; margin-bottom:28px; }
+
+.qr-wrapper {
+  background:#fff; border-radius:20px; padding:20px;
+  display:inline-block; margin-bottom:24px;
+  box-shadow: 0 0 0 6px rgba(79,70,229,0.15), 0 12px 40px rgba(0,0,0,0.3);
+}
+#qrImage { display:block; }
+
+.url-box {
+  background:#1e293b; border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px; padding:14px 16px; margin-bottom:20px;
+  font-size:0.82rem; color:#64748b; word-break:break-all; font-family:monospace;
+}
+.url-box a { color:#4f46e5; text-decoration:none; }
+.url-box a:hover { text-decoration:underline; }
+
+.status-row {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-bottom:24px; font-size:0.85rem;
+}
+.dot { width:10px; height:10px; border-radius:50%; background:#ef4444; }
+.dot.online { background:#10b981; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+.actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:20px; }
+.btn {
+  padding:12px 22px; border-radius:12px; border:none; font-size:0.9rem;
+  font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif; transition:all 0.2s;
+}
+.btn-primary { background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; box-shadow:0 6px 20px rgba(79,70,229,0.3); }
+.btn-primary:hover { box-shadow:0 8px 28px rgba(79,70,229,0.45); }
+.btn-secondary { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#94a3b8; }
+.btn-secondary:hover { background:rgba(255,255,255,0.1); color:#f1f5f9; }
+
+.no-ngrok {
+  background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2);
+  border-radius:16px; padding:24px; margin-top:8px;
+}
+.no-ngrok h3 { color:#f59e0b; font-size:1rem; font-weight:900; margin-bottom:10px; }
+.no-ngrok ol { text-align:right; padding-right:20px; font-size:0.85rem; color:#94a3b8; line-height:2; }
+.no-ngrok ol li strong { color:#f1f5f9; }
+.no-ngrok code {
+  background:rgba(255,255,255,0.05); border-radius:6px;
+  padding:2px 8px; font-size:0.82rem; color:#10b981; font-family:monospace;
+}
+
+.manual-row {
+  display:flex; gap:8px; margin-top:16px;
+}
+.manual-input {
+  flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px; color:#f1f5f9; padding:10px 14px; font-size:0.85rem;
+  font-family:monospace; outline:none;
+}
+.manual-input:focus { border-color:#4f46e5; }
+.manual-btn {
+  padding:10px 18px; background:#4f46e5; color:#fff; border:none; border-radius:10px;
+  font-size:0.85rem; font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif;
+}
+
+.back-link {
+  display:inline-flex; align-items:center; gap:6px; margin-top:20px;
+  color:#64748b; font-size:0.85rem; text-decoration:none; padding:10px 20px;
+  border-radius:10px; border:1px solid rgba(255,255,255,0.07);
+  transition:all 0.2s;
+}
+.back-link:hover { color:#f1f5f9; background:rgba(255,255,255,0.05); }
+
+/* Print styles */
+@media print {
+  body { background:#fff; }
+  .card { background:#fff; border:none; box-shadow:none; color:#000; }
+  .actions, .back-link, .manual-row, .no-ngrok, .status-row { display:none !important; }
+  .url-box { color:#333; border-color:#ddd; background:#f5f5f5; }
+  .url-box a { color:#1a0dab; }
+  .card h1, .card p { color:#000; }
+  .qr-wrapper { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>🔲 QR Code قائمة العملاء</h1>
+    <p>شارك هذا الكود مع عملائك لكي يطلبوا مباشرة من تليفوناتهم</p>
+
+    <div class="status-row">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">جاري الفحص...</span>
+    </div>
+
+    <div class="qr-wrapper">
+      <img id="qrImage" src="" width="220" height="220" alt="QR Code">
+    </div>
+
+    <div class="url-box" id="urlBox">
+      جاري تحميل الرابط...
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة QR</button>
+      <button class="btn btn-secondary" onclick="copyUrl()">📋 نسخ الرابط</button>
+      <button class="btn btn-secondary" onclick="loadInfo()">🔄 تحديث</button>
+    </div>
+
+    <div id="noNgrokSection" style="display:none">
+      <div class="no-ngrok">
+        <h3>⚠️ ngrok غير مفعّل</h3>
+        <p style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px">
+          عشان العميل يدخل من النت محتاج تشغّل ngrok. إليك الخطوات:
+        </p>
+        <ol>
+          <li>حمّل ngrok: <strong>ngrok.com/download</strong></li>
+          <li>سجّل مجاناً على الموقع واحصل على Token</li>
+          <li>شغّل خادم البرنامج واتركه مفتوحاً.</li>
+          <li>افتح PowerShell داخل مجلد البرنامج وشغّل: <code>node .\public_menu_server.js</code></li>
+          <li>افتح PowerShell ثانية وشغّل: <code>.\ngrok.exe http 3002</code></li>
+          <li>انسخ عنوان <code>https://...</code> الظاهر في نافذة ngrok والصقه هنا، ثم اضغط «حفظ».</li>
+          <li>اترك النوافذ الثلاث مفتوحة؛ الرابط المجاني يتغير عند إعادة تشغيل ngrok، فحدّثه هنا واطبع QR جديداً.</li>
+        </ol>
+        <p style="font-size:0.8rem;color:#fca5a5;margin-top:12px;line-height:1.8">
+          رابط QR يفتح منيو العملاء فقط عبر وسيط محدود؛ واجهات الإدارة وقاعدة البيانات ليست متاحة من الرابط العام.
+        </p>
+        <div class="manual-row">
+          <input class="manual-input" id="manualUrl" type="text" placeholder="https://xxxx.ngrok-free.app">
+          <button class="manual-btn" onclick="saveManualUrl()">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a href="cashier_orders.html" class="back-link">← الرجوع لشاشة الطلبات</a>
+</div>
+
+<script>
+let currentMenuUrl = '';
+const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3001' : '';
+
+async function loadInfo() {
+  try {
+    const res = await fetch(API_BASE + '/api/qr_info');
+    const data = await res.json();
+    const dot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const urlBox = document.getElementById('urlBox');
+    const noNgrok = document.getElementById('noNgrokSection');
+
+    if (data.active && data.menu_url) {
+      currentMenuUrl = data.menu_url;
+      dot.classList.add('online');
+      statusText.textContent = 'ngrok متصل ✅ — الرابط نشط';
+      urlBox.innerHTML = `<a href="${data.menu_url}" target="_blank">${data.menu_url}</a>`;
+      setQr(data.menu_url);
+      noNgrok.style.display = 'none';
+    } else {
+      dot.classList.remove('online');
+      statusText.textContent = 'ngrok غير متصل ❌';
+      urlBox.textContent = 'لم يتم تفعيل ngrok بعد';
+      setQr('');
+      noNgrok.style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('statusText').textContent = 'تعذر الاتصال بالسيرفر';
+  }
+}
+
+function setQr(url) {
+  const img = document.getElementById('qrImage');
+  if (!url) {
+    img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><rect width="220" height="220" fill="%23f0f0f0"/><text x="110" y="115" text-anchor="middle" font-family="Arial" font-size="14" fill="%23999">QR غير متاح</text></svg>';
+    return;
+  }
+  const encoded = encodeURIComponent(url);
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encoded}`;
+}
+
+async function saveManualUrl() {
+  const url = document.getElementById('manualUrl').value.trim().replace(/\/$/, '');
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(url);
+  } catch(e) {
+    alert('أدخل رابط ngrok صحيح يبدأ بـ https://');
+    return;
+  }
+  if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname || parsedUrl.pathname !== '/') {
+    alert('أدخل رابط ngrok الأساسي فقط، مثل https://example.ngrok-free.app');
+    return;
+  }
+  try {
+    const response = await fetch(API_BASE + '/api/ngrok_url', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ url })
+    });
+    if (!response.ok) throw new Error(`تعذر حفظ الرابط (${response.status})`);
+    alert('✅ تم حفظ الرابط!');
+    loadInfo();
+  } catch(error) {
+    console.error('تعذر حفظ رابط ngrok:', error);
+    alert('❌ تعذر حفظ الرابط. تأكد أن خادم البرنامج يعمل ثم حاول مرة أخرى.');
+  }
+}
+
+function copyUrl() {
+  if (!currentMenuUrl) { alert('لا يوجد رابط متاح للنسخ'); return; }
+  navigator.clipboard.writeText(currentMenuUrl)
+    .then(() => alert('✅ تم نسخ الرابط:\n' + currentMenuUrl));
+}
+
+loadInfo();
+</script>
+</body>
+</html>

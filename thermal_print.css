@@ -1,0 +1,85 @@
+/* Thermal Printer 80mm CSS */
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 5mm;
+    }
+
+    body {
+        width: 70mm;
+        margin: 0 auto;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* Hide non-printable elements */
+    button,
+    .no-print,
+    .controls,
+    nav,
+    header,
+    footer,
+    .actions {
+        display: none !important;
+    }
+
+    /* Table styling for thermal printer */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    th,
+    td {
+        padding: 2px;
+        text-align: right;
+        border-bottom: 1px dashed #000;
+    }
+
+    th {
+        font-weight: bold;
+        background: none;
+    }
+
+    /* Invoice styling */
+    .invoice {
+        page-break-after: always;
+        padding: 5mm 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-size: 14px;
+        margin: 5px 0;
+        text-align: center;
+    }
+
+    p {
+        margin: 3px 0;
+        font-size: 11px;
+    }
+
+    /* Borders */
+    .invoice {
+        border-top: 2px solid #000;
+        border-bottom: 2px solid #000;
+        padding: 5px 0;
+    }
+
+    /* Total/Summary */
+    .total,
+    .summary {
+        font-weight: bold;
+        font-size: 13px;
+        border-top: 2px solid #000;
+        padding-top: 3px;
+        margin-top: 5px;
+    }
+}

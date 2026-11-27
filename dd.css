@@ -1,0 +1,1224 @@
+/* إعدادات عامة للصفحة */
+* {
+    padding: 0%;
+    margin: 0%;
+}
+
+.keyboard {
+    display: none;
+    /* إخفاء الكيبورد بشكل افتراضي */
+}
+
+.keyboard {
+    transition: all 0.3s ease-in-out;
+}
+
+.mkmk {
+    background-color: #e5dcdc;
+    font-size: 25px;
+    /* حجم خط الفقرات */
+}
+
+/* تنسيق رأس الصفحة */
+header {
+    background-color: #e9dcdc;
+    /* لون خلفية الرأس */
+    color: var(--container-bg);
+    /* لون النص في الرأس */
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    height: 65px;
+    /* ارتفاع الرأس */
+    justify-content: space-between;
+    /* توزيع العناصر بالتساوي */
+}
+
+
+
+
+/* تنسيق الفقرات */
+p {
+    font-size: 25px;
+    /* حجم خط الفقرات */
+    padding: 20px;
+    /* تباعد داخلي */
+}
+
+/* تنسيق القوائم */
+ul {
+    display: flex;
+    /* استخدام الفليكس لترتيب العناصر أفقيًا */
+    list-style: none;
+    /* إزالة العلامات الافتراضية للقائمة */
+}
+
+ul li {
+    padding: 20px;
+    /* تباعد داخلي لكل عنصر قائمة */
+    margin-top: 15px;
+    /* تباعد علوي بين عناصر القائمة */
+}
+
+ul li a {
+    color: var(--container-bg);
+    /* لون النص في الروابط */
+    text-decoration: none;
+    /* إزالة خط التسطير من الروابط */
+    font-size: large;
+    /* حجم خط الروابط */
+}
+
+/* تنسيق عناوين المستوى 2 */
+h2 {
+    font-size: 25px;
+    /* حجم خط العناوين */
+    padding-top: 20px;
+    /* تباعد علوي */
+}
+
+/* تنسيق النموذج */
+.form {
+    display: flex;
+    /* استخدام الفليكس لتوزيع عناصر النموذج */
+    width: 100%;
+    /* عرض النموذج بالكامل */
+}
+
+/* تنسيق قسم القائمة */
+.menu {
+    padding: 60px;
+    /* تباعد داخلي للقائمة */
+}
+
+/* تنسيق مجموعة النموذج */
+.form-groub {
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    justify-content: center;
+    /* مركز العناصر */
+    align-items: center;
+    /* محاذاة العناصر عموديًا */
+    width: 100%;
+    /* عرض المجموعة بالكامل */
+    gap: 10px;
+    /* تباعد بين العناصر */
+}
+
+/* تنسيق الحاوية */
+.groub {
+    background-color: var(--container-bg);
+    /* لون خلفية الحاوية */
+    width: 150px;
+    /* عرض الحاوية */
+    margin: 15px;
+    /* تباعد خارجي */
+    align-items: center;
+    /* محاذاة العناصر داخل الحاوية */
+}
+
+/* تنسيق عناوين المستوى 3 */
+h3 {
+    font-size: 20px;
+    /* حجم خط العناوين */
+}
+
+/* تنسيق الصور */
+amg {
+    font-size: 25px;
+    /* حجم خط النص داخل الصور */
+    padding: 20px;
+    /* تباعد داخلي */
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    justify-content: center;
+    /* مركز العناصر */
+    align-items: center;
+    /* محاذاة العناصر عموديًا */
+}
+
+/* تنسيق القسم العلوي */
+.divon {
+    padding-top: 50px;
+    /* تباعد علوي */
+    text-align: center;
+    /* محاذاة النص في المنتصف */
+}
+
+/* تنسيق عناوين المستوى 5 */
+h5 {
+    font-size: 25px;
+    /* حجم خط العناوين */
+    margin: 15px;
+    /* تباعد خارجي */
+}
+
+
+
+/* تنسيق الأزرار */
+.btn-oll {
+    width: 100%;
+    /* عرض الزر بالكامل */
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    background-color: var(--container-bg);
+    /* لون خلفية الزر */
+}
+
+/* تنسيق الأزرار الجانبية */
+.btn-left {
+    margin-top: 8px;
+    /* تباعد علوي */
+    width: 100px;
+    /* عرض الزر */
+    margin-right: 10px;
+    /* تباعد يميني */
+}#backBtn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px; /* 👈 شمال الشاشة */
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: none;
+  background-color: #1e88e5;
+  cursor: pointer;
+  z-index: 9999;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+#backBtn svg {
+  width: 26px;
+  height: 26px;
+  fill: white;
+}
+
+#backBtn:hover {
+  background-color: #1565c0;
+}  /* Back Button - Glass Icon */
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+/* تنسيق زر الجانب الأيسر */
+.btn-left-btnn {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    width: 860px;
+    /* عرض الزر */
+    height: 40px;
+    /* ارتفاع الزر */
+    font: 1.9em sans-serif;
+    /* نوع الخط وحجمه */
+    color: red;
+    /* لون النص */
+    justify-content: center;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* تنسيق زر الجانب الأيسر */
+.btn-left-btn {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    width: 90px;
+    /* عرض الزر */
+    height: 30px;
+    /* ارتفاع الزر */
+    margin: 3px;
+    /* تباعد خارجي */
+    font-size: 20px;
+    /* حجم خط النص */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+}
+
+.btn-center-oll {
+    width: 865px;
+}
+
+/* تنسيق الأزرار في المنتصف */
+.btn-center {
+    margin-top: 8px;
+    /* تباعد علوي */
+    justify-content: center;
+    height: 400px;
+}
+
+a {
+    color: var(--container-bg);
+    text-decoration: none;
+}
+
+/* تنسيق زر في المنتصف */
+.btn-center-cen {
+    background-color: #0003b1;
+    /* تدرج لوني للخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    width: 135px;
+    /* عرض الزر */
+    height: 65px;
+    /* ارتفاع الزر */
+    margin: 2.5px;
+    /* تباعد خارجي */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+
+}
+
+.btn-center-cen:hover {
+    background-color: #000000;
+}
+
+
+
+.product-container {
+    display: flex;
+    /* ترتيب العناصر أفقيًا */
+    flex-wrap: wrap;
+    /* الانتقال للسطر الجديد عند الحاجة */
+    gap: 3px;
+    /* المسافة بين العناصر */
+    padding: 13px;
+    /* تباعد داخلي */
+    background-color: var(--container-bg);
+    /* لون خلفية */
+    border: 1px solid #ddd;
+    /* إطار خفيف */
+    border-radius: 8px;
+    /* زوايا دائرية */
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    /* ظل خفيف */
+    justify-content: right;
+
+}
+
+input {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+
+    width: 156px;
+    /* عرض الزر */
+    height: 65px;
+    /* ارتفاع الزر */
+    margin: 2px;
+    /* تباعد خارجي */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+    font-size: large;
+    /* حجم خط النص */
+    text-decoration: none;
+    /* إزالة خط التسطير من الروابط */
+    color: var(--container-bg);
+    font-weight: bold;
+    /* يجعل النص سميك */
+}
+
+
+/* تنسيق زر في الأسفل */
+.btn-bottom {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    background-color: #9f21da;
+    /* لون الخلفية */
+    width: 160px;
+    /* عرض الزر */
+    height: 65px;
+    /* ارتفاع الزر */
+    margin: 3.5px;
+    /* تباعد خارجي */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+    font-size: large;
+    /* حجم خط النص */
+    text-decoration: none;
+    /* إزالة خط التسطير من الروابط */
+    color: var(--container-bg);
+    font-weight: bold;
+    /* يجعل النص سميك */
+
+}
+
+/* تنسيق الروابط في زر الأسفل */
+
+
+
+/* تنسيق الحقل في الجهة اليمنى */
+.btn-right-label {
+    width: 365;
+    /* عرض الحقل */
+    height: 50px;
+    /* ارتفاع الحقل */
+    background-color: var(--container-bg);
+    /* لون الخلفية */
+    margin-top: 8px;
+    /* تباعد علوي */
+}
+
+/* تنسيق الجداول */
+table {
+    text-align: right;
+    /* محاذاة النص إلى اليمين */
+
+}
+
+.btn-left-btn {
+    padding: 2px;
+
+    cursor: pointer;
+}
+
+.nameCell-width {
+    width: 42%;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.totalCell-width {
+    width: 70px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.quantityCell-width {
+    width: 45px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.priceCell-width {
+    width: 48px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.quantity-display {
+    margin: 3px;
+    font-size: large;
+}
+
+td,
+th {
+    border: 1px solid var(--container-bg);
+    /* إطار خفيف للجدول */
+    margin: 30px;
+}
+
+
+/* تنسيق الحقل في الجهة اليمنى */
+.btn-right-labell {
+    width: 100%;
+    /* عرض الحقل */
+    height: 280px;
+    overflow-y: auto;
+    background-color: #654cf3;
+    font-size: 22px;
+    max-width: 385px;
+
+}
+
+/* تنسيق الحقل في الجهة اليمنى */
+.btn-right-labelll {
+    height: 280px;
+    /* ارتفاع الحقل */
+    width: 385px;
+}
+
+
+/* تنسيق الحقل في الجهة اليمنى */
+.btn-right-labellll {
+    width: 100%;
+    /* عرض الحقل */
+    height: 210px;
+    /* ارتفاع الحقل */
+    background-color: var(--container-bg);
+    /* لون الخلفية */
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    margin-top: 5px;
+    /* تباعد علوي */
+}
+
+/* تنسيق الأزرار السفلية */
+.btn-botoom-left {
+    width: 65px;
+    /* عرض الزر */
+}
+
+/* تنسيق الأزرار في الوسط */
+.btn-botoom-center {
+    width: 120px;
+    /* عرض الزر */
+    background-color: var(--container-bg);
+    /* لون الخلفية */
+    height: 195px;
+    /* ارتفاع الزر */
+}
+
+/* تنسيق الأزرار في اليمين */
+.btn-botoom-right {
+    background-color: var(--container-bg);
+    /* لون الخلفية */
+    width: 90px;
+    /* عرض الزر */
+    height: 195px;
+    /* ارتفاع الزر */
+    text-align: right;
+    /* محاذاة النص إلى اليمين */
+    margin-left: 20px;
+}
+
+/* تنسيق الأزرار في اليمين */
+.btn-botoom-rightt {
+    background-color: hsl(0, 0%, 100%);
+    /* لون الخلفية */
+    width: 90px;
+    /* عرض الزر */
+    height: 195px;
+    /* ارتفاع الزر */
+}
+
+/* تنسيق النص السفلي */
+.label-botoom {
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    font-size: 18px;
+    /* حجم خط النص */
+}
+
+.label-botoom1 {
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    font-size: 18px;
+    /* حجم خط النص */
+}
+
+/* تنسيق زر السفلي */
+.btn-botoom-btnn {
+    width: 90px;
+    /* عرض الزر */
+    height: 35px;
+    /* ارتفاع الزر */
+    font-size: large;
+    /* حجم خط النص */
+    background-color: #000;
+    /* لون الخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+}
+
+/* تنسيق زر السفلي */
+.btn-botoom-btn {
+    width: 90px;
+    /* عرض الزر */
+    height: 35px;
+    /* ارتفاع الزر */
+    font-size: large;
+    /* حجم خط النص */
+    background-color: #000;
+    /* لون الخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+}
+
+/* تنسيق النص السفلي */
+.label-botoom-right {
+    font-size: 16px;
+    /* حجم خط النص */
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+    padding-top: 2.3px;
+    /* تباعد علوي */
+}
+
+/* تنسيق زر السفلي */
+.btn-bottom-btn {
+    width: 100px;
+    /* عرض الزر */
+    height: 50px;
+    /* ارتفاع الزر */
+    background-color: #000000;
+    /* لون الخلفية */
+}
+
+/* تنسيق زر السفلي */
+.btn-botoom {
+    width: 65px;
+    /* عرض الزر */
+    height: 44px;
+    /* ارتفاع الزر */
+    margin: 1.6px;
+    /* تباعد خارجي */
+    background-color: #be1010;
+    /* لون الخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    font-size: 19px;
+    /* حجم خط النص */
+}
+
+/* تنسيق الروابط في زر السفلي */
+
+
+/* تنسيق تذييل الصفحة */
+footer {
+    background-color: var(--container-bg);
+    /* لون الخلفية */
+    color: white;
+    /* لون النص */
+    text-align: right;
+    /* محاذاة النص إلى اليمين */
+    width: 100%;
+    /* عرض التذييل بالكامل */
+}
+
+/* تنسيق زر في التذييل */
+.btn-footer {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    width: 155px;
+    /* عرض الزر */
+    height: 55px;
+    /* ارتفاع الزر */
+    font-size: 20px;
+    /* حجم خط النص */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+}
+
+/* تنسيق الروابط في زر التذييل */
+.btn-footer a {
+    text-decoration: none;
+    /* إزالة خط التسطير من الروابط */
+    color: var(--container-bg);
+    /* لون النص في الروابط */
+}
+
+/* تنسيق زر الحفظ في التذييل */
+.btn-footer-save {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    background-color: #4d3ddd;
+    /* لون الخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    width: 365px;
+    /* عرض الزر */
+    height: 55px;
+    /* ارتفاع الزر */
+    font-size: 20px;
+    /* حجم خط النص */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+}
+
+/* تنسيق زر الحفظ في التذييل */
+.btn-footer-savee {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    background-color: #4d3ddd;
+    /* لون الخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    width: 365px;
+    /* عرض الزر */
+    height: 55px;
+    /* ارتفاع الزر */
+    font-size: 20px;
+    /* حجم خط النص */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+}
+
+/* تنسيق النص الصغير */
+small {
+    color: #0003b1;
+    /* لون النص */
+    margin: 8px;
+    /* تباعد خارجي */
+    font-size: 20px;
+    /* حجم خط النص */
+}
+
+/* تنسيق النص للأموال */
+.cash {
+    color: #000000;
+    /* لون النص */
+    font-size: 20px;
+    /* حجم خط النص */
+}
+
+/* تنسيق النص المحذور */
+.poon {
+    color: #ff0000;
+    /* لون النص */
+    font-size: 20px;
+    /* حجم خط النص */
+    margin: 25px;
+    /* تباعد خارجي */
+}
+
+/* تنسيق مجموعة الصفحة الرئيسية */
+.home-groub {
+    width: 100%;
+    /* عرض المجموعة بالكامل */
+    height: 100%;
+    /* ارتفاع المجموعة بالكامل */
+    background-color: var(--container-bg);
+    /* لون الخلفية */
+    display: flex;
+    /* استخدام الفليكس لتوزيع العناصر */
+}
+
+/* تنسيق الجانب الأيسر من الصفحة الرئيسية */
+.home-groub-left {
+    width: 20%;
+    /* عرض الجانب الأيسر */
+    height: 100%;
+    /* ارتفاع الجانب الأيسر */
+    background-color: #0003b1;
+    /* لون الخلفية */
+    margin: 5px;
+    /* تباعد خارجي */
+}
+
+/* تنسيق الأزرار في الجانب الأيسر */
+.home-groub-left button {
+    width: 260px;
+    /* عرض الزر */
+    margin: 3px;
+    /* تباعد خارجي */
+    height: 73px;
+    /* ارتفاع الزر */
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    font-size: large;
+    /* حجم خط النص */
+    color: var(--container-bg);
+    /* لون النص */
+}
+
+/* تنسيق الأزرار في الجانب الأيسر */
+.llnk {
+    background-color: #ff0000;
+    /* لون الخلفية */
+}
+
+/* تنسيق الأزرار في الجانب الأيسر */
+.home-groub-left button ggg {
+    width: 60px;
+    /* عرض الزر */
+    background-color: #000;
+    /* لون الخلفية */
+}
+
+/* تنسيق الروابط في الأزرار */
+.home-groub-left button a {
+    color: var(--container-bg);
+    /* لون النص في الروابط */
+    text-decoration: none;
+    /* إزالة خط التسطير من الروابط */
+}
+
+/* تنسيق الجانب الأيمن من الصفحة الرئيسية */
+.home-groub-right {
+    width: 80%;
+    /* عرض الجانب الأيمن */
+    height: 100%;
+    /* ارتفاع الجانب الأيمن */
+    margin: 3px;
+    /* تباعد خارجي */
+}
+
+/* تنسيق الأزرار في الجانب الأيمن */
+.home-groub-right button {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    width: 207px;
+    /* عرض الزر */
+    height: 158px;
+    /* ارتفاع الزر */
+    font-size: large;
+    /* حجم خط النص */
+    color: var(--container-bg);
+    /* لون النص */
+}
+
+/* تنسيق الأزرار العامة */
+.btn-fool {
+    background: var(--btn-primary-bg);
+    /* تدرج لوني للخلفية */
+    color: var(--container-bg);
+    /* لون النص */
+    height: 65px;
+    /* ارتفاع الزر */
+    width: 175px;
+    /* عرض الزر */
+    margin: 2.5px;
+    /* تباعد خارجي */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور */
+    font-size: large;
+    /* حجم خط النص */
+}
+
+
+
+/* تخصيص شريط التمرير للأصناف المضافة فقط */
+#data-table tbody {
+    display: block;
+    max-height: 280px;
+    /* أقصى ارتفاع للأصناف */
+    overflow-y: auto;
+    /* شريط التمرير العمودي */
+}
+
+/* الحفاظ على تنسيق الأعمدة */
+#data-table thead,
+#data-table tbody tr {
+    width: 360px;
+}
+
+/* تخصيص شريط التمرير */
+#data-table tbody::-webkit-scrollbar {
+    width: 10px;
+}
+
+#data-table tbody::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+}
+
+#data-table tbody::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+
+
+
+
+
+
+/* تنسيق الصف المختار في الجدول */
+.selected {
+    background-color: #ff1212;
+    /* لون الخلفية عند اختيار الصف */
+}
+
+/* عرض الخلايا */
+.cell1 {
+    width: 25px;
+    /* عرض الخلية */
+}
+
+/* التحكم في حجم مربع التحديد */
+input[type="checkbox"] {
+    width: 20px;
+    /* عرض مربع التحديد */
+    height: 20px;
+    /* ارتفاع مربع التحديد */
+    cursor: pointer;
+    /* تغيير المؤشر عند المرور عليه */
+}
+
+#data-table tbody {
+    display: block;
+    /* جعل tbody يدعم خاصية overflow */
+    height: 355px;
+    /* ارتفاع محدد */
+    overflow-y: auto;
+    /* تمرير عمودي إذا كانت المحتويات أكبر من الارتفاع */
+}
+
+/* الحفاظ على تنسيق الأعمدة */
+#data-table thead,
+#data-table tbody tr {
+    width: 360px;
+}
+
+/* تخصيص شريط التمرير */
+#data-table tbody::-webkit-scrollbar {
+    width: 10px;
+}
+
+#data-table tbody::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+}
+
+#data-table tbody::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+
+.nameCell-width {
+    width: 145px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.totalCell-width {
+    width: 90px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.quantityCell-width {
+    width: 45px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.priceCell-width {
+    width: 48px;
+    /* يمكنك تعديل هذا الرقم حسب احتياجاتك */
+    overflow: hidden;
+    /* لإخفاء المحتوى الزائد */
+    text-overflow: ellipsis;
+    /* لإضافة نقاط (...) عند نقص المساحة */
+}
+
+.quantity-display {
+    margin: 3px;
+    font-size: large;
+}
+
+/* تنسيق الجدول */
+table {
+    width: 100%;
+    /* يجعل الجدول يأخذ العرض الكامل */
+    border-collapse: collapse;
+    /* يزيل المسافات بين حدود الخلايا */
+    text-align: right;
+    height: 40px;
+    color: #f3eded;
+}
+
+/* تنسيق عناوين الأعمدة */
+th {
+    background-color: #1a0ba1;
+    text-align: center;
+}
+
+/* تنسيق الصفوف */
+td {
+    color: #000;
+    text-align: right;
+    border-collapse: collapse;
+    /* يزيل المسافات بين حدود الخلايا */
+    background-color: rgb(230, 219, 219);
+    font-weight: bold;
+
+}
+
+/* تعيين عرض محدد لكل خانة */
+th:nth-child(1),
+td:nth-child(1) {
+    width: 60px;
+}
+
+/* خانة التحديد */
+th:nth-child(2),
+td:nth-child(2) {
+    width: 80px;
+}
+
+/* خانة الإجمالي */
+th:nth-child(3),
+td:nth-child(3) {
+    width: 60px;
+}
+
+/* خانة السعر */
+th:nth-child(4),
+td:nth-child(4) {
+    width: 50px;
+}
+
+/* خانة الكمية */
+th:nth-child(5),
+td:nth-child(5) {
+    width: 150px;
+}
+
+/* خانة اسم الصنف */
+
+
+#data-table tbody tr:nth-child(odd) {
+    background-color: #000;
+    /* لون الصف الفردي */
+}
+
+#data-table tbody tr:nth-child(even) {
+    background-color: var(--container-bg);
+    /* لون الصف الزوجي */
+}
+
+.card-body {
+    /* استخدام الفليكس لتوزيع العناصر */
+    justify-content: left;
+    background: rgba(255, 255, 255, 1);
+
+    max-width: 400px;
+    padding: 30px;
+    margin: 35px auto;
+    position: relative;
+    -webkit-border-radius: 10px;
+    -moz-border-radius: 10px;
+    border-radius: 10px;
+    -webkit-box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.15);
+    -moz-box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.15);
+    box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.15);
+}
+
+.form-label {
+
+    font-weight: 700;
+    font-size: large;
+}
+
+.branch-panel {
+    margin: 10px 0;
+    padding: 10px;
+    background-color: #f2f2f2;
+    border: 1px solid #ccc;
+}
+
+.form-controlo {
+
+    height: 40px;
+    color: #000;
+    width: 87%;
+    margin: 5px auto;
+    background: #d1d1d1;
+    border-color: transparent;
+    padding: 0 15px;
+    font-size: 16px;
+    text-align: center;
+    -webkit-transition: all 0.3s ease-in-out;
+    -moz-transition: all 0.3s ease-in-out;
+    -o-transition: all 0.3s ease-in-out;
+    transition: all 0.3s ease-in-out;
+}
+
+.btn-primary {
+    cursor: pointer;
+    margin-top: 8px;
+    /* تباعد علوي */
+    justify-content: rihgt;
+    height: 40px;
+    width: 103px;
+    box-shadow: 5px 10px 14px #888888;
+}
+
+.label-a {
+    background: rgba(000, 000, 000, 1);
+    margin: 10px auto;
+    height: 37px;
+    font-size: 30px;
+    text-decoration: none;
+    /* إزالة خط التسطير من الروابط */
+    padding: 5px;
+    position: relative;
+    -webkit-border-radius: 10px;
+    -moz-border-radius: 10px;
+    border-radius: 10px;
+    -webkit-box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.15);
+    -moz-box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.15);
+    box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.15);
+
+}
+
+.card-prodact {
+    padding: 20px;
+
+
+    justify-content: left;
+
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    top: 0;
+    
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    direction: rtl;
+}
+
+ 
+
+ 
+
+.close-btn {
+    color: #aaa;
+    float: left;
+    /* ليكون في الزاوية اليسرى (للتصميم العربي) */
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* تنسيق جسم النافذة */
+.modal-body-content {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.input-section {
+    flex: 2;
+    /* تأخذ مساحة أكبر للوحة المفاتيح */
+}
+
+.client-details-section {
+    flex: 1;
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    height: fit-content;
+}
+
+.client-details-section h3 {
+    color: #28a745;
+    margin-top: 0;
+    border-bottom: 1px solid #d4edda;
+    padding-bottom: 5px;
+}
+
+.client-display p {
+    margin: 5px 0;
+    font-size: 0.95em;
+}
+
+/* تنسيق لوحة المفاتيح الرقمية */
+.numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.numpad button {
+    padding: 15px;
+    font-size: 1.5em;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: var(--container-bg);
+    cursor: pointer;
+    transition: background-color 0.1s;
+}
+
+.numpad button:hover {
+    background-color: #e9ecef;
+}
+
+.numpad button:nth-child(10) {
+    /* زر الصفر */
+    grid-column: span 1;
+}
+
+/* تنسيق أزرار التحكم */
+.control-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.enter-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+.enter-btn:hover {
+    background-color: #0056b3;
+}
+
+.cancel-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.cancel-btn:hover {
+    background-color: #c82333;
+}

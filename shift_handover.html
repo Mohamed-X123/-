@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إغلاق الوردية وتسليم العهدة</title>
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="permissions.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="add.js"></script>
+    <link rel="stylesheet" href="lib/fontawesome.min.css">
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .report-card {
+            background: rgba(20, 20, 35, 0.9);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 25px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            animation: slideUp 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #10cf90, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cashier Section Styling */
+        .cashier-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .cashier-name {
+            color: var(--accent-primary);
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 5px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 10px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-item .label {
+            font-size: 0.8rem;
+            color: #fff;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .stat-item .value {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .final-total-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--accent-success);
+            border-radius: 25px;
+            text-align: center;
+        }
+
+        .final-total-label {
+            font-size: 1rem;
+            color: #10b981;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .final-total-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent-success);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 18px;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .print-btn {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+ 
+
+        /* LIGHT THEME */
+        body.theme-light3d2025, body.theme-light-3d-max, body.theme-light-classic, body.theme-classic {
+            background: #ffffff !important;
+            --text-main: #000000;
+            --text-muted: #475569;
+            --glass-bg: rgba(0, 0, 0, 0.02);
+            --glass-border: rgba(0, 0, 0, 0.1);
+        }
+
+        body.theme-light3d2025 .report-card {
+            background: #ffffff;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ddd;
+            color: #000;
+        }
+
+        body.theme-light3d2025 .cashier-section {
+            background: #f8fafc;
+            border: 1px solid #eee;
+        }
+
+        body.theme-light3d2025 .stat-item {
+            background: #fff;
+            border: 1px solid #eee;
+            color: #000;
+        }
+
+        body.theme-light3d2025 .stat-item .label { color: #64748b; }
+
+        .print-only { display: none; }
+
+        @media print {
+            @page { size: 80mm auto; margin: 0; }
+            body { background: white !important; color: black !important; padding: 0; display: block; font-family: 'Tahoma', sans-serif !important; }
+            .report-card, .btn-group, a, .no-print { display: none !important; }
+            .print-only { display: block !important; width: 72mm; margin: 0 auto; padding: 5mm 2mm; text-align: center; }
+            .print-box { border: 1.5pt solid #000; padding: 5px; margin-bottom: 5px; font-weight: bold; border-radius: 5px; }
+            .title-box { font-size: 18pt; background: #fff; -webkit-print-color-adjust: exact; }
+            .date-box { font-size: 11pt; margin-bottom: 15px; }
+            .print-row { display: flex; justify-content: space-between; padding: 6px 4px; font-weight: bold; font-size: 11pt; border-bottom: 1px dashed #444; }
+            .print-section-header { background: #000; color: #fff; padding: 6px; margin: 12px 0 8px 0; font-weight: bold; border-radius: 5px; -webkit-print-color-adjust: exact; }
+            .final-box { margin-top: 10px; border: 2.5pt double #000; padding: 8px; border-radius: 5px; }
+            .final-box div:last-child { font-size: 16pt; font-weight: bold; }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="report-card no-print">
+        <header class="header">
+            <h1>📄 تقرير تسليم الوردية</h1>
+            <p id="shiftInfo" style="color:var(--text-muted); margin-top:-20px"></p>
+        </header>
+
+        <!-- This container will be filled dynamically with cashier data -->
+        <div id="cashiersContainer"></div>
+
+        <div class="final-total-container">
+            <span class="final-total-label">إجمالي تحصيل الوردية (الصافي النهائي):</span>
+            <span class="final-total-value" id="netValue">0.00 ج.م</span>
+        </div>
+
+        <div class="btn-group">
+            <button class="print-btn" onclick="printShiftHandoverReport()" data-print-route="printShiftHandoverReport"><i class="fas fa-print"></i> طباعة التقرير</button>
+        </div>
+    </div>
+
+    <!-- Printable Receipt Template -->
+    <div id="printable-report" class="print-only">
+        <div class="print-box title-box">تقرير تسليم الوردية</div>
+        <div class="print-box date-box" id="print-date">التاريخ: </div>
+
+        <div id="print-cashiers-content">
+            <!-- Dynamic content per cashier -->
+        </div>
+
+        <div class="print-row" style="margin-top:10px; border-top: 2px solid #000;">
+            <span>إجمالي المصاريف:</span>
+            <span id="print-expenses">0.00 ج.م</span>
+        </div>
+
+        <div class="print-box final-box">
+            <div>الصافي العام للوردية:</div>
+            <div id="print-net">0.00 ج.م</div>
+        </div>
+    </div>
+
+   
+
+    <script>
+        async function printShiftHandoverReport() {
+            const cashierLocation = (() => {
+                try {
+                    const locations = JSON.parse(localStorage.getItem('printerLocations') || '[]');
+                    return locations.find(location =>
+                        location && location.printer &&
+                        (location.invoiceType === 'cash' ||
+                            !location.invoiceType ||
+                            (location.alias || '').includes('كاشير') ||
+                            (location.alias || '').includes('كاش'))
+                    )?.printer || localStorage.getItem('cashierPrinterName') || '';
+                } catch (error) {
+                    console.error('تعذر قراءة طابعة الكاشير:', error);
+                    return localStorage.getItem('cashierPrinterName') || '';
+                }
+            })();
+
+            if (!cashierLocation) {
+                if (typeof showPremiumAlert === 'function') {
+                    showPremiumAlert('لم يتم تحديد طابعة كاشير لتقرير تسليم الوردية. أضف طابعة كاشير من إعدادات الطباعة.', 'error');
+                }
+                return;
+            }
+
+            const printableReport = document.getElementById('printable-report').innerHTML;
+            const reportHtml = `<!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        @page { size: 80mm auto; margin: 0; }
+                        * { box-sizing: border-box; }
+                        body { margin: 0; padding: 5mm 2mm; width: 72mm; color: #000; background: #fff; font-family: Tahoma, sans-serif; text-align: center; }
+                        .print-box { border: 1.5pt solid #000; padding: 5px; margin-bottom: 5px; font-weight: bold; border-radius: 5px; }
+                        .title-box { font-size: 18pt; }
+                        .date-box { font-size: 11pt; margin-bottom: 15px; }
+                        .print-row { display: flex; justify-content: space-between; padding: 6px 4px; font-weight: bold; font-size: 11pt; border-bottom: 1px dashed #444; }
+                        .print-section-header { background: #000; color: #fff; padding: 6px; margin: 12px 0 8px; font-weight: bold; border-radius: 5px; }
+                        .final-box { margin-top: 10px; border: 2.5pt double #000; padding: 8px; border-radius: 5px; }
+                        .final-box div:last-child { font-size: 16pt; font-weight: bold; }
+                    </style>
+                </head>
+                <body>${printableReport}</body>
+                </html>`;
+
+            try {
+                const printed = await window.PrintRouter.print(reportHtml, {
+                    file: 'shift_handover.html',
+                    action: 'printShiftHandoverReport',
+                    title: 'تقرير تسليم الوردية',
+                    fallbackPrinter: cashierLocation
+                });
+                if (!printed && typeof showPremiumAlert === 'function') {
+                    showPremiumAlert('تعذرت طباعة تقرير تسليم الوردية. راجع اتصال الطابعة وإعدادات التوجيه.', 'error');
+                }
+            } catch (error) {
+                console.error('تعذرت طباعة تقرير تسليم الوردية:', error);
+                if (typeof showPremiumAlert === 'function') {
+                    showPremiumAlert('تعذرت طباعة تقرير تسليم الوردية: ' + error.message, 'error');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                await initPagePermission('shift_handover');
+            }
+            const savedTheme = localStorage.getItem('selectedTheme');
+            if (savedTheme) document.body.classList.add('theme-' + savedTheme);
+            loadShiftData();
+        });
+        function loadShiftData() {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const today = new Date().toLocaleDateString('ar-EG');
+            const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById('shiftInfo').textContent = `${today} | ${time}`;
+            document.getElementById('print-date').textContent = `التاريخ: ${today} - ${time}`;
+
+            // استخدام كائن لتجميع البيانات حسب الكاشير
+            const statsByCashier = {};
+            let grandCashGross = 0;
+            let grandDeletedTotal = 0;
+            let grandDeletedCash = 0;
+
+            invoices.forEach(inv => {
+                const cashier = inv.cashier || 'غير محدد';
+                if (!statsByCashier[cashier]) {
+                    statsByCashier[cashier] = {
+                        takeaway: 0, hall: 0, visa: 0, insta: 0, delivery: 0, deleted: 0,
+                        cash: 0, deletedCash: 0, deletedVisa: 0, deletedInsta: 0, count: 0
+                    };
+                }
+
+                const total = parseFloat(inv.total) || 0;
+                const s = statsByCashier[cashier];
+
+                if (inv.status === 'deleted') {
+                    s.deleted += total;
+                    if (inv.paymentMethod === 'فيزا') s.deletedVisa += total;
+                    else if (inv.paymentMethod === 'انستا') s.deletedInsta += total;
+                    else s.deletedCash += total;
+                } else {
+                    s.count++;
+                }
+
+                if (inv.paymentMethod === 'فيزا') {
+                    s.visa += total;
+                } else if (inv.paymentMethod === 'انستا') {
+                    s.insta += total;
+                } else {
+                    s.cash += total;
+                }
+
+                const st = inv.saleType || 'تيك اواي';
+                if (st.includes('صالة')) s.hall += total;
+                else if (st === 'توصيل') s.delivery += total;
+                else s.takeaway += total;
+
+                // تحديث الإجماليات العامة للوردية
+                grandCashGross += (inv.paymentMethod !== 'فيزا' && inv.paymentMethod !== 'انستا' ? total : 0);
+                if (inv.status === 'deleted') {
+                    grandDeletedTotal += total;
+                    if (inv.paymentMethod !== 'فيزا' && inv.paymentMethod !== 'انستا') grandDeletedCash += total;
+                }
+            });
+
+            // 1. تحديث واجهة الشاشة (Screen UI)
+            const container = document.getElementById('cashiersContainer');
+            container.innerHTML = '';
+
+            Object.keys(statsByCashier).forEach(name => {
+                const s = statsByCashier[name];
+                const cashierCard = `
+                    <div class="cashier-section">
+                        <div class="cashier-name"><i class="fas fa-user-circle"></i> الكاشير: ${name}</div>
+                        <div class="summary-stats">
+                            <div class="stat-item"><span class="label">تيك أواي</span><span class="value" style="color:#6366f1">${s.takeaway.toFixed(2)}</span></div>
+                            <div class="stat-item"><span class="label">صالة</span><span class="value" style="color:#a855f7">${s.hall.toFixed(2)}</span></div>
+                            <div class="stat-item"><span class="label">فيزا</span><span class="value" style="color:#3b82f6">${s.visa.toFixed(2)}</span></div>
+                            <div class="stat-item"><span class="label">إنستا</span><span class="value" style="color:#c084fc">${s.insta.toFixed(2)}</span></div>
+                            <div class="stat-item"><span class="label">توصيل</span><span class="value" style="color:#eab308">${s.delivery.toFixed(2)}</span></div>
+                            <div class="stat-item"><span class="label" style="color:#ef4444">محذوف</span><span class="value" style="color:#94a3b8">${s.deleted.toFixed(2)}</span></div>
+                            <div class="stat-item" style="border-color: var(--accent-success);"><span class="label">كاش</span><span class="value" style="color:#10b981">${s.cash.toFixed(2)}</span></div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cashierCard;
+            });
+
+            // 2. حساب الصافي النهائي للوردية
+            const totalExpenses = expenses.reduce((sum, exp) => sum + (parseFloat(exp.amount) || 0), 0);
+            const netCash = grandCashGross - grandDeletedCash - totalExpenses;
+            document.getElementById('netValue').textContent = `${netCash.toFixed(2)} ج.م`;
+
+            // 3. تحديث محتوى الطباعة (Print HTML) - ليطابق الشاشة تماماً
+            const printCashiersContent = document.getElementById('print-cashiers-content');
+            printCashiersContent.innerHTML = '';
+
+            Object.keys(statsByCashier).forEach(name => {
+                const s = statsByCashier[name];
+                // حساب الصافي لكل كاشير (الكاش الفعلي + الفيزا الفعلية)
+                const actualCash = s.cash - s.deletedCash;
+                const actualVisa = s.visa - s.deletedVisa;
+                const actualInsta = s.insta - s.deletedInsta;
+                const totalUserNet = actualCash + actualVisa + actualInsta;
+                
+                printCashiersContent.innerHTML += `
+                    <div class="print-section-header">👤 الكاشير: ${name}</div>
+                    <div class="print-row"><span>عدد الفواتير:</span> <span>${s.count}</span></div>
+                    <div class="print-row"><span>تيك أواي:</span> <span>${s.takeaway.toFixed(2)} ج.م</span></div>
+                    <div class="print-row"><span>صالة:</span> <span>${s.hall.toFixed(2)} ج.م</span></div>
+                    <div class="print-row"><span>توصيل:</span> <span>${s.delivery.toFixed(2)} ج.م</span></div>
+                    <div class="print-row"><span>فيزا (صافي):</span> <span>${actualVisa.toFixed(2)} ج.م</span></div>
+                    <div class="print-row"><span>إنستا (صافي):</span> <span>${actualInsta.toFixed(2)} ج.م</span></div>
+                    <div class="print-row"><span>كاش (صافي):</span> <span>${actualCash.toFixed(2)} ج.م</span></div>
+                    <div class="print-row" style="color:#000"><span>محذوفات:</span> <span>${s.deleted.toFixed(2)} ج.م</span></div>
+                    <div class="print-row" style="border-bottom: 2px solid #000; font-size: 13pt; font-weight: 900;">
+                        <span>إجمالي الكاشير:</span> <span>${totalUserNet.toFixed(2)} ج.م</span>
+                    </div>
+                    <div style="margin-bottom: 15px;"></div>
+                `;
+            });
+
+            document.getElementById('print-expenses').textContent = totalExpenses.toFixed(2) + ' ج.م';
+            document.getElementById('print-net').textContent = netCash.toFixed(2) + ' ج.م';
+        }
+
+
+       
+    </script>
+</body>
+</html>

@@ -1,0 +1,1492 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المدير | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>   
+    <style>
+        :root {
+            /* Glassmorphism variables */
+            --main-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%),
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --glass-blur: blur(12px);
+            --accent-primary: #3b82f6;
+
+            --premium-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --accent-glow: 0 0 20px rgba(102, 126, 234, 0.3);
+            --card-radius: 20px;
+
+            /* Adaptive Colors */
+            --adaptive-text: #fff;
+            --adaptive-subtext: rgba(255, 255, 255, 0.7);
+            --icon-gradient-start: #fff;
+            --icon-gradient-end: #a5b4fc;
+        }
+
+        /* Light Theme Overrides */
+        body.theme-light3d2025,
+        body.theme-classic {
+            --premium-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --adaptive-text: #1a1a2e;
+            --adaptive-subtext: #444;
+            --icon-gradient-start: #1a1a2e;
+            --icon-gradient-end: #4e54c8;
+        }
+
+        body {
+            background: var(--main-bg);
+            margin: 0;
+              background-attachment: fixed;
+             direction: rtl;
+            min-height: 100vh;
+            /* منع التمرير ببكرة الماوس */
+
+        }
+
+        /* Abstract Mesh Background Elements */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 40vw;
+            height: 40vw;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: -10vw;
+            right: -10vw;
+            background: #4e54c8;
+        }
+
+        body::after {
+            bottom: -10vw;
+            left: -10vw;
+            background: #8f94fb;
+        }
+
+        /* Modern Glass Icon Bar */
+        .icon-bar {
+            display: flex;
+            justify-content: center;
+             background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+        }
+
+        .icon-item::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            width: 0;
+            height: 3px;
+            background: #667eea;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .icon-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-3px);
+        }
+
+        .icon-item:hover::after {
+            width: 60%;
+        }
+
+        .icon-item i {
+            font-size: 1.8rem;
+            color: var(--adaptive-text);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .icon-item span {
+            font-size: 0.9rem;
+            color: var(--adaptive-subtext);
+            font-weight: 500;
+        }
+
+        /* 3D Glass Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 1rem;
+             padding: 1rem;
+             margin: 0 auto;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 0;
+            /* Let buttons fill the card */
+            display: flex;
+            height: 120px;
+            flex-direction: column;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--glass-shadow);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.05),
+                    transparent);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-15px) rotateX(5deg) rotateY(-5deg);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-primary);
+
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+             
+            color: var(--adaptive-text);
+             
+             
+            text-align: center;
+            font-family: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .nav-btn i {
+            font-size: 1.9rem;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--icon-gradient-start) 0%, var(--icon-gradient-end) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.1));
+        }
+
+        .card:hover .nav-btn i {
+            transform: scale(1) translateZ(30px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px) scale(1.09);
+
+        }
+
+        /* Modern Glass Modals */
+        .modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    top: 0;
+    
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    direction: rtl;
+}
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0);
+            }
+
+            to {
+                opacity: 1;
+                backdrop-filter: blur(8px);
+            }
+        }
+
+    
+        body.theme-light3d2025 .modal-content,
+        body.theme-classic .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a2e;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                transform: translateY(50px) scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+     
+
+        body.theme-light3d2025 .close-btn,
+        body.theme-classic .close-btn {
+            color: #1a1a2e;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .close-btn:hover {
+            color: #fff;
+            background: rgba(255, 59, 59, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Logout Modal Specific Style */
+        .logout-modal .modal-content {
+             border-top: 5px solid #ff3b3b;
+            text-align: center;
+        }
+
+        .logout-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: block;
+         }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+ 
+        .logout-btns {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-confirm-logout {
+            background: linear-gradient(135deg, #ff3b3b 0%, #d32f2f 100%);
+            color: white !important;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm-logout:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 59, 59, 0.3);
+        }
+
+        .btn-cancel-logout {
+            background: rgba(117, 13, 13, 0.596);
+            color: var(--adaptive-text) !important;
+             border-radius: 12px;
+            font-weight: bold;
+            width: 110px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+             font-size: 16px;
+         }
+       
+
+        body.theme-light3d2025 .btn-cancel-logout,
+        body.theme-classic .btn-cancel-logout {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-cancel-logout:hover {
+            background: rgba(82, 3, 3, 0.897);
+            transform: translateY(-3px);
+        }
+
+        /* Input Styles */
+        .form-groupp label {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            
+
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+
+
+         }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+    
+        .modal-content {
+            background-color: var(--container-bg, #ffffff);
+          
+            border-radius: 20px;
+            width: 100%;  
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary, #333);
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            width: 30px;
+            height: 30px;
+            border-radius: 100%;
+            left: 20px;
+            color: #888;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s, transform 0.2s;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #ff3b3b;
+            transform: scale(1.1);
+        }
+
+        .modal h2 {
+            color: var(--header-text, var(--accent-color));
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .modal-body-content {
+            display: flex;
+             direction: rtl;
+        }
+
+        .input-section {
+            flex: 1.2;
+        }
+
+        .form-groupp {
+            margin-bottom: 20px;
+        }
+
+        .form-groupp label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+         
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .form-grouppp input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            transition: all 0.3s;
+            background: var(--input-bg, #ecf9fc);
+            color: #000;
+            box-sizing: border-box;
+        }
+        body, .card, .icon-bar {
+    transition: none !important; /* إلغاء الانتقال العام عند التحميل الفوري */
+}
+
+        .form-groupp input:focus {
+            outline: none;
+            border-color: var(--accent-color, var(--accent-color));
+            background: var(--input-bg, #fff);
+            box-shadow: 0 0 0 4px rgba(26, 11, 161, 0.1);
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+             margin: 7px 0;
+        }
+
+        .numpad button {
+            padding: 12px;
+            margin: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: var(--numpad-btn-bg, var(--numpad-btn-bg, #f0f2f5));
+            color: var(--numpad-btn-text, #333);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .numpad button:hover {
+            background: var(--btn-primary-bg, var(--accent-color));
+            color: var(--btn-primary-text, white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 11, 161, 0.2);
+        }
+
+        .numpad button:active {
+            transform: translateY(0);
+        }
+        .control-buttons {
+            display: flex;
+            gap: 12px;
+           
+        }
+
+        .action-btn {
+            flex: 1;
+           padding: 7px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 180px;
+            height: 60px;
+        }
+
+        .enter-btn {
+            background: linear-gradient(135deg, var(--btn-success-bg) 0%, var(--btn-success-bg) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            font-size: 16px;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(8, 182, 49, 0.726);
+        }
+
+        .cancel-btn {
+            background: #f8f9fa;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background: #eee;
+            color: #333;
+        }
+
+        .client-details-section {
+            
+            background: var(--container-bg, var(--container-bg, #f8f9fb));
+            color: var(--text-primary);
+           
+            border-radius: 15px;
+            border: 1px solid var(--input-border, var(--input-border, #edf2f7));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .client-details-section h3 {
+            color: var(--header-text, var(--accent-color));
+            margin-top: 0;
+             
+            font-size: 18px;
+            border-bottom: 2px solid var(--input-border, #eee);
+          
+        }
+
+        .client-display p {
+            margin: 12px 0;
+            
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .client-display strong {
+            color: #3b82f6;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .client-display span {
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        .form-groupp input {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: var(--adaptive-text) !important;
+            border-radius: 12px !important;
+            padding: 15px !important;
+        }
+
+        body.theme-light3d2025 .form-groupp input,
+        body.theme-classic .form-groupp input {
+            background: #fff !important;
+            border-color: #ddd !important;
+            color: #1a1a2e !important;
+        }
+
+        .form-groupp input:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3) !important;
+        }
+
+        /* Numpad Glass Style */
+        .numpad button {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transition: all 0.2s;
+        }
+
+        .numpad button:hover {
+            background: #667eea;
+            transform: translateY(-3px) translateZ(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Action Buttons */
+        .enter-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        /* Floating Theme Toggle */
+        .theme-toggle-btn {
+            position: fixed;
+            bottom: 6px;
+            left: 6px;
+            width: 45px;
+            height: 45px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #667eea;
+        }
+
+        /* Footer Status Bar */
+        .footer-status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-highlight {
+             margin: 0 8px;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 6px;
+            border-radius: 20px;
+             font-weight: 800;
+        }
+
+        .welcome-msg {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .card-grid {
+                padding: 1.5rem;
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .icon-bar {
+                gap: 1rem;
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding: 1rem;
+            }
+
+            .icon-item span {
+                display: none;
+            }
+
+            .nav-btn {
+                padding: 2rem 1rem;
+            }
+        }
+
+        /* === اكواد الزر الشبح ولوحة المفاتيح المضافة حديثاً === */
+        .ghost-kbd-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 60px;
+            background: transparent;
+            z-index: 10000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom-right-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ghost-kbd-trigger:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        .ghost-kbd-trigger i {
+            color: white;
+            opacity: 0;
+            font-size: 1.2rem;
+            transition: opacity 0.3s;
+        }
+        .ghost-kbd-trigger:hover i {
+            opacity: 0.8;
+        }
+        body.theme-light3d2025 .ghost-kbd-trigger:hover i,
+        body.theme-classic .ghost-kbd-trigger:hover i {
+            color: #1a1a2e;
+        }
+
+        /* تصميم الكيبورد الكامل بمظهر زجاجي متناسق */
+        .full-keyboard-modal {
+            display: none;
+            position: fixed;
+            z-index: 10001;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+            padding: 15px;
+            box-sizing: border-box;
+            direction: ltr; /* لتنظيم أزرار الكيبورد بشكل قياسي */
+         }
+        body.theme-light3d2025 .full-keyboard-modal,
+        body.theme-classic .full-keyboard-modal {
+            background: rgba(240, 242, 245, 0.95);
+            border-top: 2px solid rgba(0, 0, 0, 0.1);
+        }
+        @keyframes slideUpKbd {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .kbd-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+        .kbd-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            color: var(--adaptive-text);
+            margin: 0;
+        }
+        .kbd-close {
+            background: #ff3b3b;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+        }
+        .kbd-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .kbd-key {
+            flex: 1;
+            max-width: 60px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            user-select: none;
+        }
+        body.theme-light3d2025 .kbd-key,
+        body.theme-classic .kbd-key {
+            background: #fff;
+            border: 1px solid #ccc;
+            color: #1a1a2e;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .kbd-key:active, .kbd-key.active {
+            transform: scale(0.95);
+            background: var(--accent-primary);
+            color: white;
+        }
+        .kbd-key.wide { max-width: 100px; font-size: 1rem; font-family: 'Cairo', sans-serif; }
+        .kbd-key.space { max-width: 400px; }
+        .kbd-key.backspace { max-width: 90px; background: rgba(239, 68, 68, 0.2); }
+    </style> <script>
+
+        // Debug function that runs immediately
+
+        // Check admin access immediately when DOM is ready
+        function handleActivationClick() {
+            console.log('🔑 Activation button clicked');
+
+            // Check if user is admin first
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            const adminPasswords = ['21102002', 'Admin', 'admin'];
+            const isAdmin = currentUser.role === 'manager' ||
+                String(currentUser.password).trim() === '21102002' ||
+                currentUser.username === 'Admin' ||
+                currentUser.username === 'admin';
+
+            console.log('🔑 Admin check for activation:', {
+                currentUser: currentUser,
+                isAdmin: isAdmin
+            });
+
+            if (!isAdmin) {
+                alert('❌ هذه الميزة متاحة فقط للمدير العام!');
+                return;
+            }
+
+            // Check license status
+            const licenseStatus = localStorage.getItem('licenseStatus') || 'active';
+            const isLicenseExpired = licenseStatus === 'expired' || licenseStatus === 'inactive';
+
+            console.log('🔑 License status check:', {
+                licenseStatus: licenseStatus,
+                isExpired: isLicenseExpired
+            });
+
+            // Try to show activation dialog
+            if (typeof showActivationDialog === 'function') {
+                console.log('✅ showActivationDialog function found, calling it...');
+                showActivationDialog();
+            } else if (window.showActivationDialog) {
+                console.log('✅ window.showActivationDialog found, calling it...');
+                window.showActivationDialog();
+            } else {
+                console.log('❌ showActivationDialog not found');
+
+                // Fallback: create simple activation dialog with back button logic
+                const modal = document.createElement('div');
+                modal.innerHTML = `
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                            <div style="background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px; position: relative;">
+                                <button onclick="this.closest('div').parentElement.remove()" style="position: absolute; top: 10px; left: 10px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;">×</button>
+                                <h3 style="color: #333; margin-bottom: 20px;">🔑 تجديد التفعيل</h3>
+                                <p style="color: #666; margin-bottom: 20px;">هذه النافذة لتجديد تفعيل الرخصة. يرجى إدخال كود التفعيل الجديد.</p>
+                                <input type="text" id="activationCode" placeholder="أدخل كود التفعيل" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 15px;">
+                                <div style="display: flex; gap: 10px; justify-content: center;">
+                                    <button onclick="this.closest('div').parentElement.remove()" style="padding: 10px 20px; background: #ccc; border: none; border-radius: 5px; cursor: pointer;">إلغاء</button>
+                                    <button onclick="activateLicense()" style="padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 5px; cursor: pointer;">تفعيل</button>
+                                </div>
+                                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                                    <button onclick="this.closest('div').parentElement.remove()" style="padding: 8px 16px; background: #6b7280; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9rem;">
+                                        ← رجوع
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                document.body.appendChild(modal);
+
+                // Auto-focus on input
+                setTimeout(() => {
+                    document.getElementById('activationCode')?.focus();
+                }, 100);
+            }
+        }
+
+        // Activation function
+        function activateLicense() {
+            const code = document.getElementById('activationCode')?.value;
+            if (!code) {
+                alert('⚠️ يرجى إدخال كود التفعيل');
+                return;
+            }
+
+            console.log('🔑 Activating license with code:', code);
+
+            // Here you would normally validate the code with your server
+            // For now, we'll simulate activation
+            localStorage.setItem('licenseStatus', 'active');
+            localStorage.setItem('licenseCode', code);
+            localStorage.setItem('licenseActivated', new Date().toISOString());
+
+            alert('✅ تم تفعيل الرخصة بنجاح!');
+
+            // Close modal
+            document.querySelector('[style*="position: fixed"]').remove();
+
+            // Reload page to show changes
+            window.location.reload();
+        }
+
+        function forceShowAdminCards() {
+            console.log('👑 FORCE: Showing admin cards regardless of user...');
+
+            const adminCards = document.querySelectorAll('.admin-only-card');
+            console.log(`🎴 Found ${adminCards.length} admin-only cards`);
+
+            if (adminCards.length === 0) {
+                alert('❌ No admin cards found! Check HTML structure.');
+                return;
+            }
+
+            adminCards.forEach((card, index) => {
+                // Force show with multiple methods
+                card.style.display = 'flex';
+                card.style.visibility = 'visible';
+                card.style.opacity = '1';
+                card.classList.remove('hidden');
+
+                const title = card.querySelector('.title')?.textContent;
+                console.log(`👑 Force showed card ${index + 1}: ${title}`);
+
+                // Add visual indicator
+                card.style.border = '3px solid #10b981';
+                card.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.5)';
+            });
+
+            // Show success message
+            const successMsg = document.createElement('div');
+            successMsg.innerHTML = `👑 تم إظهار ${adminCards.length} بطاقة مدير بالقوة!`;
+            successMsg.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 10px; z-index: 10000; font-weight: bold; animation: pulse 1s infinite;';
+            document.body.appendChild(successMsg);
+            setTimeout(() => successMsg.remove(), 5000);
+
+            alert(`✅ تم إظهار ${adminCards.length} بطاقة مدير بالقوة! يجب أن ترى البطاقات الخضراء الآن.`);
+        }
+
+        function checkAdminAccess() {
+            console.log('🚀 Starting admin access check...');
+
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            console.log('👤 Current user:', currentUser);
+
+            // Check license status first
+            const licenseStatus = localStorage.getItem('licenseStatus') || 'active';
+            const isLicenseExpired = licenseStatus === 'expired' || licenseStatus === 'inactive';
+
+            console.log('🔑 License status check:', {
+                licenseStatus: licenseStatus,
+                isExpired: isLicenseExpired
+            });
+
+            // Show license expired message if needed
+            if (isLicenseExpired) {
+                setTimeout(() => {
+                    const expiredMsg = document.createElement('div');
+                    expiredMsg.innerHTML = '⚠️ انتهت صلاحية الاستخدام! يرجى تجديد الرخصة للوصول الكامل.';
+                    expiredMsg.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #ef4444; color: white; padding: 15px 20px; border-radius: 10px; z-index: 10000; font-weight: bold; max-width: 300px; text-align: center; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);';
+                    document.body.appendChild(expiredMsg);
+
+                    // Auto-remove after 10 seconds
+                    setTimeout(() => expiredMsg.remove(), 10000);
+                }, 1000);
+            }
+
+            // More flexible password check - check for admin password in any field
+            const adminPasswords = ['21102002', 'Admin', 'admin'];
+            const isAdmin = currentUser.role === 'manager' ||
+                String(currentUser.password).trim() === '21102002' ||
+                currentUser.username === 'Admin' ||
+                currentUser.username === 'admin';
+
+            console.log('🔑 Password check:', {
+                userPassword: currentUser.password,
+                username: currentUser.username,
+                adminPasswords: adminPasswords,
+                isAdmin: isAdmin
+            });
+
+            // ALWAYS show admin cards if user is admin
+            const adminCards = document.querySelectorAll('.admin-only-card');
+            console.log(`🎴 Found ${adminCards.length} admin-only cards`);
+
+            if (isAdmin) {
+                console.log('✅ Admin user detected! Showing admin cards...');
+
+                adminCards.forEach((card, index) => {
+                    const moduleId = card.getAttribute('data-module-id');
+                    if (card.classList.contains('hidden-by-visibility-settings')) {
+                        console.log(`🙈 Card ${index + 1} (${moduleId}) is hidden by user settings, skipping...`);
+                        return;
+                    }
+
+                    card.style.display = 'flex';
+                    card.style.visibility = 'visible';
+                    card.style.opacity = '1';
+                    card.classList.remove('hidden');
+
+                    const title = card.querySelector('.title')?.textContent;
+                    console.log(`🔓 Unlocked card ${index + 1}: ${title}`);
+                });
+
+               
+
+            } else {
+                console.log('❌ Not admin user or no user found');
+                console.log('🔑 User password:', currentUser.password);
+                console.log('🔑 User username:', currentUser.username);
+
+                // Hide admin cards if not admin
+                adminCards.forEach((card, index) => {
+                    card.style.display = 'none';
+                    const title = card.querySelector('.title')?.textContent;
+                    console.log(`🔒 Hidden card ${index + 1}: ${title}`);
+                });
+            }
+        }
+
+        // Run check when DOM is loaded
+        document.addEventListener('DOMContentLoaded', async function () {
+            console.log('📄 DOM Content Loaded - Running admin check...');
+
+            // Wait a bit for everything to load
+            setTimeout(() => {
+                checkAdminAccess();
+                // 3. Module Visibility (User preference)
+                applyModuleVisibility();
+            }, 500);
+
+            // Also run original code
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('employees');
+            }
+
+            if (window.DB) {
+                await DB.pull();
+            }
+        });
+
+        /**
+         * Applies module visibility based on localStorage 'hidden_modules'
+         */
+        function applyModuleVisibility() {
+            const hiddenModules = JSON.parse(localStorage.getItem('hidden_modules')) || [];
+            if (hiddenModules.length === 0) return;
+
+            console.log("🙈 Applying Module Visibility Settings:", hiddenModules);
+
+            const cards = document.querySelectorAll('.module-card');
+            cards.forEach(card => {
+                const moduleId = card.getAttribute('data-module-id');
+                if (hiddenModules.includes(moduleId)) {
+                    card.style.display = 'none';
+                    // Also ensure it doesn't get shown by other logic (like admin check)
+                    card.classList.add('hidden-by-visibility-settings');
+                }
+            });
+        }
+
+        // Also run after a short delay to ensure everything is loaded
+        setTimeout(() => {
+            console.log('⏰ Delayed admin check...');
+            checkAdminAccess();
+        }, 2000);
+
+        // Also run after 5 seconds as backup
+        setTimeout(() => {
+            console.log('🔄 Backup admin check...');
+            checkAdminAccess();
+        }, 5000);
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Dashboard data synced");
+        });
+
+        async function forceSync() {
+            const confirmed = await showPremiumConfirm('مزامنة البيانات', 'هل تريد محاولة رفع كافة البيانات المحلية إلى السيرفر؟');
+            if (confirmed) {
+                showPremiumAlert('جاري المزامنة...', 'info');
+                localStorage.removeItem('db_migrated'); // Force re-migration
+                if (window.DB) {
+                    await DB.migrateInitial();
+                    await DB.pull();
+                    showPremiumAlert('✅ تمت المزامنة بنجاح', 'success');
+                } else {
+                    showPremiumAlert('❌ فشل الاتصال بالسيرفر', 'error');
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --main-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%),
+            --glass-bg: rgba(30, 41, 59, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #000000;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--main-bg);
+            min-height: 100vh;
+            padding: 15px 10px;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        .container {
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+            border-radius: 25px;
+        }
+
+        .header {
+            margin-bottom: 10px;
+            text-align: center;
+            padding: 5px 2px;
+             background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 1rem;
+            font-weight: 900;
+             -webkit-background-clip: text;
+            background-clip: text;
+             align-items: center;
+             color: var(--accent-primary);
+            justify-content: center;
+          
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .card {
+        
+            text-decoration: none;
+             
+          
+            
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+          
+            color: var(--adaptive-text);
+            padding: 2.5rem 1.5rem;
+           
+            text-align: center;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: bold;
+
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            background: rgba(45, 55, 72, 0.8);
+            border-color: var(--accent-primary);
+            box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.6);
+        }
+
+        .card .icon i {
+            font-size: 1.9rem;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--icon-gradient-start) 0%, var(--icon-gradient-end) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.1));
+        }
+
+        .card:hover .icon i {
+            transform: scale(1.1);
+        }
+
+      
+         
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 40%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+              display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+        }
+
+ 
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 30px;
+            }
+
+           
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-users-gear"></i> لوحة تحكم المدير</h1>
+
+        </div>
+
+        <div class="grid">
+           
+
+            <a href="qr_generator.html" class="card module-card" data-module-id="qr_generator">
+                <div class="icon"><i class="fa-solid fa-qrcode"></i></div>
+                <div class="title">باركود منيو العملاء (QR)</div>
+            </a>
+            
+           
+            
+             <div class="card module-card" data-module-id="close_day">
+            <button class="nav-btn" onclick="location.href='close_day.html'">
+                <i class="fas fa-lock"></i> اغلاق اليوم
+            </button>
+        </div>
+        <div class="card module-card" data-module-id="add_client">
+            <button class="nav-btn" onclick="location.href='New_Customar.html'">
+                <i class="fas fa-user-plus"></i> اضافة عميل جديد
+            </button>
+        </div>
+         <div class="card module-card" data-module-id="purchase">
+            <button class="nav-btn" onclick="location.href='purchase_orders.html'">
+                <i class="fas fa-truck-loading"></i> المشتريات والتوريدات
+            </button>
+        </div>
+         <div class="card module-card" data-module-id="shift_handover">
+            <button class="nav-btn" onclick="location.href='shift_handover.html'">
+                <i class="fas fa-file-invoice"></i> تسليم الوردية (العهدة)
+            </button>
+        </div>
+         <div class="card module-card" data-module-id="sales_stats">
+            <button class="nav-btn" onclick="location.href='sales_stats.html'">
+                <i class="fas fa-chart-line"></i> احصائيات المبيعات
+            </button>
+        </div>
+        <div class="card module-card" data-module-id="sales_stats">
+            <button class="nav-btn" onclick="location.href='items_status.html'">
+                <i class="fas fa-chart-line"></i> تفعيل/توقف 
+            </button>
+        </div>
+
+            <a href="structuee.html" class="card module-card" data-module-id="structure">
+                <div class="icon"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="title">المستخدمين والصلاحيات</div>
+            </a>
+
+            <a href="jobs_management.html" class="card module-card" data-module-id="jobs">
+                <div class="icon"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="title">إدارة الوظائف</div>
+            </a>
+
+            <a href="manage_workers.html" class="card module-card" data-module-id="workers">
+                <div class="icon"><i class="fa-solid fa-people-group"></i></div>
+                <div class="title">إدارة العمال</div>
+            </a>
+
+            <a href="add producr.html" class="card module-card" data-module-id="add_product">
+                <div class="icon"><i class="fa-solid fa-cart-plus"></i></div>
+                <div class="title">إضافة المنتجات</div>
+            </a>
+
+            <a href="deals_manager.html" class="card module-card" data-module-id="deals_manager">
+                <div class="icon"><i class="fa-solid fa-tags"></i></div>
+                <div class="title">إدارة العروض</div>
+            </a>
+
+            <a href="inventory_management.html" class="card module-card" data-module-id="inventory">
+                <div class="icon"><i class="fa-solid fa-warehouse"></i></div>
+                <div class="title">إدارة المخازن والجرد</div>
+            </a>
+
+            <a href="driver_register.html" class="card module-card" data-module-id="drivers">
+                <div class="icon"><i class="fa-solid fa-id-card"></i></div>
+                <div class="title">إضافة سائق جديد</div>
+            </a>
+
+            <a href="printer_settings.html" class="card admin-only-card module-card" data-module-id="printer"
+                style="display: none;">
+                <div class="icon"><i class="fa-solid fa-print"></i></div>
+                <div class="title">إعدادات الطابعات</div>
+            </a>
+
+            <a href="print_routing.html" class="card admin-only-card module-card" data-module-id="printer"
+                style="display: none;">
+                <div class="icon"><i class="fa-solid fa-route"></i></div>
+                <div class="title">توجيه الطباعة</div>
+            </a>
+
+            <a href="system_diagnostics.html" class="card admin-only-card module-card" data-module-id="system_diagnostics" style="display: none;">
+                <div class="icon"><i class="fa-solid fa-gauge-high"></i></div>
+                <div class="title">اختبار وتشخيص الأداء</div>
+            </a>
+            <a href="backup_restore.html" class="card module-card" data-module-id="backup">
+                <div class="icon"><i class="fa-solid fa-database"></i></div>
+                <div class="title">النسخ الاحتياطي</div>
+            </a>
+
+            <a href="manage_notes.html" class="card module-card" data-module-id="notes">
+                <div class="icon"><i class="fa-solid fa-note-sticky"></i></div>
+                <div class="title">إضافة الملاحظات</div>
+            </a>
+
+            <a href="products_sales_report.html" class="card module-card" data-module-id="sales_report">
+                <div class="icon"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="title">تقرير مبيعات المنتجات</div>
+            </a>
+
+            <a href="monthly_reports.html" class="card module-card" data-module-id="monthly_reports">
+                <div class="icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div class="title">التقارير الشهرية الشاملة</div>
+            </a>
+
+            <a href="client_history.html" class="card module-card" data-module-id="client_history">
+                <div class="icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div class="title">سجل فواتير العميل</div>
+            </a>
+
+            
+
+            <a href="customers_analytics.html" class="card module-card" data-module-id="customers_analytics">
+                <div class="icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <div class="title">تحليل بيانات العملاء</div>
+            </a>
+
+            <a href="area_pricing.html" class="card module-card" data-module-id="area_pricing">
+                <div class="icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                <div class="title">تسعير المناطق</div>
+            </a>
+
+            <a href="manage_halls.html" class="card module-card" data-module-id="halls">
+                <div class="icon"><i class="fa-solid fa-hotel"></i></div>
+                <div class="title">إدارة الصالات/الأماكن</div>
+            </a>
+
+            <a href="clear_data.html" class="card admin-only-card module-card" data-module-id="clear_data"
+                style="display: none;">
+                <div class="icon"><i class="fa-solid fa-trash-can"></i></div>
+                <div class="title">مسح البيانات</div>
+            </a>
+
+            <a href="module_visibility.html" class="card admin-only-card module-card" data-module-id="visibility_settings" data-module-id="activation" style="display: none;">
+                <div class="icon"><i class="fa-solid fa-eye-slash"></i></div>
+                <div class="title">إخفاء وإظهار الشاشات</div>
+            </a>
+
+            
+
+            <a href="javascript:void(0)" onclick="handleActivationClick()" class="card admin-only-card module-card"
+                data-module-id="activation" style="display: none;">
+                <div class="icon"><i class="fa-solid fa-key"></i></div>
+                <div class="title">تجديد التفعيل (الرخصة)</div>
+            </a>
+        </div>
+    </div>
+     <div class="theme-toggle-btn" onclick="ThemeManager.toggleTheme()" title="تغيير المظهر (ليلي/نهاري)">
+            <span id="themeIcon">🌙</span>
+        </div>
+    
+
+    <script src="script.js"></script>
+</body>
+
+</html>

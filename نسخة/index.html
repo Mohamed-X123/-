@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصفحة الرئيسية</title>
+     <link rel="stylesheet" href="cashier-system.css">
+    <link rel="stylesheet" href="icons.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="license.js"></script>
+    <script src="permissions.js"></script>
+    <script src="auth-check.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('pos');
+            }
+        });
+    </script>
+    <style>
+        :root {
+            /* Glassmorphism variables */
+            --main-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%),
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --glass-blur: blur(12px);
+            --accent-primary: #3b82f6;
+
+            --premium-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --accent-glow: 0 0 20px rgba(102, 126, 234, 0.3);
+            --card-radius: 20px;
+
+            /* Adaptive Colors */
+            --adaptive-text: #fff;
+            --adaptive-subtext: rgba(255, 255, 255, 0.7);
+            --icon-gradient-start: #fff;
+            --icon-gradient-end: #a5b4fc;
+        }
+
+        /* Light Theme Overrides */
+        body.theme-light3d2025,
+        body.theme-classic {
+            --premium-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --adaptive-text: #1a1a2e;
+            --adaptive-subtext: #444;
+            --icon-gradient-start: #1a1a2e;
+            --icon-gradient-end: #4e54c8;
+        }
+
+        body {
+            background: var(--main-bg);
+            margin: 0;
+              background-attachment: fixed;
+             direction: rtl;
+            min-height: 100vh;
+            /* منع التمرير ببكرة الماوس */
+
+        }
+
+        /* Abstract Mesh Background Elements */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 40vw;
+            height: 40vw;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: -10vw;
+            right: -10vw;
+            background: #4e54c8;
+        }
+
+        body::after {
+            bottom: -10vw;
+            left: -10vw;
+            background: #8f94fb;
+        }
+
+        /* Modern Glass Icon Bar */
+        .icon-bar {
+            display: flex;
+            justify-content: center;
+             background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+        }
+
+        .icon-item::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            width: 0;
+            height: 3px;
+            background: #667eea;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .icon-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-3px);
+        }
+
+        .icon-item:hover::after {
+            width: 60%;
+        }
+
+        .icon-item i {
+            font-size: 1.8rem;
+            color: var(--adaptive-text);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .icon-item span {
+            font-size: 0.9rem;
+            color: var(--adaptive-subtext);
+            font-weight: 500;
+        }
+
+        /* 3D Glass Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 1rem;
+             padding: 1rem;
+             margin: 0 auto;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 0;
+            /* Let buttons fill the card */
+            display: flex;
+            height: 120px;
+            flex-direction: column;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--glass-shadow);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.05),
+                    transparent);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-15px) rotateX(5deg) rotateY(-5deg);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-primary);
+
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            color: var(--adaptive-text);
+            padding: 2.5rem 1.5rem;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .nav-btn i {
+            font-size: 1.9rem;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--icon-gradient-start) 0%, var(--icon-gradient-end) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.1));
+        }
+
+        .card:hover .nav-btn i {
+            transform: scale(1) translateZ(30px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px) scale(1.09);
+
+            color: var(--adaptive-text);
+        }
+
+        /* Modern Glass Modals */
+        .modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    top: 0;
+    
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    direction: rtl;
+}
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0);
+            }
+
+            to {
+                opacity: 1;
+                backdrop-filter: blur(8px);
+            }
+        }
+
+    
+        body.theme-light3d2025 .modal-content,
+        body.theme-classic .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a2e;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                transform: translateY(50px) scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+     
+
+        body.theme-light3d2025 .close-btn,
+        body.theme-classic .close-btn {
+            color: #1a1a2e;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .close-btn:hover {
+            color: #fff;
+            background: rgba(255, 59, 59, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Logout Modal Specific Style */
+        .logout-modal .modal-content {
+             border-top: 5px solid #ff3b3b;
+            text-align: center;
+        }
+
+        .logout-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: block;
+         }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+ 
+        .logout-btns {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-confirm-logout {
+            background: linear-gradient(135deg, #ff3b3b 0%, #d32f2f 100%);
+            color: white !important;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm-logout:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 59, 59, 0.3);
+        }
+
+        .btn-cancel-logout {
+            background: rgba(117, 13, 13, 0.596);
+            color: var(--adaptive-text) !important;
+             border-radius: 12px;
+            font-weight: bold;
+            width: 110px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+             font-size: 16px;
+         }
+       
+
+        body.theme-light3d2025 .btn-cancel-logout,
+        body.theme-classic .btn-cancel-logout {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-cancel-logout:hover {
+            background: rgba(82, 3, 3, 0.897);
+            transform: translateY(-3px);
+        }
+
+        /* Input Styles */
+        .form-groupp label {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            
+
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+
+
+         }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+    
+        .modal-content {
+            background-color: var(--container-bg, #ffffff);
+          
+            border-radius: 20px;
+            width: 100%;  
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary, #333);
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            width: 30px;
+            height: 30px;
+            border-radius: 100%;
+            left: 20px;
+            color: #888;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s, transform 0.2s;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #ff3b3b;
+            transform: scale(1.1);
+        }
+
+        .modal h2 {
+            color: var(--header-text, var(--accent-color));
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .modal-body-content {
+            display: flex;
+             direction: rtl;
+        }
+
+        .input-section {
+            flex: 1.2;
+        }
+
+        .form-groupp {
+            margin-bottom: 20px;
+        }
+
+        .form-groupp label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+         
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .form-grouppp input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            transition: all 0.3s;
+            background: var(--input-bg, #ecf9fc);
+            color: #000;
+            box-sizing: border-box;
+        }
+        body, .card, .icon-bar {
+    transition: none !important; /* إلغاء الانتقال العام عند التحميل الفوري */
+}
+
+        .form-groupp input:focus {
+            outline: none;
+            border-color: var(--accent-color, var(--accent-color));
+            background: var(--input-bg, #fff);
+            box-shadow: 0 0 0 4px rgba(26, 11, 161, 0.1);
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+             margin: 7px 0;
+        }
+
+        .numpad button {
+            padding: 12px;
+            margin: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: var(--numpad-btn-bg, var(--numpad-btn-bg, #f0f2f5));
+            color: var(--numpad-btn-text, #333);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .numpad button:hover {
+            background: var(--btn-primary-bg, var(--accent-color));
+            color: var(--btn-primary-text, white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 11, 161, 0.2);
+        }
+
+        .numpad button:active {
+            transform: translateY(0);
+        }
+        .control-buttons {
+            display: flex;
+            gap: 12px;
+           
+        }
+
+        .action-btn {
+            flex: 1;
+           padding: 7px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 180px;
+            height: 60px;
+        }
+
+        .enter-btn {
+            background: linear-gradient(135deg, var(--btn-success-bg) 0%, var(--btn-success-bg) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            font-size: 16px;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(8, 182, 49, 0.726);
+        }
+
+        .cancel-btn {
+            background: #f8f9fa;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background: #eee;
+            color: #333;
+        }
+
+        .client-details-section {
+            
+            background: var(--container-bg, var(--container-bg, #f8f9fb));
+            color: var(--text-primary);
+           
+            border-radius: 15px;
+            border: 1px solid var(--input-border, var(--input-border, #edf2f7));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .client-details-section h3 {
+            color: var(--header-text, var(--accent-color));
+            margin-top: 0;
+             
+            font-size: 18px;
+            border-bottom: 2px solid var(--input-border, #eee);
+          
+        }
+
+        .client-display p {
+            margin: 12px 0;
+            
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .client-display strong {
+            color: #3b82f6;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .client-display span {
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        .form-groupp input {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: var(--adaptive-text) !important;
+            border-radius: 12px !important;
+            padding: 15px !important;
+        }
+
+        body.theme-light3d2025 .form-groupp input,
+        body.theme-classic .form-groupp input {
+            background: #fff !important;
+            border-color: #ddd !important;
+            color: #1a1a2e !important;
+        }
+
+        .form-groupp input:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3) !important;
+        }
+
+        /* Numpad Glass Style */
+        .numpad button {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transition: all 0.2s;
+        }
+
+        .numpad button:hover {
+            background: #667eea;
+            transform: translateY(-3px) translateZ(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Action Buttons */
+        .enter-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        /* Floating Theme Toggle */
+        .theme-toggle-btn {
+            position: fixed;
+            bottom: 6px;
+            left: 6px;
+            width: 45px;
+            height: 45px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #667eea;
+        }
+
+        /* Footer Status Bar */
+        .footer-status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-highlight {
+             margin: 0 8px;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 6px;
+            font-size: 23px;
+            border-radius: 20px;
+             font-weight: 800;
+        }
+
+        .welcome-msg {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .card-grid {
+                padding: 1.5rem;
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .icon-bar {
+                gap: 1rem;
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding: 1rem;
+            }
+
+            .icon-item span {
+                display: none;
+            }
+
+            .nav-btn {
+                padding: 2rem 1rem;
+            }
+        }
+
+        /* === اكواد الزر الشبح ولوحة المفاتيح المضافة حديثاً === */
+        .ghost-kbd-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 60px;
+            background: transparent;
+            z-index: 10000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom-right-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ghost-kbd-trigger:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        .ghost-kbd-trigger i {
+            color: white;
+            opacity: 0;
+            font-size: 1.2rem;
+            transition: opacity 0.3s;
+        }
+        .ghost-kbd-trigger:hover i {
+            opacity: 0.8;
+        }
+        body.theme-light3d2025 .ghost-kbd-trigger:hover i,
+        body.theme-classic .ghost-kbd-trigger:hover i {
+            color: #1a1a2e;
+        }
+
+        /* تصميم الكيبورد الكامل بمظهر زجاجي متناسق */
+        .full-keyboard-modal {
+            display: none;
+            position: fixed;
+            z-index: 10001;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+            padding: 15px;
+            box-sizing: border-box;
+            direction: ltr; /* لتنظيم أزرار الكيبورد بشكل قياسي */
+         }
+        body.theme-light3d2025 .full-keyboard-modal,
+        body.theme-classic .full-keyboard-modal {
+            background: rgba(240, 242, 245, 0.95);
+            border-top: 2px solid rgba(0, 0, 0, 0.1);
+        }
+        @keyframes slideUpKbd {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .kbd-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+        .kbd-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            color: var(--adaptive-text);
+            margin: 0;
+        }
+        .kbd-close {
+            background: #ff3b3b;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+        }
+        .kbd-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .kbd-key {
+            flex: 1;
+            max-width: 60px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            user-select: none;
+        }
+        body.theme-light3d2025 .kbd-key,
+        body.theme-classic .kbd-key {
+            background: #fff;
+            border: 1px solid #ccc;
+            color: #1a1a2e;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .kbd-key:active, .kbd-key.active {
+            transform: scale(0.95);
+            background: var(--accent-primary);
+            color: white;
+        }
+        .kbd-key.wide { max-width: 100px; font-size: 1rem; font-family: 'Cairo', sans-serif; }
+        .kbd-key.space { max-width: 400px; }
+        .kbd-key.backspace { max-width: 90px; background: rgba(239, 68, 68, 0.2); }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="ghost-kbd-trigger" onclick="toggleFullKeyboard()" title="فتح لوحة المفاتيح الشاملة">
+        <i class="fas fa-keyboard"></i>
+    </div>
+
+    <div id="fullKeyboardModal" class="full-keyboard-modal">
+        <div class="kbd-header">
+            <h3 class="kbd-title">⌨️ لوحة المفاتيح الذكية</h3>
+            <button class="kbd-close" onclick="toggleFullKeyboard()">إغلاق ✕</button>
+        </div>
+        <div id="kbdContainer"></div>
+    </div>
+
+    <div id="deliveryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDeliveryModal()">×</span>
+            <h4 style="margin-bottom: 10px;">📞 البحث عن عميل التوصيل</h4>
+            <div class="modal-body-content">
+                <div class="input-section">
+                    <div class="form-groupp">
+                        <label for="clientInput">أدخل رقم الهاتف أو الاسم:</label>
+                        <input type="text" id="clientInput" placeholder="رقم الهاتف أو الاسم" autofocus>
+                    </div>
+                    <div class="numpad">
+                        <button onclick="appendToInput('7')">7</button>
+                        <button onclick="appendToInput('8')">8</button>
+                        <button onclick="appendToInput('9')">9</button>
+                        <button onclick="appendToInput('4')">4</button>
+                        <button onclick="appendToInput('5')">5</button>
+                        <button onclick="appendToInput('6')">6</button>
+                        <button onclick="appendToInput('1')">1</button>
+                        <button onclick="appendToInput('2')">2</button>
+                        <button onclick="appendToInput('3')">3</button>
+                        <button onclick="appendToInput('0')">0</button>
+                        <button onclick="clearInput()">مسح</button>
+                        <button onclick="deleteLastChar()">حذف</button>
+                    </div>
+                    <div class="control-buttons">
+                        <button id="searchEnterBtn" class="action-btn enter-btn"
+                            onclick="searchClientAndProceed()">دخول</button>
+                        <button class="btn-cancel-logout" onclick="closeDeliveryModal()">إلغاء</button>
+                    </div>
+                </div>
+                <div class="client-details-section">
+                    <h3>بيانات العميل:</h3>
+                    <div id="clientDisplayArea" class="client-display">
+                        <p><strong>الاسم:</strong> <span id="display-name">---</span></p>
+                        <p><strong>الهاتف:</strong> <span id="display-phone">---</span></p>
+                        <p><strong>العنوان:</strong> <span id="display-address">---</span></p>
+                        <p><strong>عمارة:</strong> <span id="display-building">---</span></p>
+                         <p><strong>تكلفة التوصيل:</strong> <span id="display-delivery-fee">---</span></p>
+                        <p><strong>ملاحظة العميل:</strong> <span id="display-note" style="color: #ff9100; font-weight: bold;">---</span></p>
+                    </div>
+                    <small id="searchMessage" style="color:#dc3545; display:block; margin-top:10px;">يرجى إدخال رقم هاتف
+                        العميل أو اسمه للبحث.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+  <div class="theme-toggle-btn" onclick="ThemeManager.toggleTheme()" title="تغيير المظهر (ليلي/نهاري)">
+            <span id="themeIcon">🌙</span>
+        </div>
+
+    <div id="logoutModal" class="modal
+    
+    ">
+        
+        <div class="modal-content">
+            <span class="logout-icon">👋</span>
+            <h2 class="logout-title">تسجيل الخروج</h2>
+            <p class="logout-msg">هل أنت متأكد أنك تريد الخروج من النظام؟<br><small>سيتم إنهاء الجلسة الحالية.</small>
+            </p>
+
+            <div class="logout-btns">
+                <button class="btn-confirm-logout" onclick="performLogout()">نعم، تسجيل الخروج</button>
+                <button class="btn-cancel-logout" onclick="closeLogoutModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="passwordModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <span class="close-btn" onclick="closePasswordModal()">×</span>
+            <h2 id="passwordModalTitle">🔐 أدخل كلمة المرور</h2>
+            <p id="passwordModalDesc" style="color: #666; margin-bottom: 20px;">يرجى إدخال كلمة مرور المدير للمتابعة</p>
+
+            <div class="form-groupp">
+                <input type="text" id="admin-p-word" placeholder="********"
+                    style="text-align: center; font-size: 24px; letter-spacing: 5px; -webkit-text-security: disc;"
+                    autocomplete="off">
+            </div>
+
+            <div class="numpad" style="direction: ltr; max-width: 250px; margin: 0 auto 20px;">
+                <button onclick="appendPassword('7')">7</button>
+                <button onclick="appendPassword('8')">8</button>
+                <button onclick="appendPassword('9')">9</button>
+                <button onclick="appendPassword('4')">4</button>
+                <button onclick="appendPassword('5')">5</button>
+                <button onclick="appendPassword('6')">6</button>
+                <button onclick="appendPassword('1')">1</button>
+                <button onclick="appendPassword('2')">2</button>
+                <button onclick="appendPassword('3')">3</button>
+                <button onclick="clearPassword()">C</button>
+                <button onclick="appendPassword('0')">0</button>
+                <button onclick="deleteLastPasswordChar()">⌫</button>
+            </div>
+
+            <div class="control-buttons">
+                <button class="action-btn enter-btn" onclick="submitPassword()">دخول</button>
+                <button class="btn-cancel-logout" onclick="closePasswordModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <section class="card-grid">
+        <div class="card module-card" data-module-id="takeaway">
+            <button class="nav-btn" onclick="startTakeawayOrder()">
+                <i class="fas fa-utensils"></i> تيك اواي
+            </button>
+        </div>
+        <div class="card module-card" data-module-id="dine_in">
+            <button class="nav-btn" onclick="location.href='hall_tables.html'">
+                <i class="fas fa-chair"></i> طلبات الصالة
+            </button>
+        </div>
+
+
+
+        <div class="card module-card" data-module-id="staff_order">
+            <button class="nav-btn" onclick="location.href='staff_selection.html'">
+                <i class="fas fa-users-cog"></i> طلب موظفين
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="delivery">
+            <button class="nav-btn" onclick="localStorage.removeItem('selected_table'); openDeliveryWindow()">
+                <i class="fas fa-phone"></i> توصيل
+            </button>
+        </div>
+       
+        <div class="card module-card" data-module-id="online_orders">
+            <button class="nav-btn" onclick="location.href='cashier_orders.html'">
+                <i class="fa-solid fa-bell-concierge" style="color: #f59e0b;"></i> الطلبات الواردة 
+            </button>
+        </div>
+        <div class="card module-card" data-module-id="delivery_monitor">
+            <button class="nav-btn" onclick="location.href='delevary.html'">
+                <i class="fas fa-truck"></i> متابعة التوصيل
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="invoice_monitor">
+            <button class="nav-btn" onclick="location.href='invoice_monitor.html'">
+                <i class="fas fa-file-invoice-dollar"></i> مراقبة الفواتير
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="expenses">
+            <button class="nav-btn" onclick="location.href='expenses.html'">
+                <i class="fas fa-money-bill-wave"></i> إضافة المصاريف
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="close_day">
+            <button class="nav-btn" onclick="location.href='close_day.html'">
+                <i class="fas fa-lock"></i> اغلاق اليوم
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="add_client">
+            <button class="nav-btn" onclick="location.href='New_Customar.html'">
+                <i class="fas fa-user-plus"></i> اضافة عميل جديد
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="driver_reports">
+            <button class="nav-btn" onclick="location.href='driver_report.html'">
+                <i class="fas fa-clipboard-list"></i> تقارير السائقين
+            </button>
+        </div>
+
+
+
+        <div class="card module-card" data-module-id="purchase">
+            <button class="nav-btn" onclick="location.href='purchase_orders.html'">
+                <i class="fas fa-truck-loading"></i> المشتريات والتوريدات
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="shift_handover">
+            <button class="nav-btn" onclick="location.href='shift_handover.html'">
+                <i class="fas fa-file-invoice"></i> تسليم الوردية (العهدة)
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="sales_stats">
+            <button class="nav-btn" onclick="location.href='sales_stats.html'">
+                <i class="fas fa-chart-line"></i> احصائيات المبيعات
+            </button>
+        </div>
+
+        <div class="card module-card" data-module-id="sales_stats">
+            <button class="nav-btn" onclick="location.href='items_status.html'">
+                <i class="fas fa-chart-line"></i> تفعيل/توقف 
+            </button>
+        </div>
+
+
+
+        <div class="card module-card" data-module-id="admin_tools">
+            <button class="nav-btn" onclick="requestAdminAccess()">
+                <i class="fas fa-user-shield"></i> أدوات المدير (إعدادات)
+            </button>
+        </div>
+
+
+
+        <div class="card module-card" data-module-id="logout">
+            <button class="nav-btn" onclick="showLogoutModal()">
+                <i class="fas fa-sign-out-alt"></i> تسجيل خروج
+            </button>
+        </div>
+        <div class="footer-status-bar">
+ 
+            <span>المستخدم الحالي:</span>
+            <span id="displayUserName" class="user-highlight">---</span>
+        </div>
+
+        <script src="script.js?v=pos_drag_v2"></script>
+        <script>
+            // === نظام لوحة المفاتيح الشاملة والذكية المضافة حديثاً ===
+            let currentActiveInput = null;
+            let isArabic = true;
+            let isShift = false;
+
+            const layouts = {
+                ar: [
+                    ["١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "٠", "-"],
+                    ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
+                    ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط", "ذ"],
+                    ["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "إ", "أ"]
+                ],
+                en: [
+                    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
+                    ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]"],
+                    ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "\\"],
+                    ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "?", "!"]
+                ]
+            };
+
+            // تتبع آخر حقل إدخال تم الضغط عليه تلقائياً ليرسل الكيبورد الكلام إليه
+            document.addEventListener('focusin', (e) => {
+                if (e.target.tagName === 'INPUT') {
+                    currentActiveInput = e.target;
+                }
+            });
+
+            function toggleFullKeyboard() {
+                const kbd = document.getElementById('fullKeyboardModal');
+                if (kbd.style.display === 'block') {
+                    kbd.style.display = 'none';
+                } else {
+                    kbd.style.display = 'block';
+                    renderKeyboard();
+                    // لو مفيش حقل محدد حالياً، جرب تبحث عن الحقل المفتوح في المودال النشط
+                    if (!currentActiveInput) {
+                        const visibleInput = document.querySelector('.modal[style*="display: block"] input, input[autofocus]');
+                        if (visibleInput) currentActiveInput = visibleInput;
+                    }
+                }
+            }
+
+            function renderKeyboard() {
+                const container = document.getElementById('kbdContainer');
+                container.innerHTML = '';
+                const currentLayout = isArabic ? layouts.ar : layouts.en;
+
+                currentLayout.forEach((row, rowIndex) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'kbd-row';
+
+                    // إضافة زر الـ Shift في السطر الأخير للإنجليزي
+                    if (!isArabic && rowIndex === 3) {
+                        const shiftKey = document.createElement('button');
+                        shiftKey.className = `kbd-key wide ${isShift ? 'active' : ''}`;
+                        shiftKey.textContent = 'Shift';
+                        shiftKey.onclick = () => { isShift = !isShift; renderKeyboard(); };
+                        rowDiv.appendChild(shiftKey);
+                    }
+
+                    row.forEach(char => {
+                        const keyBtn = document.createElement('button');
+                        keyBtn.className = 'kbd-key';
+                        let finalChar = char;
+                        if (!isArabic && isShift) finalChar = char.toUpperCase();
+                        
+                        keyBtn.textContent = finalChar;
+                        keyBtn.onclick = () => handleKeyPress(finalChar);
+                        rowDiv.appendChild(keyBtn);
+                    });
+
+                    // إضافة زر الـ Backspace في السطر الأول
+                    if (rowIndex === 0) {
+                        const backspaceKey = document.createElement('button');
+                        backspaceKey.className = 'kbd-key backspace';
+                        backspaceKey.innerHTML = '⌫';
+                        backspaceKey.onclick = () => handleKeyPress('BACKSPACE');
+                        rowDiv.appendChild(backspaceKey);
+                    }
+
+                    container.appendChild(rowDiv);
+                });
+
+                // السطر الأخير للأزرار الكبيرة (مسافة، تغيير لغة)
+                const lastRow = document.createElement('div');
+                lastRow.className = 'kbd-row';
+
+                const langBtn = document.createElement('button');
+                langBtn.className = 'kbd-key wide';
+                langBtn.textContent = isArabic ? 'English' : 'العربية';
+                langBtn.onclick = () => { isArabic = !isArabic; renderKeyboard(); };
+
+                const spaceBtn = document.createElement('button');
+                spaceBtn.className = 'kbd-key space';
+                spaceBtn.textContent = 'Space';
+                spaceBtn.onclick = () => handleKeyPress(' ');
+
+                const enterBtn = document.createElement('button');
+                enterBtn.className = 'kbd-key wide';
+                enterBtn.style.background = '#28a745';
+                enterBtn.style.color = 'white';
+                enterBtn.textContent = 'Enter';
+                enterBtn.onclick = () => handleKeyPress('ENTER');
+
+                lastRow.appendChild(langBtn);
+                lastRow.appendChild(spaceBtn);
+                lastRow.appendChild(enterBtn);
+                container.appendChild(lastRow);
+            }
+
+            function handleKeyPress(char) {
+                if (!currentActiveInput) return;
+
+                if (char === 'BACKSPACE') {
+                    currentActiveInput.value = currentActiveInput.value.slice(0, -1);
+                } else if (char === 'ENTER') {
+                    // محاكاة زر الإدخال أو تشغيل حدث البحث الفوري المربوط بالحقل
+                    const enterEvent = new KeyboardEvent('keypress', { key: 'Enter', bubbles: true });
+                    currentActiveInput.dispatchEvent(enterEvent);
+                    
+                    // لو الحقل المفتوح هو حقل الباسورد، يشغل الـ submitPassword تلقائي
+                    if(currentActiveInput.id === 'admin-p-word') {
+                        submitPassword();
+                    } else if(currentActiveInput.id === 'clientInput') {
+                        searchClientAndProceed();
+                    }
+                } else {
+                    currentActiveInput.value += char;
+                }
+
+                // إطلاق حدث التحديث للحقول لتحديث الـ Search فورا أثناء الكتابة
+                const inputEvent = new Event('input', { bubbles: true });
+                currentActiveInput.dispatchEvent(inputEvent);
+                currentActiveInput.focus();
+            }
+
+            // === Admin Access Security with Modal ===
+            let passwordStep = 0; // 0: None, 1: Manager, 2: General Manager
+
+            function requestAdminAccess() {
+                // Bypass if already manager
+                const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                if (currentUser.role === 'manager') {
+                    sessionStorage.setItem('single_visit_grant_employees', String(Date.now()));
+                        window.location.href = 'admin_dashboard.html';
+                    return;
+                }
+
+                passwordStep = 2;
+                document.getElementById('passwordModalTitle').textContent = "🔐 كلمة مرور المدير العام";
+                document.getElementById('passwordModalDesc').textContent = "يرجى إدخال كلمة مرور المدير العام للمتابعة";
+                document.getElementById('admin-p-word').value = '';
+                document.getElementById('passwordModal').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('admin-p-word').focus();
+                }, 100);
+            }
+            function closePasswordModal() {
+                document.getElementById('passwordModal').style.display = 'none';
+                document.getElementById('admin-p-word').value = '';
+                passwordStep = 0;
+            }
+
+            function startTakeawayOrder() {
+                // مسح كل ما يتعلق بالطلبات السابقة لضمان دخول نظيف (تيك اواي)
+                localStorage.removeItem('selected_table');
+                localStorage.removeItem('isStaffOrder');
+                localStorage.removeItem('staffOrderName');
+                localStorage.removeItem('posDraftItems');
+                localStorage.removeItem('currentClientData');
+                localStorage.removeItem('editingInvoiceNumber');
+                localStorage.removeItem('tempInvoiceBackup');
+
+                // الانتقال لشاشة البيع
+                location.href = 'Index1.html';
+            }
+
+            function appendPassword(char) {
+                const input = document.getElementById('admin-p-word');
+                input.value += char;
+            }
+
+            function clearPassword() {
+                document.getElementById('admin-p-word').value = '';
+            }
+
+            function deleteLastPasswordChar() {
+                const input = document.getElementById('admin-p-word');
+                input.value = input.value.slice(0, -1);
+            }
+
+            function submitPassword() {
+                const pass = document.getElementById('admin-p-word').value;
+
+                const passStr = String(pass).trim();
+                const isValid = (typeof verifyManagerPassword === 'function')
+                    ? verifyManagerPassword(passStr)
+                    : (passStr === '21102002' || (JSON.parse(localStorage.getItem('pos_employees_data') || '[]')).some(emp => emp.role === 'manager' && String(emp.password).trim() === passStr));
+
+                if (passwordStep === 2) {
+                    if (isValid) {
+                        window.location.href = 'admin_dashboard.html';
+                    } else {
+                        alert("❌ كلمة مرور المدير غير صحيحة!");
+                        document.getElementById('admin-p-word').value = '';
+                    }
+                }
+            }
+
+            // === Logout Logic ===
+            function showLogoutModal() {
+                document.getElementById('logoutModal').style.display = 'block';
+            }
+
+            function closeLogoutModal() {
+                document.getElementById('logoutModal').style.display = 'none';
+            }
+
+            function performLogout() {
+                // Clear current user from local storage
+                localStorage.removeItem('currentUser');
+                // Redirect to login page
+                window.location.href = 'login.html';
+            }
+
+            // Allow Enter key to submit password
+            document.getElementById('admin-p-word').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    submitPassword();
+                }
+            });
+
+            let currentFoundClient = null;
+
+            function openDeliveryWindow() {
+                document.getElementById('clientInput').value = '';
+                updateClientDisplay(null);
+                document.getElementById('deliveryModal').style.display = 'block';
+                // التركيز التلقائي على حقل الإدخال
+                setTimeout(() => {
+                    document.getElementById('clientInput').focus();
+                }, 100);
+            }
+
+            function closeDeliveryModal() {
+                document.getElementById('deliveryModal').style.display = 'none';
+                currentFoundClient = null;
+            }
+
+            window.onclick = function (event) {
+                const modal = document.getElementById('deliveryModal');
+                if (event.target == modal) {
+                    closeDeliveryModal();
+                }
+            }
+
+            function appendToInput(char) {
+                const input = document.getElementById('clientInput');
+                input.value += char;
+                searchClient();
+            }
+
+            function clearInput() {
+                document.getElementById('clientInput').value = '';
+                updateClientDisplay(null);
+            }
+
+            function deleteLastChar() {
+                const input = document.getElementById('clientInput');
+                input.value = input.value.slice(0, -1);
+                searchClient();
+            }
+
+            function updateClientDisplay(client) {
+                const displayName = document.getElementById('display-name');
+                const displayPhone = document.getElementById('display-phone');
+                const displayAddress = document.getElementById('display-address');
+                const displaybuilding = document.getElementById('display-building');
+                 const displayDeliveryFee = document.getElementById('display-delivery-fee');
+                const displayNote = document.getElementById('display-note');
+                const searchMessage = document.getElementById('searchMessage');
+                const enterBtn = document.getElementById('searchEnterBtn');
+
+                if (client) {
+                    displayName.textContent = client.name || '---';
+                    displayPhone.textContent = client.phone || '---';
+                    displayAddress.textContent = client.address || '---';
+                    displaybuilding.textContent = client.building || '---';
+                    displayDeliveryFee.textContent = (Number(client.deliveryFee) || 0).toFixed(2) + ' ج.م';
+                    displayNote.textContent = client.note || 'لا توجد ملاحظات';
+                    searchMessage.textContent = `✔️ تم العثور على العميل:`;
+                    searchMessage.style.color = '#28a745';
+                    enterBtn.textContent = '✅ دخول (بدء الطلب)';
+                    enterBtn.disabled = false;
+                } else {
+                    displayName.textContent = '---';
+                    displayPhone.textContent = '---';
+                    displayAddress.textContent = '---';
+                    displaybuilding.textContent = '---';
+                    displayDeliveryFee.textContent = '---';
+                    displayNote.textContent = '---';
+                    searchMessage.textContent = '⚠️ لم يتم العثور على عميل مطابق. اضغط دخول لإضافة عميل جديد.';
+                    searchMessage.style.color = '#ffc107';
+                    enterBtn.textContent = '➕ إضافة عميل جديد';
+                    enterBtn.disabled = false;
+                }
+            }
+
+            function searchClient() {
+                const input = document.getElementById('clientInput').value.trim();
+                currentFoundClient = null;
+
+                if (input.length < 2) {
+                    updateClientDisplay(null);
+                    document.getElementById('searchMessage').textContent = 'يرجى إدخال حرفين أو رقمين على الأقل للبحث.';
+                    document.getElementById('searchMessage').style.color = '#ff9800';
+                    return;
+                }
+
+                const clientsList = JSON.parse(localStorage.getItem('clients')) || [];
+                const found = clientsList.find(client =>
+                    (client.phone && client.phone.includes(input)) ||
+                    (client.name && client.name.includes(input))
+                );
+
+                if (found) {
+                    currentFoundClient = found;
+                }
+
+                updateClientDisplay(currentFoundClient);
+            }
+
+            function searchClientAndProceed() {
+                const inputValue = document.getElementById('clientInput').value.trim();
+
+                if (currentFoundClient) {
+                    // العميل موجود - المتابعة كالعادة
+                    const clientDataString = encodeURIComponent(JSON.stringify(currentFoundClient));
+                    window.location.href = `Index1.html?client=${clientDataString}`;
+                    closeDeliveryModal();
+                } else {
+                    // العميل غير موجود
+                    if (!inputValue) {
+                        alert('❌ يرجى إدخال رقم هاتف للبحث أو التسجيل.');
+                        return;
+                    }
+
+                    // تحويل الأرقام العربية إلى إنجليزية وضمان إرسال الرقم المكتوب
+                    const normalizedPhone = inputValue.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+                    try {
+                        sessionStorage.setItem('pending_new_client_phone', normalizedPhone);
+                    } catch (e) {}
+                    window.location.href = `New_Customar.html?phone=${encodeURIComponent(normalizedPhone)}`;
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const clientInput = document.getElementById('clientInput');
+                if (clientInput) clientInput.addEventListener('input', searchClient);
+
+                // Update User Name in Footer
+                const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                const userNameDisplay = document.getElementById('displayUserName');
+                if (userNameDisplay && currentUser.username) {
+                    userNameDisplay.textContent = currentUser.username;
+                }
+            });
+        </script>
+</body>
+
+</html>

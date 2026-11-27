@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | نظام مسعد المتطور</title>
+
+    <!-- Core API & Protection -->
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="license.js"></script>
+    <script src="protection.js"></script>
+
+<link rel="manifest" href="manifest.json">
+
+    <!-- Styling & Assets -->
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --accent: #f59e0b;
+            --bg-dark: #020617;
+            --card-glass: rgba(15, 23, 42, 0.7);
+            --card-glow: rgba(79, 70, 229, 0.2);
+            --text-gold: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Animated Background Elements --- */
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 0% 0%, #1e1b4b 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, #312e81 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, #020617 0%, #0f172a 100%);
+            z-index: -1;
+        }
+
+        .orb {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            filter: blur(150px);
+            border-radius: 50%;
+            opacity: 0.15;
+            z-index: -1;
+            animation: orbFloat 20s infinite alternate linear;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(-10%, -10%) scale(1);
+            }
+
+            100% {
+                transform: translate(100%, 100%) scale(1.2);
+            }
+        }
+
+        /* --- Custom Scrollbar (Hidden but functional) --- */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+        /* --- Preloader --- */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s, visibility 0.8s;
+        }
+
+        .loader-box {
+            text-align: center;
+            width: 450px;
+            padding: 50px;
+            background: var(--card-glass);
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .loader-icon {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            background: var(--text-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse-gold 2s infinite;
+        }
+
+        @keyframes pulse-gold {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+                filter: drop-shadow(0 0 15px #f59e0b);
+            }
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Login Card --- */
+        .login-card {
+            width: 480px;
+            padding: 60px 50px;
+            background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 45px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6), inset 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 10;
+            animation: card-in 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes card-in {
+            0% {
+                opacity: 0;
+                transform: translateY(60px) rotateX(15deg) scale(0.9);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0) scale(1);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 35px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 15px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .input-container input {
+            width: 100%;
+            padding: 22px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--glass-border);
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1.8rem;
+            text-align: center;
+            letter-spacing: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-container input::placeholder {
+            letter-spacing: normal;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .input-container input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 30px var(--card-glow);
+            transform: scale(1.02);
+        }
+
+        #detectedUser {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #10b981;
+            min-height: 30px;
+            transform: translateY(10px);
+            opacity: 0;
+            transition: 0.4s;
+        }
+
+        #detectedUser.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 22px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: #fff;
+            box-shadow: 0 15px 35px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-main:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(79, 70, 229, 0.6);
+            filter: brightness(1.1);
+        }
+
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exit {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-exit:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: #ef4444;
+            transform: translateY(-2px);
+        }
+
+        /* --- Alert Toast --- */
+        .toast {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ef4444;
+            color: #fff;
+            padding: 16px 40px;
+            border-radius: 100px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            z-index: 20000;
+            box-shadow: 0 20px 40px rgba(239, 68, 68, 0.4);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast.show {
+            top: 40px;
+            opacity: 1;
+        }
+
+        /* --- Confirm Dialog --- */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 30000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-box {
+            background: #111827;
+            padding: 60px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            width: 480px;
+            box-shadow: 0 60px 120px rgba(0, 0, 0, 1);
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .confirm-icon {
+            font-size: 5rem;
+            color: #ef4444;
+            margin-bottom: 30px;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+
+            0%,
+            100% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 20px #ef4444);
+            }
+        }
+
+        .confirm-box h2 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .confirm-box p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        .confirm-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+    <div class="orb"></div>
+
+    <!-- Loading Screen -->
+    <div id="preloader">
+        <div class="loader-box">
+            <div class="loader-icon"><i class="fas fa-crown"></i></div>
+            <h1 style="color:#fff; font-size:2rem; font-weight:900; margin-bottom:10px;">نظام الكاشير </h1>
+            <p id="loader-status" style="color:var(--text-muted); font-weight:700;">جاري التحقق من التراخيص
+                البيانات...</p>
+            <div class="progress-track">
+                <div id="progress-bar"></div>
+            </div>
+            <p style="font-size:0.8rem; color:#444; letter-spacing:2px;">PROFESSIONAL CASHIER SYSTEM V2026</p>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div class="login-card">
+        <div class="header">
+            <h1>دخول النظام</h1>
+            <p>سجل دخولك لبدء إدارة مبيعاتك بكل احترافية</p>
+        </div>
+
+        <div id="detectedUser"></div>
+
+        <div id="loginForm">
+            <div class="form-group">
+                <label class="form-label">رمز المرور</label>
+                <div class="input-container">
+                    <input type="text" id="entry_access_field" placeholder="أدخل الرمز السري" autocomplete="off"
+                        readonly onfocus="this.removeAttribute('readonly');" spellcheck="false"
+                        style="-webkit-text-security: disc;">
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" id="loginButton" class="btn btn-main">
+                    <span>دخول الآن</span>
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span id="toastText">عفواً، الرمز غير صحيح</span>
+    </div>
+
+    <!-- Shutdown Dialog -->
+    <div id="confirmOverlay" class="overlay">
+        <div class="confirm-box">
+            <div class="confirm-icon"><i class="fas fa-shield-halved"></i></div>
+            <h2>إنهاء النظام؟</h2>
+            <p>سيتم إغلاق كافة عمليات السيرفر والمتصفح فوراً. هل تود الاستمرار؟</p>
+            <div class="confirm-btns">
+                <button class="btn btn-main" style="background:#ef4444; box-shadow:0 10px 20px rgba(239,68,68,0.3);"
+                    onclick="confirmClose()">نعم، خروج</button>
+                <button class="btn btn-exit" onclick="hideConfirmDialog()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = '21102002';
+
+        function showConfirmDialog() { document.getElementById('confirmOverlay').style.display = 'flex'; }
+        function hideConfirmDialog() { document.getElementById('confirmOverlay').style.display = 'none'; }
+
+        async function confirmClose() {
+            if (window.DB && typeof DB.exitSystem === 'function') {
+                DB.exitSystem();
+            } else {
+                fetch('/api/system/exit', { method: 'GET' }).catch(() => { });
+                document.body.innerHTML = `
+                    <div style="background:#000; height:100vh; width:100vw; position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:Cairo;">
+                        <i class="fas fa-circle-notch fa-spin" style="font-size:5rem; margin-bottom:30px; color:#4f46e5;"></i>
+                        <h1 style="font-size:3rem; font-weight:900;">جاري إيقاف السيرفر...</h1>
+                    </div>
+                `;
+                setTimeout(() => { window.open('', '_self'); window.close(); }, 1200);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        async function handleLogin() {
+            const pwd = document.getElementById('entry_access_field').value.trim();
+            const btn = document.getElementById('loginButton');
+            const display = document.getElementById('detectedUser');
+
+            if (!pwd) { showToast('يرجى إدخال رمز المرور'); return; }
+
+            btn.disabled = true;
+            btn.querySelector('span').textContent = 'جاري التحقق...';
+
+            setTimeout(() => {
+                const employees = JSON.parse(localStorage.getItem('pos_employees_data') || '[]');
+                let user = null;
+
+                if (pwd === ADMIN_PASSWORD) {
+                    user = { username: 'Admin', fullName: 'المدير العام', role: 'manager', password: ADMIN_PASSWORD };
+                } else {
+                    const emp = employees.find(e => String(e.password).trim() === String(pwd).trim());
+                    if (emp) user = { username: emp.username, fullName: emp.fullName || emp.name, role: emp.role, password: emp.password };
+                }
+
+                if (user) {
+                    // حفظ جلسة الدخول لحماية الصفحات الداخلية عبر auth-check.js
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('isLoggedIn', 'true');
+
+                    localStorage.setItem('currentUser', JSON.stringify({ ...user, loginTime: new Date().toISOString() }));
+                    localStorage.setItem('userRole', user.role);
+                    display.textContent = `👤 مرحباً بك: ${user.fullName}`;
+                    display.classList.add('active');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 300);
+                } else {
+                    showToast('❌ الرمز السري غير صحيح');
+                    btn.disabled = false;
+                    btn.querySelector('span').textContent = 'دخول الآن';
+                    document.getElementById('entry_access_field').value = '';
+                }
+            }, 600);
+        }
+
+        document.getElementById('loginButton').addEventListener('click', handleLogin);
+        document.getElementById('entry_access_field').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        // Background loading process
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (sessionStorage.getItem('system_ready')) {
+                document.getElementById('preloader').style.display = 'none';
+                setTimeout(() => {
+                    document.getElementById('entry_access_field').focus();
+                }, 100);
+                return;
+            }
+
+            const bar = document.getElementById('progress-bar');
+            const status = document.getElementById('loader-status');
+            let p = 0;
+
+            const update = (target, msg) => {
+                return new Promise(res => {
+                    const intv = setInterval(() => {
+                        p++;
+                        bar.style.width = p + '%';
+                        if (p >= target) {
+                            clearInterval(intv);
+                            if (msg) status.textContent = msg;
+                            res();
+                        }
+                    }, 20);
+                });
+            };
+
+            await update(30, 'تم ربط الاتصال بالسيرفر ✅');
+            if (window.DB) {
+                try {
+                    await update(70, 'جاري مزامنة قواعد البيانات المحلية...');
+                    if (DB.migrateInitial) await DB.migrateInitial();
+                    if (DB.pull) await DB.pull();
+                    await update(100, 'النظام جاهز تماماً للتشغيل 🚀');
+                } catch (e) { await update(100, 'جاهز للعمل في الوضع المستقل'); }
+            } else {
+                await update(100, 'جاهز للعمل في الوضع المستقل');
+            }
+
+            sessionStorage.setItem('session_ready', 'true');
+            sessionStorage.setItem('system_ready', 'true');
+            setTimeout(() => {
+                const loader = document.getElementById('preloader');
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    // تفعيل التركيز التلقائي على حقل الرمز السري فور اختفاء شاشة التحميل
+                    document.getElementById('entry_access_field').focus();
+                }, 800);
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>

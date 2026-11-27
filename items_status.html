@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة حالة الأصناف والتحكم بالأقسام</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="api.js"></script>
+    <script src="auth-check.js"></script>
+    <style>
+        :root {
+            /* الألوان الافتراضية للوضع الليلي */
+            --bg-main: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary-glow: #00f2fe;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --table-header-bg: rgba(30, 41, 59, 0.9);
+            --table-row-hover: rgba(255, 255, 255, 0.03);
+            --badge-bg: rgba(255, 255, 255, 0.08);
+            --cat-btn-bg: rgba(255, 255, 255, 0.05);
+            --cat-btn-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        /* متغيرات الوضع النهاري */
+        body.light-mode {
+            --bg-main: #f1f5f9;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary-glow: #0284c7;
+            --input-bg: #ffffff;
+            --table-header-bg: #e2e8f0;
+            --table-row-hover: rgba(0, 0, 0, 0.03);
+            --badge-bg: rgba(0, 0, 0, 0.06);
+            --cat-btn-bg: #ffffff;
+            --cat-btn-hover: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 25px 15px;
+            direction: rtl;
+        }
+
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* الهيدر والعنوان */
+        .header-box {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .header-box h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* شريط الأقسام العلوي */
+        .categories-bar-container {
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding: 8px 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-glow) transparent;
+        }
+
+        .categories-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            min-width: max-content;
+        }
+
+        .cat-btn {
+            background: var(--cat-btn-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .cat-btn:hover {
+            background: var(--cat-btn-hover);
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        .cat-btn.active {
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(0, 198, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .cat-btn .badge-count {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        /* الحاوية الرئيسية والبحث */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .controls-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-box-wrapper {
+            position: relative;
+        }
+
+        .search-box-wrapper i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 48px 14px 20px;
+            font-size: 1rem;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+        }
+
+        /* الجدول العصري */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        .modern-table th {
+            background: var(--table-header-bg);
+            color: var(--primary-glow);
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .modern-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.95rem;
+        }
+
+        .modern-table tbody tr:hover {
+            background: var(--table-row-hover);
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .product-category-tag {
+            font-size: 0.75rem;
+            background: var(--badge-bg);
+            padding: 3px 10px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            margin-right: 8px;
+        }
+
+        /* الشارات والأزرار */
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-stopped {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-toggle {
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(225, 29, 72, 0.3);
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(225, 29, 72, 0.5);
+        }
+
+        .btn-activate {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-activate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        /* أسفل الصفحة والرجوع */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: var(--cat-btn-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            text-decoration: none;
+            border-radius: 14px;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: var(--cat-btn-hover);
+            transform: translateX(5px);
+        }
+
+        .stats-summary {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <!-- الهيدر -->
+    <div class="header-box">
+        <h1><i class="fa-solid fa-layer-group"></i> إدارة حالة الأصناف والأقسام</h1>
+    </div>
+
+    <!-- شريط الأقسام العلوي التفاعلي -->
+    <div class="categories-bar-container">
+        <div class="categories-bar" id="categoriesBar">
+            <!-- يتم التعبئة تلقائياً بـ JS -->
+        </div>
+    </div>
+
+    <!-- بطاقة المحتوى الرئيسية -->
+    <div class="glass-card">
+        <div class="controls-wrapper">
+            <div class="search-box-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="ابحث باسم الصنف..." oninput="filterItems()">
+            </div>
+        </div>
+
+        <!-- جدول المنتجات -->
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>اسم الصنف</th>
+                        <th>السعر</th>
+                        <th>الحالة الحالية</th>
+                        <th style="text-align: center;">التحكم والعمليات</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                    <!-- يتم التعبئة تلقائياً -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- الشريط السفلي -->
+        <div class="bottom-nav">
+            <a href="index1.html" class="btn-back">
+                <i class="fa-solid fa-arrow-right"></i> العودة لشاشة المبيعات
+            </a>
+            <div class="stats-summary" id="statsSummary">
+                جاري تحميل البيانات...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeCategory = 'ALL';
+
+    // مزامنة وضع الثيم (نهاري / ليلي) مع باقي النظام
+    function applyTheme() {
+        const theme = localStorage.getItem('theme') || localStorage.getItem('mode') || 'dark';
+        if (theme === 'light' || localStorage.getItem('light-mode') === 'true') {
+            document.body.classList.add('light-mode');
+        } else {
+            document.body.classList.remove('light-mode');
+        }
+    }
+
+    // الاستماع للتغييرات في localStorage للثيم والبيانات
+    window.addEventListener('storage', function(e) {
+        applyTheme();
+        if (e.key === 'products' || e.key === 'stopped_products' || e.key === 'categories') {
+            renderCategoriesBar();
+            renderItemsTable();
+        }
+    });
+
+    function getStoredData() {
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let stoppedProducts = JSON.parse(localStorage.getItem('stopped_products')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories')) || [];
+        return { products, stoppedProducts, categories };
+    }
+
+    function renderCategoriesBar() {
+        const { products, categories } = getStoredData();
+        const bar = document.getElementById('categoriesBar');
+        bar.innerHTML = '';
+
+        const allBtn = document.createElement('button');
+        allBtn.className = `cat-btn ${activeCategory === 'ALL' ? 'active' : ''}`;
+        allBtn.onclick = () => selectCategory('ALL');
+        allBtn.innerHTML = `
+            <i class="fa-solid fa-border-all"></i>
+            <span>أظهر الكل</span>
+            <span class="badge-count">${products.length}</span>
+        `;
+        bar.appendChild(allBtn);
+
+        let categoryList = [];
+        if (categories.length > 0) {
+            categoryList = categories.map(c => typeof c === 'object' ? (c.name || c.categoryName) : c);
+        } else {
+            categoryList = [...new Set(products.map(p => p.category || p.catName || 'غير تصنيف'))];
+        }
+
+        categoryList.forEach(catName => {
+            if (!catName) return;
+            const count = products.filter(p => (p.category || p.catName || 'غير تصنيف') === catName).length;
+
+            const btn = document.createElement('button');
+            btn.className = `cat-btn ${activeCategory === catName ? 'active' : ''}`;
+            btn.onclick = () => selectCategory(catName);
+            btn.innerHTML = `
+                <i class="fa-solid fa-folder-open"></i>
+                <span>${catName}</span>
+                <span class="badge-count">${count}</span>
+            `;
+            bar.appendChild(btn);
+        });
+    }
+
+    function selectCategory(catName) {
+        activeCategory = catName;
+        renderCategoriesBar();
+        renderItemsTable();
+    }
+
+    // دالة البحث من بداية أول كلمة في اسم الصنف حصراً
+    function renderItemsTable() {
+        const { products, stoppedProducts } = getStoredData();
+        const tbody = document.getElementById('itemsTableBody');
+        const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+        tbody.innerHTML = '';
+
+        let filtered = products.filter(p => {
+            const pName = (p.name || p.itemName || '').toString().trim().toLowerCase();
+            const pCat = p.category || p.catName || 'غير تصنيف';
+
+            const matchesCat = (activeCategory === 'ALL') || (pCat === activeCategory);
+
+            let matchesSearch = true;
+            if (searchVal !== '') {
+                // الفلترة تتم بشرط أن يبدأ اسم الصنف بالكامل بنص البحث فقط
+                matchesSearch = pName.startsWith(searchVal);
+            }
+
+            return matchesCat && matchesSearch;
+        });
+
+        const stoppedCount = products.filter(p => stoppedProducts.includes(p.name || p.itemName)).length;
+        document.getElementById('statsSummary').innerHTML = `
+            إجمالي الأصناف: <strong>${products.length}</strong> | 
+            نشط: <strong style="color: #10b981;">${products.length - stoppedCount}</strong> | 
+            متوقف: <strong style="color: #ef4444;">${stoppedCount}</strong>
+        `;
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align:center; padding: 30px; color: var(--text-muted);">
+                        <i class="fa-solid fa-box-open" style="font-size: 2rem; margin-bottom: 10px; display:block;"></i>
+                        لا توجد أصناف مطابقة للعرض حالياً.
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        filtered.forEach(prod => {
+            const pName = prod.name || prod.itemName;
+            const pPrice = prod.price || 0;
+            const pCat = prod.category || prod.catName || 'عام';
+            const isStopped = stoppedProducts.includes(pName);
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <div class="product-info">
+                        <i class="fa-solid fa-utensils" style="color: var(--primary-glow);"></i>
+                        <span>${pName}</span>
+                        <span class="product-category-tag">${pCat}</span>
+                    </div>
+                </td>
+                <td><strong>${pPrice}</strong> <small style="color: var(--text-muted);">ج.م</small></td>
+                <td>
+                    <span class="status-badge ${isStopped ? 'status-stopped' : 'status-active'}">
+                        <i class="fa-solid ${isStopped ? 'fa-circle-xmark' : 'fa-circle-check'}"></i>
+                        ${isStopped ? 'متوقف' : 'نشط'}
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <button class="btn-toggle ${isStopped ? 'btn-activate' : 'btn-stop'}" 
+                            onclick="toggleProductStatus('${pName}')">
+                        <i class="fa-solid ${isStopped ? 'fa-play' : 'fa-pause'}"></i>
+                        ${isStopped ? 'تشغيل الصنف' : 'إيقاف الصنف'}
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function syncStoppedProductsFromServer() {
+        try {
+            const apiOrigin = window.POS_API_ORIGIN ||
+                (window.location.protocol === 'file:' ? 'http://127.0.0.1:3001' : window.location.origin);
+            const response = await fetch(apiOrigin + '/api/settings/stopped_products', { cache: 'no-store' });
+            if (!response.ok) return;
+            const setting = await response.json();
+            let stoppedProducts = typeof setting.value === 'string' ? JSON.parse(setting.value) : [];
+            if (!Array.isArray(stoppedProducts)) stoppedProducts = [];
+            stoppedProducts = stoppedProducts.map(name => String(name).trim());
+            localStorage.setItem('stopped_products', JSON.stringify(stoppedProducts));
+            renderCategoriesBar();
+            renderItemsTable();
+        } catch (error) {
+            console.warn('تعذر مزامنة حالة الأصناف من الخادم:', error);
+        }
+    }
+
+    function toggleProductStatus(productName) {
+        let stoppedProducts = JSON.parse(localStorage.getItem('stopped_products')) || [];
+        
+        const index = stoppedProducts.indexOf(productName);
+        if (index > -1) {
+            stoppedProducts.splice(index, 1);
+        } else {
+            stoppedProducts.push(productName);
+        }
+
+        localStorage.setItem('stopped_products', JSON.stringify(stoppedProducts));
+
+        const apiOrigin = window.POS_API_ORIGIN ||
+            (window.location.protocol === 'file:' ? 'http://127.0.0.1:3001' : window.location.origin);
+        fetch(apiOrigin + '/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                key: 'stopped_products',
+                value: JSON.stringify(stoppedProducts)
+            })
+        }).then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        }).then(result => {
+            if (!result || result.success !== true) throw new Error('لم يؤكد الخادم حفظ حالة الصنف');
+        }).catch(error => {
+            console.warn('تعذر مزامنة حالة الأصناف:', error);
+        });
+
+        if (window.DB && typeof DB.request === 'function') {
+            DB.request('/settings', 'POST', {
+                key: 'stopped_products',
+                value: JSON.stringify(stoppedProducts)
+            }).catch(error => console.warn('تعذر مزامنة DB لحالة الأصناف:', error));
+        }
+        window.dispatchEvent(new Event('storage'));
+        
+        renderItemsTable();
+        renderCategoriesBar();
+        syncStoppedProductsFromServer();
+    }
+
+    function filterItems() {
+        renderItemsTable();
+    }
+
+    window.onload = function() {
+        applyTheme();
+        syncStoppedProductsFromServer();
+        renderCategoriesBar();
+        renderItemsTable();
+    };
+</script>
+
+</body>
+</html>

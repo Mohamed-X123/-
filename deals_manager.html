@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة العروض والوجبات التوفيرية | نظام المطعم</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="nav-drawer.js"></script>
+
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131b2e;
+            --bg-card: rgba(22, 31, 53, 0.75);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-gold: #f59e0b;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-family: 'Cairo', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background: linear-gradient(135deg, #070a13 0%, #0f172a 50%, #0a0f1d 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* Top Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-title .icon-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+        }
+
+        .header-title h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .btn-action-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-action-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-action-outline {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border-color: var(--border-color);
+        }
+
+        .btn-action-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        /* Layout Grid */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 440px 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header-styled {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-header-styled h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f1f5f9;
+        }
+
+        .card-header-styled h2 i {
+            color: var(--accent-gold);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.7);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .form-input::placeholder {
+            color: #64748b;
+        }
+
+        /* Toggle Switch */
+        .toggle-status-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ef4444;
+            transition: .3s;
+            border-radius: 28px;
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .switch-slider {
+            background-color: #10b981;
+        }
+
+        input:checked + .switch-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Color Preset Pickers */
+        .color-presets {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .color-btn:hover, .color-btn.active {
+            transform: scale(1.15);
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Deal Live Preview Box */
+        .preview-box {
+            background: rgba(10, 15, 29, 0.85);
+            border: 1px dashed rgba(245, 158, 11, 0.4);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            margin-top: 18px;
+            margin-bottom: 18px;
+        }
+
+        .preview-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .pos-btn-preview {
+            display: inline-block;
+            min-width: 140px;
+            min-height: 100px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 230, 0, 0.75);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            transition: all 0.3s;
+        }
+
+        .pos-btn-preview .deal-preview-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .pos-btn-preview.has-image::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, .8));
+            z-index: 1;
+        }
+
+        .pos-btn-preview .deal-badge {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+            z-index: 3;
+        }
+
+        .pos-btn-preview .deal-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .pos-btn-preview .deal-price {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff9db;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Deal Stats Box */
+        .deal-stats {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .stat-val.savings {
+            color: var(--accent-green);
+        }
+
+        .stat-lbl {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Products Grid Panel */
+        .filter-toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .search-wrapper input {
+            padding-right: 40px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .products-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .products-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        /* Product Selection Card */
+        .product-card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .product-card:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            background: rgba(20, 30, 55, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .product-card.selected {
+            border-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.25) 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);
+        }
+
+        .product-card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border-radius: 9px;
+            min-height: 88px;
+            padding: 8px;
+        }
+
+        .product-selection-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .product-card-top.has-image::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(0, 0, 0, .76), rgba(0, 0, 0, .2));
+            pointer-events: none;
+        }
+
+        .custom-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-top: 2px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .product-card.selected .custom-checkbox {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: #000;
+        }
+
+        .product-card-top .custom-checkbox,
+        .product-card-top .product-card-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .product-card-info {
+            flex: 1;
+        }
+
+        .product-card-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+
+        .product-card-cat {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .product-card-price {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-top: 4px;
+        }
+
+        .qty-controls {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 4px;
+            margin-top: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .product-card.selected .qty-controls {
+            display: flex;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .qty-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .qty-input {
+            width: 45px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            outline: none;
+        }
+
+        /* Existing Deals Section */
+        .existing-deals-section {
+            margin-top: 10px;
+        }
+
+        .deals-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .deals-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .deals-table th {
+            padding: 12px 14px;
+            text-align: right;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 700;
+        }
+
+        .deals-table td {
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.92rem;
+            vertical-align: middle;
+        }
+
+        .deals-table tr td:first-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .deals-table tr td:last-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .deals-table tr:hover td {
+            background: rgba(22, 33, 62, 0.8);
+        }
+
+        .components-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .comp-tag {
+            background: rgba(59, 130, 246, 0.18);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #93c5fd;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Toggle status button in table */
+        .btn-toggle-status {
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-toggle-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-toggle-status.active:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-toggle-status.disabled {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-toggle-status.disabled:hover {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        /* Action Buttons */
+        .btn-sm-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #fff;
+        }
+
+        .btn-sm-edit {
+            background: rgba(59, 130, 246, 0.25);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-sm-edit:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-sm-del {
+            background: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            margin-right: 6px;
+        }
+
+        .btn-sm-del:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        /* Toast notification */
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: #10b981;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 999999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast-msg.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-msg.error {
+            background: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="header-title">
+            <div class="icon-badge">
+                <i class="fa-solid fa-tags"></i>
+            </div>
+            <div>
+                <h1>إدارة العروض والوجبات التوفيرية</h1>
+                <p>تحديد أصناف العرض، أسعاره، الأقسام والفروع التابع لها، والتحكم في التشغيل والتعطيل وفترات الصلاحية</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="Index1.html" class="btn-action btn-action-primary">
+                <i class="fa-solid fa-cash-register"></i>
+                <span>شاشة البيع</span>
+            </a>
+            <a href="admin_dashboard.html" class="btn-action btn-action-outline">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>لوحة التحكم</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Builder Grid -->
+    <main class="main-layout">
+
+        <!-- Left Column: Deal Form Details -->
+        <section class="glass-card">
+            <div class="card-header-styled">
+                <h2>
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span id="formCardTitle">إنشاء عرض جديد</span>
+                </h2>
+                <button type="button" class="btn-action btn-action-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="resetDealForm()">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>تفريغ الحقول</span>
+                </button>
+            </div>
+
+            <form id="dealForm" onsubmit="saveDeal(event)">
+                <input type="hidden" id="editingDealId" value="">
+
+                <!-- 1. Enable / Disable Toggle -->
+                <div class="toggle-status-box">
+                    <div>
+                        <strong style="font-size: 0.95rem; display: block;" id="statusTitleText">حالة العرض: مفعل (يعمل) 🟢</strong>
+                        <span style="font-size: 0.78rem; color: #94a3b8;" id="statusDescText">العرض سيظهر مباشرة في شاشة البيع</span>
+                    </div>
+                    <label class="switch-toggle">
+                        <input type="checkbox" id="dealStatusToggle" checked onchange="handleStatusToggleChange()">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <!-- 2. Deal Name -->
+                <div class="form-group">
+                    <label class="form-label" for="dealName">اسم العرض <span style="color:var(--accent-red)">*</span></label>
+                    <input type="text" id="dealName" class="form-input" placeholder="مثال: عرض التوفير العائلي، وجبة الصحاب..." required oninput="updateDealPreview()">
+                </div>
+
+                <!-- 3. Deal Price -->
+                <div class="form-group">
+                    <label class="form-label" for="dealPrice">سعر العرض الإجمالي (ج.م) <span style="color:var(--accent-red)">*</span></label>
+                    <input type="number" step="0.5" min="0" id="dealPrice" class="form-input" placeholder="مثال: 180" required oninput="updateDealPreview()">
+                </div>
+
+                <!-- 4. Mandatory Category Selector -->
+                <div class="form-group">
+                    <label class="form-label" for="dealCategorySelect">
+                        القسم الرئيسي التابع له العرض <span style="color:var(--accent-red)">* (إجباري)</span>
+                    </label>
+                    <select id="dealCategorySelect" class="form-select" required onchange="handleCategoryChange()">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+
+                <!-- 4.1 New Category Input (Hidden by default) -->
+                <div class="form-group" id="newCategoryGroup" style="display: none;">
+                    <label class="form-label" for="newCategoryName">اسم القسم الجديد <span style="color:var(--accent-gold)">*</span></label>
+                    <input type="text" id="newCategoryName" class="form-input" placeholder="مثال: العروض الخاصة، وجبات التوفير..." oninput="updateDealPreview()">
+                </div>
+
+                <!-- 5. Subcategories / Branches Display (Loaded based on category) -->
+                <div class="form-group" id="dealSubcategoryGroup" style="display: none; background: rgba(30, 41, 59, 0.4); padding: 12px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2);">
+                    <label class="form-label" for="dealSubcategorySelect" style="color: #38bdf8;">
+                        <i class="fa-solid fa-code-branch"></i> الفرع / القسم الفرعي داخل هذا القسم:
+                    </label>
+                    <select id="dealSubcategorySelect" class="form-select" onchange="handleSubcategoryChange()">
+                        <!-- Populated dynamically when main category changes -->
+                    </select>
+
+                    <div id="newSubcategoryInputGroup" style="display: none; margin-top: 10px;">
+                        <input type="text" id="newSubcategoryName" class="form-input" placeholder="اكتب اسم الفرع / القسم الفرعي الجديد...">
+                    </div>
+                </div>
+
+                <!-- 6. Deal Validity / Duration -->
+                <div class="form-group" style="background: rgba(15, 23, 42, 0.6); padding: 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); margin-top: 14px;">
+                    <label class="form-label" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                        <span><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-gold);"></i> مدة سريان وصلاحية العرض</span>
+                    </label>
+
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                        <label style="flex: 1; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1);">
+                            <input type="radio" name="dealExpiryType" value="permanent" checked onchange="toggleExpiryFields()">
+                            <span style="font-weight: 700; font-size: 0.9rem;">♾️ عرض دائم (مستمر)</span>
+                        </label>
+                        <label style="flex: 1; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1);">
+                            <input type="radio" name="dealExpiryType" value="temporary" onchange="toggleExpiryFields()">
+                            <span style="font-weight: 700; font-size: 0.9rem;">⏱️ ساري لمدة محددة</span>
+                        </label>
+                    </div>
+
+                    <!-- Temporary Expiry Details Container -->
+                    <div id="expiryFieldsContainer" style="display: none;">
+                        <label class="form-label" for="dealExpiryDate" style="font-size: 0.82rem; color: #94a3b8;">
+                            تاريخ ووقت انتهاء العرض:
+                        </label>
+                        <input type="datetime-local" id="dealExpiryDate" class="form-input" style="margin-bottom: 10px;" onchange="updateExpiryCountdown()">
+
+                        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px;">مدد سريعة:</div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <button type="button" class="btn-action btn-action-outline" style="padding: 5px 10px; font-size: 0.78rem;" onclick="setExpiryDuration(1, 'days')">+ 24 ساعة (يوم)</button>
+                            <button type="button" class="btn-action btn-action-outline" style="padding: 5px 10px; font-size: 0.78rem;" onclick="setExpiryDuration(3, 'days')">+ 3 أيام (ويك إند)</button>
+                            <button type="button" class="btn-action btn-action-outline" style="padding: 5px 10px; font-size: 0.78rem;" onclick="setExpiryDuration(7, 'days')">+ أسبوع</button>
+                            <button type="button" class="btn-action btn-action-outline" style="padding: 5px 10px; font-size: 0.78rem;" onclick="setExpiryDuration(30, 'days')">+ شهر</button>
+                        </div>
+
+                        <div id="expiryCountdownDisplay" style="font-size: 0.85rem; color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.1); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.25); text-align: center;">
+                            يرجى تحديد تاريخ ووقت انتهاء العرض
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. Color & Appearance -->
+                <div class="form-group" style="margin-top: 14px;">
+                    <label class="form-label">لون بطاقة العرض في شاشة الكاشير</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="color" id="dealColorPicker" value="#f59e0b" style="width: 46px; height: 38px; border-radius: 8px; border: none; cursor: pointer; background: transparent;" onchange="setColor(this.value)">
+                        <div class="color-presets">
+                            <div class="color-btn active" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="setColor('linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', this)" title="ذهبي / برتقالي"></div>
+                            <div class="color-btn" style="background: linear-gradient(135deg, #ef4444, #b91c1c);" onclick="setColor('linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)', this)" title="أحمر ناري"></div>
+                            <div class="color-btn" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" onclick="setColor('linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', this)" title="أزرق ملكي"></div>
+                            <div class="color-btn" style="background: linear-gradient(135deg, #10b981, #047857);" onclick="setColor('linear-gradient(135deg, #10b981 0%, #047857 100%)', this)" title="أخضر زمردي"></div>
+                            <div class="color-btn" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);" onclick="setColor('linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', this)" title="بنفسجي فاخر"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="preview-box">
+                    <span class="preview-label"><i class="fa-solid fa-eye"></i> معاينة شكل الزر في شاشة البيع:</span>
+                    <div id="liveDealBtn" class="pos-btn-preview" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <img class="deal-preview-image" alt="" hidden>
+                        <span class="deal-badge">عرض</span>
+                        <span class="deal-title" id="previewTitle">اسم العرض</span>
+                        <span class="deal-price" id="previewPrice">0.00 ج.م</span>
+                    </div>
+                </div>
+
+                <!-- Stats summary -->
+                <div class="deal-stats">
+                    <div class="stat-item">
+                        <div class="stat-val" id="statsOriginalVal">0 ج.م</div>
+                        <div class="stat-lbl">القيمة الأصلية للمكونات</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val savings" id="statsSavingsVal">0 ج.م (0%)</div>
+                        <div class="stat-lbl">قيمة التوفير للعميل</div>
+                    </div>
+                    <div class="stat-item" style="grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+                        <span style="font-size: 0.85rem; color: #cbd5e1;">عدد الأصناف المختارة: <strong id="statsSelectedCount" style="color:var(--accent-gold);">0</strong> أصناف (<strong id="statsTotalPieces" style="color:#38bdf8;">0</strong> قطعة)</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn" class="btn-action btn-action-primary" style="width: 100%; justify-content: center; padding: 13px; font-size: 1.05rem;">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span id="submitBtnText">حفظ وإتاحة العرض للبيع</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Right Column: Products Selection Grid -->
+        <section class="glass-card">
+            <div class="card-header-styled">
+                <h2>
+                    <i class="fa-solid fa-utensils"></i>
+                    <span>اختيار الأصناف المكونة للعرض وتحديد كمياتها</span>
+                </h2>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-action btn-action-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectAllFiltered(true)">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>تحديد الكل</span>
+                    </button>
+                    <button type="button" class="btn-action btn-action-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectAllFiltered(false)">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>إلغاء التحديد</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toolbar filters -->
+            <div class="filter-toolbar">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="productSearchInput" class="form-input" placeholder="ابحث عن صنف بالاسم..." oninput="filterProductsGrid()">
+                </div>
+
+                <div style="min-width: 180px;">
+                    <select id="productCategoryFilter" class="form-select" onchange="filterProductsGrid()">
+                        <option value="">جميع الأقسام</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- The Grid -->
+            <div id="productsGrid" class="products-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Section: Existing Deals List -->
+    <section class="glass-card existing-deals-section">
+        <div class="card-header-styled">
+            <h2>
+                <i class="fa-solid fa-list-check"></i>
+                <span>العروض المسجلة في النظام (<span id="dealsCount">0</span>)</span>
+            </h2>
+        </div>
+
+        <div class="deals-table-wrapper">
+            <table class="deals-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">الزر</th>
+                        <th>اسم العرض</th>
+                        <th>السعر</th>
+                        <th>القسم / الفرع</th>
+                        <th>حالة العرض</th>
+                        <th>مدة الصلاحية</th>
+                        <th>الأصناف المكونة للعرض (المخزون المخصوم)</th>
+                        <th style="width: 100px; text-align: center;">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="dealsTableBody">
+                    <!-- Populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-msg"></div>
+
+    <script>
+        // State
+        let allProducts = [];
+        let allCategories = [];
+        let allSubcategories = [];
+        let existingDeals = [];
+        let selectedComponents = new Map(); // productName -> { productName, quantity, originalPrice, category }
+        let currentSelectedColor = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadInitialData();
+            renderCategoriesSelects();
+            renderProductsGrid();
+            renderExistingDealsTable();
+            updateDealPreview();
+            document.getElementById('productsGrid').innerHTML =
+                '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#94a3b8;">جاري تحميل الأصناف...</div>';
+            await loadRemoteProducts();
+        });
+
+        // 1. Data Loading
+        function loadInitialData() {
+            try {
+                allProducts = JSON.parse(localStorage.getItem('products')) || [];
+                allCategories = JSON.parse(localStorage.getItem('categories')) || [];
+                allSubcategories = JSON.parse(localStorage.getItem('subcategories')) || [];
+                existingDeals = JSON.parse(localStorage.getItem('deals')) || [];
+            } catch (e) {
+                console.error("Error loading localStorage data:", e);
+                allProducts = [];
+                allCategories = [];
+                allSubcategories = [];
+                existingDeals = [];
+            }
+        }
+
+        async function loadRemoteProducts() {
+            if (!window.DB || typeof DB.request !== 'function') return;
+            try {
+                const [products, categories, subcategories, savedProducts, savedDeals] = await Promise.all([
+                    DB.request('/products'),
+                    DB.request('/categories'),
+                    DB.request('/subcategories'),
+                    DB.request('/settings/appdata%3Aproducts'),
+                    DB.request('/settings/appdata%3Adeals')
+                ]);
+                const localProducts = JSON.parse(localStorage.getItem('products') || '[]');
+                const appProducts = savedProducts && typeof savedProducts.value === 'string' &&
+                    savedProducts.value !== '__deleted__'
+                    ? JSON.parse(savedProducts.value)
+                    : [];
+                const metadataProducts = [
+                    ...(Array.isArray(localProducts) ? localProducts : []),
+                    ...(Array.isArray(appProducts) ? appProducts : [])
+                ];
+
+                if (Array.isArray(products) && products.length) {
+                    allProducts = DB._preserveProductMetadata(products, metadataProducts);
+                } else if (metadataProducts.length) {
+                    allProducts = metadataProducts;
+                }
+                if (Array.isArray(categories) && categories.length) allCategories = categories;
+                if (Array.isArray(subcategories)) allSubcategories = subcategories;
+
+                if (savedDeals && typeof savedDeals.value === 'string' &&
+                    savedDeals.value !== '__deleted__') {
+                    const parsedDeals = JSON.parse(savedDeals.value);
+                    if (Array.isArray(parsedDeals)) existingDeals = parsedDeals;
+                }
+
+                renderCategoriesSelects();
+                renderProductsGrid();
+                renderExistingDealsTable();
+                updateDealPreview();
+            } catch (error) {
+                console.error('تعذر تحميل الأصناف والعروض من قاعدة البيانات:', error);
+                const container = document.getElementById('productsGrid');
+                if (!allProducts.length && container) {
+                    container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#fca5a5;">تعذر تحميل الأصناف من قاعدة البيانات. تحقق من اتصال الخادم ثم أعد تحميل الصفحة.</div>';
+                }
+            }
+        }
+
+        // 2. Populate Category Selects
+        function renderCategoriesSelects() {
+            const dealCatSelect = document.getElementById('dealCategorySelect');
+            const filterCatSelect = document.getElementById('productCategoryFilter');
+
+            // Collect unique category names
+            const catNames = new Set();
+            allCategories.forEach(c => {
+                const name = typeof c === 'string' ? c : (c.name || '');
+                if (name) catNames.add(name);
+            });
+            allProducts.forEach(p => {
+                if (p.category) catNames.add(p.category);
+            });
+
+            // 1. Deal Category Select (Mandatory placeholder first)
+            dealCatSelect.innerHTML = '<option value="">-- اختر القسم الأساسي (إجباري) --</option>';
+
+            catNames.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                dealCatSelect.appendChild(opt);
+            });
+
+            const optNew = document.createElement('option');
+            optNew.value = '__NEW__';
+            optNew.textContent = '➕ إضافة قسم رئيسي جديد...';
+            dealCatSelect.appendChild(optNew);
+
+            // 2. Filter Category Select
+            filterCatSelect.innerHTML = '<option value="">جميع الأقسام</option>';
+            catNames.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                filterCatSelect.appendChild(opt);
+            });
+        }
+
+        // Handle Main Category Change & Load Subcategories (Frou3)
+        function handleCategoryChange(selectedSubValue = '') {
+            const select = document.getElementById('dealCategorySelect');
+            const newCatGroup = document.getElementById('newCategoryGroup');
+            const newCatInput = document.getElementById('newCategoryName');
+            const subcatGroup = document.getElementById('dealSubcategoryGroup');
+            const subcatSelect = document.getElementById('dealSubcategorySelect');
+            const newSubGroup = document.getElementById('newSubcategoryInputGroup');
+
+            const chosenCat = select.value;
+
+            if (chosenCat === '__NEW__') {
+                newCatGroup.style.display = 'block';
+                newCatInput.required = true;
+                newCatInput.focus();
+                subcatGroup.style.display = 'none';
+            } else if (chosenCat) {
+                newCatGroup.style.display = 'none';
+                newCatInput.required = false;
+                newCatInput.value = '';
+
+                // Look for Subcategories (فروع القسم)
+                const matchingSubs = [];
+                const seenSubNames = new Set();
+
+                allSubcategories.forEach(s => {
+                    if (s.parentCategory === chosenCat && s.name && !seenSubNames.has(s.name)) {
+                        matchingSubs.push(s.name);
+                        seenSubNames.add(s.name);
+                    }
+                });
+
+                allProducts.forEach(p => {
+                    if (p.category === chosenCat && p.subcategory && !seenSubNames.has(p.subcategory)) {
+                        matchingSubs.push(p.subcategory);
+                        seenSubNames.add(p.subcategory);
+                    }
+                });
+
+                // Always display subcategory selection if category is chosen
+                subcatGroup.style.display = 'block';
+                subcatSelect.innerHTML = '<option value="">-- يظهر في القسم الرئيسي مباشرة (بدون فرع) --</option>';
+
+                matchingSubs.forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = sub;
+                    opt.textContent = `📂 فرع: ${sub}`;
+                    if (sub === selectedSubValue) opt.selected = true;
+                    subcatSelect.appendChild(opt);
+                });
+
+                const optNewSub = document.createElement('option');
+                optNewSub.value = '__NEW_SUB__';
+                optNewSub.textContent = '➕ إضافة فرع / قسم فرعي جديد...';
+                subcatSelect.appendChild(optNewSub);
+
+                newSubGroup.style.display = 'none';
+            } else {
+                newCatGroup.style.display = 'none';
+                newCatInput.required = false;
+                subcatGroup.style.display = 'none';
+            }
+
+            updateDealPreview();
+        }
+
+        function handleSubcategoryChange() {
+            const select = document.getElementById('dealSubcategorySelect');
+            const newSubGroup = document.getElementById('newSubcategoryInputGroup');
+            const newSubInput = document.getElementById('newSubcategoryName');
+
+            if (select.value === '__NEW_SUB__') {
+                newSubGroup.style.display = 'block';
+                newSubInput.focus();
+            } else {
+                newSubGroup.style.display = 'none';
+                newSubInput.value = '';
+            }
+        }
+
+        // Status Toggle Handler
+        function handleStatusToggleChange() {
+            const isChecked = document.getElementById('dealStatusToggle').checked;
+            const titleEl = document.getElementById('statusTitleText');
+            const descEl = document.getElementById('statusDescText');
+
+            if (isChecked) {
+                titleEl.textContent = 'حالة العرض: تشغيل (مفعل) 🟢';
+                descEl.textContent = 'العرض سيظهر مباشرة في شاشة البيع';
+            } else {
+                titleEl.textContent = 'حالة العرض: تعطيل (موقوف) 🔴';
+                descEl.textContent = 'العرض معطل ومخفي ولن يظهر في شاشة البيع';
+            }
+        }
+
+        // Expiry Control Functions
+        function toggleExpiryFields() {
+            const isTemporary = document.querySelector('input[name="dealExpiryType"]:checked').value === 'temporary';
+            const container = document.getElementById('expiryFieldsContainer');
+            const dateInput = document.getElementById('dealExpiryDate');
+
+            if (isTemporary) {
+                container.style.display = 'block';
+                dateInput.required = true;
+                if (!dateInput.value) {
+                    setExpiryDuration(3, 'days');
+                } else {
+                    updateExpiryCountdown();
+                }
+            } else {
+                container.style.display = 'none';
+                dateInput.required = false;
+            }
+        }
+
+        function setExpiryDuration(amount, unit) {
+            const now = new Date();
+            if (unit === 'days') {
+                now.setDate(now.getDate() + amount);
+            } else if (unit === 'hours') {
+                now.setHours(now.getHours() + amount);
+            }
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const localIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            
+            document.getElementById('dealExpiryDate').value = localIso;
+            updateExpiryCountdown();
+        }
+
+        function updateExpiryCountdown() {
+            const dateVal = document.getElementById('dealExpiryDate').value;
+            const display = document.getElementById('expiryCountdownDisplay');
+            if (!dateVal) {
+                display.textContent = 'يرجى تحديد تاريخ ووقت انتهاء العرض';
+                display.style.color = '#94a3b8';
+                return;
+            }
+
+            const expiryTime = new Date(dateVal).getTime();
+            const now = Date.now();
+            const diff = expiryTime - now;
+
+            if (diff <= 0) {
+                display.innerHTML = '<span style="color:#ef4444;">⚠️ التاريخ المحدد قد مضى بالفعل!</span>';
+                display.style.background = 'rgba(239, 68, 68, 0.15)';
+                display.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+            } else {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                let str = 'ساري لمدة: ';
+                if (days > 0) str += `${days} يوم و `;
+                if (hours > 0 || days > 0) str += `${hours} ساعة و `;
+                str += `${minutes} دقيقة`;
+
+                display.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ${str}`;
+                display.style.color = '#38bdf8';
+                display.style.background = 'rgba(56, 189, 248, 0.1)';
+                display.style.borderColor = 'rgba(56, 189, 248, 0.25)';
+            }
+        }
+
+        function getDealExpiryBadge(deal) {
+            if (!deal.expiryType || deal.expiryType === 'permanent' || !deal.expiryDate) {
+                return '<span style="background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">♾️ دائم</span>';
+            }
+
+            const expiryTime = new Date(deal.expiryDate).getTime();
+            const now = Date.now();
+            const diff = expiryTime - now;
+
+            if (diff <= 0) {
+                return '<span style="background: rgba(239, 68, 68, 0.25); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">🔴 منتهي الصلاحية</span>';
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+            let timeRemainingStr = '';
+            if (days > 0) timeRemainingStr = `${days} يوم و ${hours} ساعة`;
+            else if (hours > 0) timeRemainingStr = `${hours} ساعة و ${minutes} دقيقة`;
+            else timeRemainingStr = `${minutes} دقيقة`;
+
+            const formattedDate = new Date(deal.expiryDate).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+
+            return `
+                <div>
+                    <span style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; display: inline-block; margin-bottom: 3px;">
+                        🟢 ساري (${timeRemainingStr})
+                    </span>
+                    <div style="font-size: 0.75rem; color: #94a3b8;">ينتهي: ${formattedDate}</div>
+                </div>
+            `;
+        }
+
+        // 3. Products Grid Rendering
+        function renderProductsGrid() {
+            const container = document.getElementById('productsGrid');
+            const searchVal = (document.getElementById('productSearchInput').value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('productCategoryFilter').value;
+
+            container.innerHTML = '';
+
+            const filtered = allProducts.filter(p => {
+                if (!p.name) return false;
+                const matchName = p.name.toLowerCase().includes(searchVal);
+                const matchCat = !catFilter || p.category === catFilter;
+                return matchName && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">
+                        <i class="fa-solid fa-box-open" style="font-size: 2.5rem; margin-bottom: 10px; display: block;"></i>
+                        لا توجد أصناف مطابقة للبحث
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(product => {
+                const isSelected = selectedComponents.has(product.name);
+                const compData = selectedComponents.get(product.name);
+                const qty = isSelected ? compData.quantity : 1;
+
+                let basePrice = 0;
+                if (Array.isArray(product.prices) && product.prices.length > 0) {
+                    basePrice = parseFloat(product.prices[0].price) || 0;
+                } else if (product.price) {
+                    basePrice = parseFloat(product.price) || 0;
+                }
+
+                const card = document.createElement('div');
+                card.className = `product-card ${isSelected ? 'selected' : ''}`;
+                card.id = `prod_card_${encodeURIComponent(product.name)}`;
+
+                card.innerHTML = `
+                    <div class="product-card-top" onclick="toggleProductSelection('${escapeJs(product.name)}', ${basePrice}, '${escapeJs(product.category || '')}')">
+                        <div class="custom-checkbox">
+                            ${isSelected ? '<i class="fa-solid fa-check"></i>' : ''}
+                        </div>
+                        <div class="product-card-info">
+                            <div class="product-card-name">${product.name}</div>
+                            <div class="product-card-cat">${product.category || 'عام'}${product.subcategory ? ' / ' + product.subcategory : ''}</div>
+                            <div class="product-card-price">${basePrice.toFixed(2)} ج.م</div>
+                        </div>
+                    </div>
+
+                    <div class="qty-controls" onclick="event.stopPropagation()">
+                        <button type="button" class="qty-btn" onclick="changeQty('${escapeJs(product.name)}', -1)">-</button>
+                        <input type="number" min="1" step="1" class="qty-input" value="${qty}" onchange="setQty('${escapeJs(product.name)}', this.value)">
+                        <button type="button" class="qty-btn" onclick="changeQty('${escapeJs(product.name)}', 1)">+</button>
+                    </div>
+                `;
+
+                if (product.image) {
+                    const image = document.createElement('img');
+                    image.className = 'product-selection-image';
+                    image.src = product.image;
+                    image.alt = '';
+                    image.draggable = false;
+                    const productTop = card.querySelector('.product-card-top');
+                    productTop.classList.add('has-image');
+                    productTop.prepend(image);
+                }
+
+                container.appendChild(card);
+            });
+
+            updateDealPreview();
+        }
+
+        function filterProductsGrid() {
+            renderProductsGrid();
+        }
+
+        function escapeJs(str) {
+            return (str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        // 4. Selection & Quantity Handlers
+        function toggleProductSelection(productName, price, category) {
+            if (selectedComponents.has(productName)) {
+                selectedComponents.delete(productName);
+            } else {
+                selectedComponents.set(productName, {
+                    productName: productName,
+                    quantity: 1,
+                    originalPrice: price,
+                    category: category
+                });
+            }
+            renderProductsGrid();
+        }
+
+        function changeQty(productName, delta) {
+            if (!selectedComponents.has(productName)) return;
+            const item = selectedComponents.get(productName);
+            const newQty = Math.max(1, (parseFloat(item.quantity) || 1) + delta);
+            item.quantity = newQty;
+            selectedComponents.set(productName, item);
+            renderProductsGrid();
+        }
+
+        function setQty(productName, value) {
+            if (!selectedComponents.has(productName)) return;
+            const item = selectedComponents.get(productName);
+            const newQty = Math.max(1, parseFloat(value) || 1);
+            item.quantity = newQty;
+            selectedComponents.set(productName, item);
+            renderProductsGrid();
+        }
+
+        function selectAllFiltered(selectState) {
+            const searchVal = (document.getElementById('productSearchInput').value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('productCategoryFilter').value;
+
+            const filtered = allProducts.filter(p => {
+                if (!p.name) return false;
+                const matchName = p.name.toLowerCase().includes(searchVal);
+                const matchCat = !catFilter || p.category === catFilter;
+                return matchName && matchCat;
+            });
+
+            filtered.forEach(p => {
+                if (selectState) {
+                    if (!selectedComponents.has(p.name)) {
+                        let basePrice = 0;
+                        if (Array.isArray(p.prices) && p.prices.length > 0) basePrice = parseFloat(p.prices[0].price) || 0;
+                        else if (p.price) basePrice = parseFloat(p.price) || 0;
+
+                        selectedComponents.set(p.name, {
+                            productName: p.name,
+                            quantity: 1,
+                            originalPrice: basePrice,
+                            category: p.category || ''
+                        });
+                    }
+                } else {
+                    selectedComponents.delete(p.name);
+                }
+            });
+
+            renderProductsGrid();
+        }
+
+        // 5. Stats and Preview Calculation
+        function calculateStats() {
+            let totalOrigVal = 0;
+            let totalPieces = 0;
+
+            selectedComponents.forEach(comp => {
+                const qty = parseFloat(comp.quantity) || 1;
+                const price = parseFloat(comp.originalPrice) || 0;
+                totalOrigVal += (price * qty);
+                totalPieces += qty;
+            });
+
+            const dealPrice = parseFloat(document.getElementById('dealPrice').value) || 0;
+            const savingsVal = Math.max(0, totalOrigVal - dealPrice);
+            const savingsPercent = totalOrigVal > 0 ? Math.round((savingsVal / totalOrigVal) * 100) : 0;
+
+            document.getElementById('statsOriginalVal').textContent = totalOrigVal.toFixed(2) + ' ج.م';
+            document.getElementById('statsSavingsVal').textContent = `${savingsVal.toFixed(2)} ج.م (${savingsPercent}%)`;
+            document.getElementById('statsSelectedCount').textContent = selectedComponents.size;
+            document.getElementById('statsTotalPieces').textContent = totalPieces;
+        }
+
+        function setColor(colorVal, element) {
+            currentSelectedColor = colorVal;
+            const preview = document.getElementById('liveDealBtn');
+            preview.style.background = colorVal;
+            if (colorVal.startsWith('#')) {
+                document.getElementById('dealColorPicker').value = colorVal;
+            }
+
+            if (element) {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                element.classList.add('active');
+            }
+            updateDealPreview();
+        }
+
+        function getSelectedComponentImage() {
+            for (const component of selectedComponents.values()) {
+                const product = allProducts.find(item => item.name === component.productName);
+                if (product && product.image) return product.image;
+            }
+            return '';
+        }
+
+        function getDealImage(deal) {
+            for (const component of deal.components || []) {
+                const product = allProducts.find(item => item.name === component.productName);
+                if (product && product.image) return product.image;
+            }
+            return '';
+        }
+
+        function updateDealPreview() {
+            const name = (document.getElementById('dealName').value || '').trim() || 'اسم العرض';
+            const price = parseFloat(document.getElementById('dealPrice').value) || 0;
+            const preview = document.getElementById('liveDealBtn');
+            const image = getSelectedComponentImage();
+
+            document.getElementById('previewTitle').textContent = name;
+            document.getElementById('previewPrice').textContent = price.toFixed(2) + ' ج.م';
+            preview.classList.toggle('has-image', Boolean(image));
+            const previewImage = preview.querySelector('.deal-preview-image');
+            previewImage.hidden = !image;
+            previewImage.src = image;
+
+            calculateStats();
+        }
+
+        // 6. Save Deal Handler
+        async function saveDeal(e) {
+            e.preventDefault();
+
+            const name = (document.getElementById('dealName').value || '').trim();
+            const price = parseFloat(document.getElementById('dealPrice').value);
+            const editingId = document.getElementById('editingDealId').value;
+            const isStatusActive = document.getElementById('dealStatusToggle').checked;
+            const dealStatus = isStatusActive ? 'active' : 'disabled';
+
+            if (!name) {
+                showToast('يرجى كتابة اسم العرض', true);
+                return;
+            }
+
+            if (isNaN(price) || price < 0) {
+                showToast('يرجى تحديد سعر بيع صحيح للعرض', true);
+                return;
+            }
+
+            // Mandatory Category check
+            let category = document.getElementById('dealCategorySelect').value;
+            if (!category) {
+                showToast('يرجى اختيار القسم الرئيسي التابع له العرض (إجباري)', true);
+                document.getElementById('dealCategorySelect').focus();
+                return;
+            }
+
+            if (category === '__NEW__') {
+                const newCatName = (document.getElementById('newCategoryName').value || '').trim();
+                if (!newCatName) {
+                    showToast('يرجى كتابة اسم القسم الجديد', true);
+                    return;
+                }
+                category = newCatName;
+
+                // Add to categories in localStorage if not exists
+                let cats = JSON.parse(localStorage.getItem('categories')) || [];
+                const exists = cats.some(c => (typeof c === 'string' ? c : c.name) === category);
+                if (!exists) {
+                    cats.push({ name: category, color: '#f59e0b', textColor: '#ffffff' });
+                    localStorage.setItem('categories', JSON.stringify(cats));
+                    if (window.DB && typeof DB.push === 'function') {
+                        DB.push('categories', cats).catch(err => console.error(err));
+                    }
+                }
+            }
+
+            // Subcategory (الفرع داخل القسم)
+            let subcategory = '';
+            const subcatSelect = document.getElementById('dealSubcategorySelect');
+            if (subcatSelect && subcatSelect.value) {
+                if (subcatSelect.value === '__NEW_SUB__') {
+                    const newSubName = (document.getElementById('newSubcategoryName').value || '').trim();
+                    if (newSubName) {
+                        subcategory = newSubName;
+                        // Add to subcategories
+                        let subs = JSON.parse(localStorage.getItem('subcategories')) || [];
+                        if (!subs.some(s => s.name === subcategory && s.parentCategory === category)) {
+                            subs.push({ name: subcategory, parentCategory: category, color: '#0ea5e9', textColor: '#ffffff' });
+                            localStorage.setItem('subcategories', JSON.stringify(subs));
+                            if (window.DB && typeof DB.push === 'function') {
+                                DB.push('subcategories', subs).catch(err => console.error(err));
+                            }
+                        }
+                    }
+                } else {
+                    subcategory = subcatSelect.value;
+                }
+            }
+
+            if (selectedComponents.size === 0) {
+                showToast('يرجى اختيار صنف واحد على الأقل داخل العرض من الشبكة المقابلة', true);
+                return;
+            }
+
+            // Expiry
+            const expiryType = document.querySelector('input[name="dealExpiryType"]:checked').value;
+            const expiryDate = expiryType === 'temporary' ? document.getElementById('dealExpiryDate').value : null;
+
+            if (expiryType === 'temporary' && !expiryDate) {
+                showToast('يرجى تحديد تاريخ ووقت انتهاء العرض', true);
+                return;
+            }
+
+            // Components
+            const components = [];
+            selectedComponents.forEach(comp => {
+                components.push({
+                    productName: comp.productName,
+                    quantity: parseFloat(comp.quantity) || 1,
+                    originalPrice: comp.originalPrice || 0
+                });
+            });
+
+            // Build Deal Object
+            let deals = JSON.parse(localStorage.getItem('deals')) || [];
+
+            if (editingId) {
+                // Update
+                const idx = deals.findIndex(d => d.id === editingId);
+                if (idx !== -1) {
+                    deals[idx] = {
+                        ...deals[idx],
+                        name: name,
+                        price: price,
+                        category: category,
+                        subcategory: subcategory,
+                        color: currentSelectedColor,
+                        textColor: '#ffffff',
+                        components: components,
+                        status: dealStatus,
+                        expiryType: expiryType,
+                        expiryDate: expiryDate,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+            } else {
+                // Insert New
+                const newDeal = {
+                    id: 'deal_' + Date.now(),
+                    name: name,
+                    price: price,
+                    category: category,
+                    subcategory: subcategory,
+                    color: currentSelectedColor,
+                    textColor: '#ffffff',
+                    components: components,
+                    status: dealStatus,
+                    expiryType: expiryType,
+                    expiryDate: expiryDate,
+                    createdAt: new Date().toISOString()
+                };
+                deals.push(newDeal);
+            }
+
+            // Save to localStorage & DB
+            localStorage.setItem('deals', JSON.stringify(deals));
+            if (window.DB && typeof DB.push === 'function') {
+                const synced = await DB.push('deals', deals);
+                if (!synced) {
+                    showToast(`تم حفظ العرض "${name}" على هذا الجهاز، لكن تعذرت مزامنته مع قاعدة البيانات.`, true);
+                } else {
+                    showToast(editingId
+                        ? `تم تحديث العرض "${name}" بنجاح!`
+                        : `تم حفظ العرض "${name}" وإتاحته في شاشة البيع!`);
+                }
+            } else {
+                showToast(editingId
+                    ? `تم تحديث العرض "${name}" بنجاح!`
+                    : `تم حفظ العرض "${name}" وإتاحته في شاشة البيع!`);
+            }
+
+            // Notify all open pages
+            window.dispatchEvent(new Event('db-updated'));
+
+            // Refresh UI
+            loadInitialData();
+            renderCategoriesSelects();
+            renderExistingDealsTable();
+            resetDealForm();
+        }
+
+        // 7. Reset Form
+        function resetDealForm() {
+            document.getElementById('dealForm').reset();
+            document.getElementById('editingDealId').value = '';
+            document.getElementById('formCardTitle').textContent = 'إنشاء عرض جديد';
+            document.getElementById('submitBtnText').textContent = 'حفظ وإتاحة العرض للبيع';
+            document.getElementById('newCategoryGroup').style.display = 'none';
+            document.getElementById('dealSubcategoryGroup').style.display = 'none';
+            document.getElementById('dealStatusToggle').checked = true;
+            handleStatusToggleChange();
+
+            selectedComponents.clear();
+            setColor('linear-gradient(135deg, #f59e0b 0%, #d97706 100%)');
+            const permRadio = document.querySelector('input[name="dealExpiryType"][value="permanent"]');
+            if (permRadio) permRadio.checked = true;
+            toggleExpiryFields();
+
+            renderProductsGrid();
+            updateDealPreview();
+        }
+
+        // 8. Edit Deal (Update)
+        function editDeal(dealId) {
+            const deal = existingDeals.find(d => d.id === dealId);
+            if (!deal) return;
+
+            document.getElementById('editingDealId').value = deal.id;
+            document.getElementById('formCardTitle').textContent = `تعديل وتحديث العرض: ${deal.name}`;
+            document.getElementById('submitBtnText').textContent = 'تحديث وحفظ التعديلات';
+
+            document.getElementById('dealName').value = deal.name;
+            document.getElementById('dealPrice').value = deal.price;
+
+            // Set Status
+            const isStatusActive = deal.status !== 'disabled';
+            document.getElementById('dealStatusToggle').checked = isStatusActive;
+            handleStatusToggleChange();
+
+            // Set Category
+            const dealCatSelect = document.getElementById('dealCategorySelect');
+            let foundOption = false;
+            for (let i = 0; i < dealCatSelect.options.length; i++) {
+                if (dealCatSelect.options[i].value === deal.category) {
+                    dealCatSelect.selectedIndex = i;
+                    foundOption = true;
+                    break;
+                }
+            }
+
+            if (!foundOption) {
+                const opt = document.createElement('option');
+                opt.value = deal.category;
+                opt.textContent = deal.category;
+                dealCatSelect.insertBefore(opt, dealCatSelect.lastElementChild);
+                dealCatSelect.value = deal.category;
+            }
+
+            // Handle Subcategory population
+            handleCategoryChange(deal.subcategory || '');
+
+            // Set Color
+            if (deal.color) {
+                setColor(deal.color);
+            }
+
+            // Set Expiry
+            if (deal.expiryType === 'temporary' && deal.expiryDate) {
+                const tempRadio = document.querySelector('input[name="dealExpiryType"][value="temporary"]');
+                if (tempRadio) tempRadio.checked = true;
+                document.getElementById('dealExpiryDate').value = deal.expiryDate;
+                toggleExpiryFields();
+                updateExpiryCountdown();
+            } else {
+                const permRadio = document.querySelector('input[name="dealExpiryType"][value="permanent"]');
+                if (permRadio) permRadio.checked = true;
+                toggleExpiryFields();
+            }
+
+            // Set Components
+            selectedComponents.clear();
+            if (Array.isArray(deal.components)) {
+                deal.components.forEach(comp => {
+                    const matchedProd = allProducts.find(p => p.name === comp.productName);
+                    let origP = comp.originalPrice || 0;
+                    if (!origP && matchedProd) {
+                        if (Array.isArray(matchedProd.prices) && matchedProd.prices.length > 0) origP = matchedProd.prices[0].price;
+                        else if (matchedProd.price) origP = matchedProd.price;
+                    }
+
+                    selectedComponents.set(comp.productName, {
+                        productName: comp.productName,
+                        quantity: comp.quantity || 1,
+                        originalPrice: origP,
+                        category: matchedProd ? matchedProd.category : ''
+                    });
+                });
+            }
+
+            renderProductsGrid();
+            updateDealPreview();
+
+            // Scroll to form smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toggle Status directly from table (تشغيل / تعطيل سريع)
+        function toggleDealStatus(dealId) {
+            let deals = JSON.parse(localStorage.getItem('deals')) || [];
+            const idx = deals.findIndex(d => d.id === dealId);
+            if (idx === -1) return;
+
+            const currentStatus = deals[idx].status || 'active';
+            const newStatus = currentStatus === 'active' ? 'disabled' : 'active';
+            deals[idx].status = newStatus;
+            deals[idx].updatedAt = new Date().toISOString();
+
+            localStorage.setItem('deals', JSON.stringify(deals));
+            if (window.DB && typeof DB.push === 'function') {
+                DB.push('deals', deals).catch(err => console.error(err));
+            }
+
+            window.dispatchEvent(new Event('db-updated'));
+
+            if (newStatus === 'active') {
+                showToast(`تم تشغيل وتفعيل العرض "${deals[idx].name}" - يظهر الآن في شاشة البيع!`);
+            } else {
+                showToast(`تم تعطيل العرض "${deals[idx].name}" - لن يظهر في شاشة البيع!`, true);
+            }
+
+            loadInitialData();
+            renderExistingDealsTable();
+
+            // If we are currently editing this deal, sync form toggle
+            if (document.getElementById('editingDealId').value === dealId) {
+                document.getElementById('dealStatusToggle').checked = (newStatus === 'active');
+                handleStatusToggleChange();
+            }
+        }
+
+        // 9. Delete Deal
+        function deleteDeal(dealId) {
+            const deal = existingDeals.find(d => d.id === dealId);
+            if (!deal) return;
+
+            if (confirm(`هل أنت متأكد من حذف العرض "${deal.name}" نهائياً من السيستم؟`)) {
+                let deals = JSON.parse(localStorage.getItem('deals')) || [];
+                deals = deals.filter(d => d.id !== dealId);
+                localStorage.setItem('deals', JSON.stringify(deals));
+
+                if (window.DB && typeof DB.push === 'function') {
+                    DB.push('deals', deals).catch(err => console.error(err));
+                }
+
+                window.dispatchEvent(new Event('db-updated'));
+                showToast(`تم حذف العرض "${deal.name}"`);
+
+                loadInitialData();
+                renderExistingDealsTable();
+
+                if (document.getElementById('editingDealId').value === dealId) {
+                    resetDealForm();
+                }
+            }
+        }
+
+        // 10. Existing Deals Table Rendering
+        function renderExistingDealsTable() {
+            const tbody = document.getElementById('dealsTableBody');
+            const countEl = document.getElementById('dealsCount');
+            countEl.textContent = existingDeals.length;
+
+            tbody.innerHTML = '';
+
+            if (existingDeals.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 30px; color: #64748b;">
+                            <i class="fa-solid fa-tags" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                            لم يتم إنشاء أي عروض حتى الآن. قم باختيار الأصناف من الأعلى وحفظ أول عرض!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            existingDeals.forEach(deal => {
+                const tr = document.createElement('tr');
+                const isActive = (deal.status !== 'disabled');
+                const dealImage = getDealImage(deal);
+
+                // Render component tags
+                const tagsHtml = (deal.components || []).map(c => `
+                    <span class="comp-tag">
+                        <strong>${c.quantity}x</strong> ${c.productName}
+                    </span>
+                `).join('');
+
+                const catLabel = deal.category + (deal.subcategory ? ` <span style="color:#38bdf8; font-size:0.8rem;">(فرع: ${deal.subcategory})</span>` : '');
+
+                tr.innerHTML = `
+                    <td>
+                        <div style="width: 38px; height: 38px; border-radius: 8px; background: ${deal.color || '#f59e0b'}; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem; border: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 3px 8px rgba(0,0,0,0.3);">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                    </td>
+                    <td>
+                        <strong style="color: #fff; font-size: 1rem;">${deal.name}</strong>
+                    </td>
+                    <td>
+                        <strong style="color: var(--accent-gold); font-size: 1rem;">${parseFloat(deal.price).toFixed(2)} ج.م</strong>
+                    </td>
+                    <td>
+                        <span style="background: rgba(255,255,255,0.08); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; color: #cbd5e1; display: inline-block;">
+                            ${catLabel}
+                        </span>
+                    </td>
+                    <td>
+                        <button type="button" class="btn-toggle-status ${isActive ? 'active' : 'disabled'}" onclick="toggleDealStatus('${deal.id}')" title="انقر للتبديل بين التشغيل والتعطيل">
+                            ${isActive ? '<i class="fa-solid fa-circle-check"></i> تشغيل (مفعل)' : '<i class="fa-solid fa-circle-xmark"></i> معطل (موقوف)'}
+                        </button>
+                    </td>
+                    <td>
+                        ${getDealExpiryBadge(deal)}
+                    </td>
+                    <td>
+                        <div class="components-tags">
+                            ${tagsHtml || '<span style="color:#64748b">بدون أصناف</span>'}
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button type="button" class="btn-sm-action btn-sm-edit" title="تعديل وتحديث العرض" onclick="editDeal('${deal.id}')">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" class="btn-sm-action btn-sm-del" title="حذف العرض" onclick="deleteDeal('${deal.id}')">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+
+                if (dealImage) {
+                    const image = document.createElement('img');
+                    image.src = dealImage;
+                    image.alt = '';
+                    image.draggable = false;
+                    image.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit;';
+                    tr.querySelector('td > div').replaceChildren(image);
+                }
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 11. Toast helper
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast-msg ${isError ? 'error' : ''} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+    </script>
+</body>
+
+</html>

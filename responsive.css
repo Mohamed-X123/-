@@ -1,0 +1,527 @@
+/* ========================================
+   Responsive Global Styles
+   ملف CSS شامل للتجاوب مع جميع الشاشات
+   ======================================== */
+
+/* إعدادات أساسية */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    /* الحجم الأساسي */
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Cairo', 'Arial', sans-serif;
+    line-height: 1.6;
+    direction: rtl;
+    text-align: right;
+    overflow-x: hidden;
+}
+
+/* ========================================
+   Responsive Typography
+   أحجام الخطوط المتجاوبة
+   ======================================== */
+
+/* شاشات صغيرة جداً (موبايل صغير) */
+@media (max-width: 575.98px) {
+    html {
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: 1.75rem;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    h3 {
+        font-size: 1.25rem;
+    }
+
+    h4 {
+        font-size: 1.1rem;
+    }
+
+    h5 {
+        font-size: 1rem;
+    }
+
+    h6 {
+        font-size: 0.9rem;
+    }
+}
+
+/* شاشات موبايل متوسطة */
+@media (min-width: 576px) and (max-width: 767.98px) {
+    html {
+        font-size: 15px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2 {
+        font-size: 1.75rem;
+    }
+
+    h3 {
+        font-size: 1.5rem;
+    }
+}
+
+/* شاشات تابلت */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    html {
+        font-size: 16px;
+    }
+
+    h1 {
+        font-size: 2.25rem;
+    }
+
+    h2 {
+        font-size: 2rem;
+    }
+
+    h3 {
+        font-size: 1.75rem;
+    }
+}
+
+/* شاشات كمبيوتر عادية */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    html {
+        font-size: 16px;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+    }
+
+    h2 {
+        font-size: 2.25rem;
+    }
+
+    h3 {
+        font-size: 2rem;
+    }
+}
+
+/* شاشات كبيرة (Full HD وأكبر) */
+@media (min-width: 1200px) {
+    html {
+        font-size: 18px;
+    }
+
+    h1 {
+        font-size: 3rem;
+    }
+
+    h2 {
+        font-size: 2.5rem;
+    }
+
+    h3 {
+        font-size: 2.25rem;
+    }
+}
+
+/* ========================================
+   Container Responsive
+   الحاويات المتجاوبة
+   ======================================== */
+
+.container {
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+@media (min-width: 576px) {
+    .container {
+        max-width: 540px;
+    }
+}
+
+@media (min-width: 768px) {
+    .container {
+        max-width: 720px;
+    }
+}
+
+@media (min-width: 992px) {
+    .container {
+        max-width: 960px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .container {
+        max-width: 1140px;
+    }
+}
+
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1320px;
+    }
+}
+
+/* ========================================
+   Buttons Responsive
+   الأزرار المتجاوبة
+   ======================================== */
+
+.btn,
+button,
+input[type="submit"],
+input[type="button"] {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    min-height: 44px;
+    /* الحد الأدنى للمس على الموبايل */
+}
+
+@media (max-width: 767.98px) {
+
+    .btn,
+    button,
+    input[type="submit"],
+    input[type="button"] {
+        padding: 0.875rem 1.75rem;
+        font-size: 1.1rem;
+        min-height: 48px;
+        width: 100%;
+        /* عرض كامل على الموبايل */
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (min-width: 1200px) {
+
+    .btn,
+    button,
+    input[type="submit"],
+    input[type="button"] {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+    }
+}
+
+/* ========================================
+   Forms Responsive
+   النماذج المتجاوبة
+   ======================================== */
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 767.98px) {
+
+    input,
+    textarea,
+    select {
+        padding: 1rem;
+        font-size: 1.1rem;
+        min-height: 48px;
+    }
+}
+
+@media (min-width: 1200px) {
+
+    input,
+    textarea,
+    select {
+        padding: 0.875rem;
+        font-size: 1.05rem;
+    }
+}
+
+/* ========================================
+   Tables Responsive
+   الجداول المتجاوبة
+   ======================================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 767.98px) {
+    table {
+        font-size: 0.9rem;
+    }
+
+    /* إخفاء بعض الأعمدة على الموبايل */
+    .hide-on-mobile {
+        display: none;
+    }
+
+    /* جعل الجدول قابل للتمرير */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+th,
+td {
+    padding: 0.75rem;
+    text-align: right;
+    border: 1px solid #ddd;
+}
+
+@media (min-width: 1200px) {
+
+    th,
+    td {
+        padding: 1rem;
+    }
+}
+
+/* ========================================
+   Grid System Responsive
+   نظام الشبكة المتجاوب
+   ======================================== */
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
+}
+
+.col {
+    flex: 1;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+/* أعمدة على الموبايل - عمود واحد */
+@media (max-width: 767.98px) {
+    .col {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* أعمدة على التابلت - عمودين */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+/* أعمدة على الكمبيوتر */
+@media (min-width: 992px) {
+    .col-lg-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+
+    .col-lg-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+
+    .col-lg-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .col-lg-8 {
+        flex: 0 0 66.666667%;
+        max-width: 66.666667%;
+    }
+
+    .col-lg-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* ========================================
+   Spacing Utilities
+   مسافات متجاوبة
+   ======================================== */
+
+.p-1 {
+    padding: 0.5rem;
+}
+
+.p-2 {
+    padding: 1rem;
+}
+
+.p-3 {
+    padding: 1.5rem;
+}
+
+.p-4 {
+    padding: 2rem;
+}
+
+.m-1 {
+    margin: 0.5rem;
+}
+
+.m-2 {
+    margin: 1rem;
+}
+
+.m-3 {
+    margin: 1.5rem;
+}
+
+.m-4 {
+    margin: 2rem;
+}
+
+@media (max-width: 767.98px) {
+    .p-md-2 {
+        padding: 0.75rem;
+    }
+
+    .m-md-2 {
+        margin: 0.75rem;
+    }
+}
+
+/* ========================================
+   Full Screen Mode (F11)
+   وضع ملء الشاشة
+   ======================================== */
+
+/* عند الضغط على F11، المتصفح يدخل في وضع fullscreen */
+/* هذه التنسيقات تضمن أن كل شيء يتكيف بشكل صحيح */
+
+:fullscreen,
+:-webkit-full-screen,
+:-moz-full-screen,
+:-ms-fullscreen {
+    width: 100%;
+    height: 100%;
+}
+
+:fullscreen body,
+:-webkit-full-screen body,
+:-moz-full-screen body,
+:-ms-fullscreen body {
+    width: 100%;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* ========================================
+   Print Styles
+   تنسيقات الطباعة
+   ======================================== */
+
+@media print {
+    body {
+        font-size: 12pt;
+        color: #000;
+        background: #fff;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    a {
+        text-decoration: underline;
+    }
+
+    table {
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        border: 1px solid #000;
+    }
+}
+
+/* ========================================
+   Utility Classes
+   فئات مساعدة
+   ======================================== */
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.d-none {
+    display: none;
+}
+
+.d-block {
+    display: block;
+}
+
+.d-flex {
+    display: flex;
+}
+
+@media (max-width: 767.98px) {
+    .hide-mobile {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .show-mobile-only {
+        display: none !important;
+    }
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.h-100 {
+    height: 100%;
+}
+
+/* ========================================
+   Smooth Transitions
+   انتقالات سلسة
+   ======================================== */
+
+* {
+    transition: font-size 0.2s ease, padding 0.2s ease, margin 0.2s ease;
+}

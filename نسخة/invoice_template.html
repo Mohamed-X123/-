@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تصميم وإعدادات الفواتير المخصصة</title>
+    <script src="api.js"></script>
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent: #6366f1;
+            --accent2: #a855f7;
+            --accent3: #ec4899;
+            --glass-bg: rgba(255,255,255,0.05);
+            --glass-border: rgba(255,255,255,0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            min-height: 100vh;
+            direction: rtl;
+            color: var(--text-main);
+            padding: 25px 20px;
+        }
+
+        h1.page-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1250px;
+            margin: 0 auto 20px auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .back-btn:hover { border-color: var(--accent); color: var(--text-main); }
+
+        /* Invoice Type Selector Bar */
+        .type-selector-bar {
+            max-width: 1250px;
+            margin: 0 auto 24px auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .type-btn {
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 14px 10px;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .type-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+        .type-btn.active {
+            background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(168,85,247,0.35));
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(99,102,241,0.35);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+            max-width: 1250px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #a5b4fc;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 12px;
+        }
+
+        .field-group { margin-bottom: 16px; }
+        .field-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .field-group input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.06);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .field-group input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        /* Font row controls */
+        .cols-header {
+            display: grid;
+            grid-template-columns: 1fr 120px 70px 55px;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 4px 0 8px 0;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 6px;
+        }
+
+        .font-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 70px 55px;
+            gap: 8px;
+            align-items: center;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .font-row:last-child { border-bottom: none; }
+        .font-row .section-label {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .font-row input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        .font-row .size-val {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            text-align: center;
+            background: rgba(99,102,241,0.15);
+            border-radius: 8px;
+            padding: 3px 6px;
+            font-weight: 700;
+        }
+        .font-row .bold-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .font-row .bold-toggle input { display: none; }
+        .font-row .bold-toggle label {
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .font-row .bold-toggle input:checked + label {
+            background: rgba(99,102,241,0.4);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .section-divider {
+            font-size: 0.75rem;
+            color: var(--accent2);
+            font-weight: 800;
+            margin: 14px 0 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Logo upload */
+        .logo-box {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        .logo-thumb {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            background: #fff;
+            object-fit: contain;
+            padding: 4px;
+            border: 1px solid #ccc;
+        }
+
+        /* Live Preview */
+        .preview-sticky {
+            position: sticky;
+            top: 20px;
+        }
+        #previewFrame {
+            width: 100%;
+            height: 720px;
+            border: none;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .save-btn {
+            flex: 2;
+            padding: 14px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+        }
+        .save-btn:hover { opacity: 0.92; transform: translateY(-2px); }
+
+        .copy-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.06);
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover { border-color: var(--accent); color: #fff; }
+
+        .alert {
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 12px;
+            display: none;
+            text-align: center;
+        }
+        .alert.success { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+        .alert.show { display: block; }
+    </style>
+</head>
+<body>
+
+ 
+
+<h1 class="page-title">🖨️ تصميم وإعدادات الفواتير المخصصة</h1>
+
+<!-- Invoice Type Bar -->
+<div class="type-selector-bar">
+    <button class="type-btn active" id="tab_delivery" onclick="switchInvoiceType('delivery')">
+        🚗 فاتورة التوصيل
+    </button>
+    <button class="type-btn" id="tab_hall" onclick="switchInvoiceType('hall')">
+        🍽️ فاتورة الصالة
+    </button>
+    <button class="type-btn" id="tab_takeaway" onclick="switchInvoiceType('takeaway')">
+        🛍️ فاتورة التيك اواي
+    </button>
+    <button class="type-btn" id="tab_kitchen" onclick="switchInvoiceType('kitchen')">
+        🍳 بون المطبخ
+    </button>
+</div>
+
+<div class="layout">
+    <!-- Settings Panel for Active Invoice Type -->
+    <div>
+        <!-- Logo (Global / Shared) -->
+        <div class="card" style="padding:16px 24px;">
+            <h2>🖼️ شعار المطعم (Logo) <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">يطبق على كافة الفواتير</span></h2>
+            <div class="logo-box">
+                <img id="logoImgThumb" class="logo-thumb" src="logo.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><rect width=\'60\' height=\'60\' fill=\'%23eee\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' text-anchor=\'middle\' fill=\'%23888\'>بدون شعار</text></svg>'">
+                <div style="flex:1;">
+                    <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">اختر صورة الشعار لعرضها في أعلى الفواتير</div>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="document.getElementById('logoFileInput').click()" style="padding:7px 14px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-size:0.82rem; font-weight:700; cursor:pointer;">📁 رفع صورة جديدة</button>
+                        <button onclick="removeLogo()" style="padding:7px 14px; border-radius:10px; border:1px solid #ef4444; background:transparent; color:#f87171; font-size:0.82rem; font-weight:700; cursor:pointer;">🗑️ إزالة</button>
+                    </div>
+                    <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="onLogoSelected(event)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Cashier Invoices Panel (Delivery / Hall / Takeaway) -->
+        <div id="cashierConfigSection">
+            <!-- Branding For This Specific Invoice Type -->
+            <div class="card">
+                <h2>
+                    <span id="currentTypeTitle">🚗 هوية فاتورة التوصيل</span>
+                    <span style="font-size:0.75rem; color:var(--accent); font-weight:normal;">مخصصة لهذا النوع فقط</span>
+                </h2>
+
+                <div class="field-group">
+                    <label>اسم المطعم (السطر الأول)</label>
+                    <input type="text" id="typeShopName" placeholder="مثال: الرفاعي" oninput="onCurrentTypeFieldChange('shopName', this.value)">
+                </div>
+                <div class="field-group">
+                    <label>السطر الإضافي / الشعار (السطر الثاني)</label>
+                    <input type="text" id="typeShopSubtitle" placeholder="مثال: أحلى مشويات في مصر" oninput="onCurrentTypeFieldChange('shopSubtitle', this.value)">
+                </div>
+                <div class="field-group">
+                    <label>رسالة الشكر (أسفل الفاتورة)</label>
+                    <input type="text" id="typeThankYou" placeholder="مثال: شكراً لزيارتكم" oninput="onCurrentTypeFieldChange('thankYouMsg', this.value)">
+                </div>
+            </div>
+
+            <!-- Font Sizing & Bold Controls For This Invoice Type -->
+            <div class="card">
+                <h2>
+                    <span>📏 أحجام وسُمك خطوط هذه الفاتورة</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">التحكم بكل قسم</span>
+                </h2>
+
+                <div class="cols-header">
+                    <span>القسم في الفاتورة</span>
+                    <span style="text-align:center">الحجم</span>
+                    <span style="text-align:center">القيمة</span>
+                    <span style="text-align:center">عريض</span>
+                </div>
+
+                <div class="section-divider">الهيدر ومعلومات الفاتورة</div>
+                <div id="fontRows_header"></div>
+
+                <div class="section-divider">جدول الأصناف</div>
+                <div id="fontRows_table"></div>
+
+                <div class="section-divider">الإجماليات والتذييل</div>
+                <div id="fontRows_totals"></div>
+            </div>
+        </div>
+
+        <!-- Kitchen Ticket Config Panel -->
+        <div id="kitchenConfigSection" style="display:none;">
+            <div class="card">
+                <h2>
+                    <span>🍳 أحجام وسُمك خطوط بون المطبخ</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">مخصص لشاشات وطابعات المطبخ</span>
+                </h2>
+
+                <div class="cols-header">
+                    <span>القسم في بون المطبخ</span>
+                    <span style="text-align:center">الحجم</span>
+                    <span style="text-align:center">القيمة</span>
+                    <span style="text-align:center">عريض</span>
+                </div>
+                <div id="fontRows_kitchen"></div>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <button class="save-btn" onclick="saveAllTemplateSettings()">💾 حفظ كافة إعدادات الفواتير</button>
+            <button class="copy-btn" id="copyToOthersBtn" onclick="copyCurrentToOthers()">📋 نسخ الإعدادات لباقي الفواتير</button>
+        </div>
+        <div id="saveAlert" class="alert success">✅ تم حفظ كافة إعدادات وتصاميم الفواتير بنجاح!</div>
+    </div>
+
+    <!-- Live Preview Sticky Column -->
+    <div class="preview-sticky">
+        <div class="card" style="padding:16px;">
+            <h2 style="margin-bottom:12px;">
+                <span>👁️ معاينة مباشرة</span>
+                <span id="previewBadge" style="font-size:0.78rem; background:rgba(99,102,241,0.25); color:#a5b4fc; padding:2px 8px; border-radius:8px;">توصيل</span>
+            </h2>
+            <iframe id="previewFrame" sandbox="allow-same-origin"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// Data Structure & Defaults
+// ============================================================
+const DEFAULT_BRANDING = {
+    shopName: 'الرفاعي',
+    shopSubtitle: 'احلي مشويات في مصر',
+    thankYouMsg: 'شكراً لزيارتكم'
+};
+
+const CASHIER_SECTIONS_HEADER = [
+    { key: 'shopNameFont',     label: 'اسم المطعم',        defSize: 18, defBold: true },
+    { key: 'shopSubtitleFont', label: 'السطر الإضافي / الشعار', defSize: 14, defBold: true },
+    { key: 'infoRow',          label: 'رقم الفاتورة / الكاشير / الوقت', defSize: 12, defBold: true },
+    { key: 'clientInfo',       label: 'بيانات الطلب (عميل / طاولة)', defSize: 12, defBold: true },
+];
+
+const CASHIER_SECTIONS_TABLE = [
+    { key: 'tableHeader',  label: 'عناوين الجدول (صنف / كمية / إجمالي)', defSize: 12, defBold: true },
+    { key: 'tableItem',    label: 'صفوف الأصناف والأسعار', defSize: 12, defBold: true },
+];
+
+const CASHIER_SECTIONS_TOTALS = [
+    { key: 'totalsRow',    label: 'الإجمالي الفرعي والخدمة والخصم', defSize: 13, defBold: true },
+    { key: 'finalTotal',   label: 'الإجمالي النهائي المطلوب', defSize: 14, defBold: true },
+    { key: 'paymentMethod',label: 'طريقة الدفع', defSize: 12, defBold: true },
+    { key: 'thankYouFont', label: 'رسالة الشكر بالأسفل', defSize: 13, defBold: true },
+];
+
+const KITCHEN_SECTIONS = [
+    { key: 'kitchenOrderType', label: 'نوع الطلب (رأس البون)', defSize: 18, defBold: true },
+    { key: 'kitchenInfoRow',   label: 'رقم الفاتورة والتاريخ والوقت', defSize: 12, defBold: true },
+    { key: 'kitchenItem',      label: 'الصنف والكمية في المطبخ', defSize: 15, defBold: true },
+    { key: 'kitchenFooter',    label: 'إجمالي القطع في البون', defSize: 15, defBold: true },
+];
+
+let activeType = 'delivery'; // 'delivery' | 'hall' | 'takeaway' | 'kitchen'
+let templateData = {
+    logoData: '',
+    delivery: {},
+    hall: {},
+    takeaway: {},
+    kitchen: {}
+};
+
+// ============================================================
+// Initialize & Load
+// ============================================================
+function initDefaultTypeSettings(type) {
+    if (type === 'kitchen') {
+        const k = {};
+        KITCHEN_SECTIONS.forEach(s => { k[s.key] = { size: s.defSize, bold: s.defBold }; });
+        return k;
+    }
+    const t = {
+        shopName: DEFAULT_BRANDING.shopName,
+        shopSubtitle: DEFAULT_BRANDING.shopSubtitle,
+        thankYouMsg: DEFAULT_BRANDING.thankYouMsg
+    };
+    [...CASHIER_SECTIONS_HEADER, ...CASHIER_SECTIONS_TABLE, ...CASHIER_SECTIONS_TOTALS].forEach(s => {
+        t[s.key] = { size: s.defSize, bold: s.defBold };
+    });
+    return t;
+}
+
+function loadTemplateData() {
+    let saved = null;
+    try {
+        const str = localStorage.getItem('invoiceTemplateSettings');
+        if (str) saved = JSON.parse(str);
+    } catch(e) {}
+
+    // Fallbacks from previous format if any
+    const legacyShopName = localStorage.getItem('shopName') || DEFAULT_BRANDING.shopName;
+    const legacySubtitle = localStorage.getItem('shopSlogan') || DEFAULT_BRANDING.shopSubtitle;
+    const legacyLogo     = localStorage.getItem('shopLogo') || '';
+
+    templateData.logoData = (saved && saved.logoData) ? saved.logoData : legacyLogo;
+
+    ['delivery', 'hall', 'takeaway'].forEach(tKey => {
+        const def = initDefaultTypeSettings(tKey);
+        def.shopName     = legacyShopName;
+        def.shopSubtitle = legacySubtitle;
+
+        if (saved && saved[tKey] && typeof saved[tKey] === 'object') {
+            templateData[tKey] = Object.assign(def, saved[tKey]);
+        } else if (saved && saved.shopNameFont) {
+            // Migrate from flat saved settings
+            const migrated = Object.assign({}, def);
+            migrated.shopName = saved.shopName || legacyShopName;
+            migrated.shopSubtitle = saved.shopSubtitle || legacySubtitle;
+            migrated.thankYouMsg = saved.thankYouMsg || DEFAULT_BRANDING.thankYouMsg;
+            [...CASHIER_SECTIONS_HEADER, ...CASHIER_SECTIONS_TABLE, ...CASHIER_SECTIONS_TOTALS].forEach(s => {
+                if (saved[s.key]) migrated[s.key] = saved[s.key];
+            });
+            templateData[tKey] = migrated;
+        } else {
+            templateData[tKey] = def;
+        }
+    });
+
+    // Kitchen
+    const defKitchen = initDefaultTypeSettings('kitchen');
+    if (saved && saved.kitchen && typeof saved.kitchen === 'object') {
+        templateData.kitchen = Object.assign(defKitchen, saved.kitchen);
+    } else if (saved && saved.kitchenOrderType) {
+        templateData.kitchen = {
+            kitchenOrderType: saved.kitchenOrderType || defKitchen.kitchenOrderType,
+            kitchenInfoRow:   saved.kitchenInfoRow   || defKitchen.kitchenInfoRow,
+            kitchenItem:      saved.kitchenItem      || defKitchen.kitchenItem,
+            kitchenFooter:    saved.kitchenFooter    || defKitchen.kitchenFooter
+        };
+    } else {
+        templateData.kitchen = defKitchen;
+    }
+
+    if (templateData.logoData) {
+        document.getElementById('logoImgThumb').src = templateData.logoData;
+    }
+}
+
+// ============================================================
+// UI Switcher
+// ============================================================
+const TYPE_TITLES = {
+    delivery: '🚗 هوية فاتورة التوصيل',
+    hall:     '🍽️ هوية فاتورة الصالة',
+    takeaway: '🛍️ هوية فاتورة التيك اواي',
+    kitchen:  '🍳 بون المطبخ'
+};
+
+const PREVIEW_BADGES = {
+    delivery: 'توصيل',
+    hall:     'صالة',
+    takeaway: 'تيك اواي',
+    kitchen:  'مطبخ'
+};
+
+function switchInvoiceType(type) {
+    activeType = type;
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById('tab_' + type);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    document.getElementById('previewBadge').textContent = PREVIEW_BADGES[type];
+
+    if (type === 'kitchen') {
+        document.getElementById('cashierConfigSection').style.display = 'none';
+        document.getElementById('kitchenConfigSection').style.display = 'block';
+        document.getElementById('copyToOthersBtn').style.display = 'none';
+        buildKitchenRows();
+    } else {
+        document.getElementById('cashierConfigSection').style.display = 'block';
+        document.getElementById('kitchenConfigSection').style.display = 'none';
+        document.getElementById('copyToOthersBtn').style.display = 'block';
+        document.getElementById('currentTypeTitle').textContent = TYPE_TITLES[type];
+
+        const cfg = templateData[type];
+        document.getElementById('typeShopName').value     = cfg.shopName || '';
+        document.getElementById('typeShopSubtitle').value = cfg.shopSubtitle || '';
+        document.getElementById('typeThankYou').value      = cfg.thankYouMsg || '';
+
+        buildCashierRows();
+    }
+
+    renderLivePreview();
+}
+
+// ============================================================
+// Build Sliders & Bold Checkboxes
+// ============================================================
+function buildCashierRows() {
+    renderSectionRows(CASHIER_SECTIONS_HEADER, 'fontRows_header', activeType);
+    renderSectionRows(CASHIER_SECTIONS_TABLE,  'fontRows_table',  activeType);
+    renderSectionRows(CASHIER_SECTIONS_TOTALS, 'fontRows_totals', activeType);
+}
+
+function buildKitchenRows() {
+    renderSectionRows(KITCHEN_SECTIONS, 'fontRows_kitchen', 'kitchen');
+}
+
+function renderSectionRows(sections, containerId, targetType) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const cfg = templateData[targetType];
+
+    sections.forEach(s => {
+        const itemVal = cfg[s.key] || { size: s.defSize, bold: s.defBold };
+        const row = document.createElement('div');
+        row.className = 'font-row';
+        row.innerHTML = `
+            <span class="section-label">${s.label}</span>
+            <input type="range" min="8" max="28" value="${itemVal.size}"
+                   data-type="${targetType}" data-key="${s.key}" oninput="onSizeSliderChange(this)">
+            <span class="size-val" id="val_${targetType}_${s.key}">${itemVal.size}px</span>
+            <div class="bold-toggle">
+                <input type="checkbox" id="bold_${targetType}_${s.key}" data-type="${targetType}" data-key="${s.key}"
+                       ${itemVal.bold ? 'checked' : ''} onchange="onBoldToggleChange(this)">
+                <label for="bold_${targetType}_${s.key}">B</label>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
+
+function onSizeSliderChange(input) {
+    const t = input.dataset.type;
+    const k = input.dataset.key;
+    if (!templateData[t][k]) templateData[t][k] = {};
+    templateData[t][k].size = parseInt(input.value);
+    const badge = document.getElementById(`val_${t}_${k}`);
+    if (badge) badge.textContent = input.value + 'px';
+    renderLivePreview();
+}
+
+function onBoldToggleChange(input) {
+    const t = input.dataset.type;
+    const k = input.dataset.key;
+    if (!templateData[t][k]) templateData[t][k] = {};
+    templateData[t][k].bold = input.checked;
+    renderLivePreview();
+}
+
+function onCurrentTypeFieldChange(field, val) {
+    if (activeType !== 'kitchen') {
+        templateData[activeType][field] = val;
+        renderLivePreview();
+    }
+}
+
+// ============================================================
+// Logo Handler
+// ============================================================
+function onLogoSelected(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        templateData.logoData = e.target.result;
+        document.getElementById('logoImgThumb').src = e.target.result;
+        renderLivePreview();
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+    templateData.logoData = '';
+    document.getElementById('logoImgThumb').src = '';
+    renderLivePreview();
+}
+
+// ============================================================
+// Copy current type settings to other cashier types
+// ============================================================
+function copyCurrentToOthers() {
+    if (activeType === 'kitchen') return;
+    const src = JSON.parse(JSON.stringify(templateData[activeType]));
+    ['delivery', 'hall', 'takeaway'].forEach(t => {
+        if (t !== activeType) {
+            templateData[t] = JSON.parse(JSON.stringify(src));
+        }
+    });
+    const alert = document.getElementById('saveAlert');
+    alert.textContent = `📋 تم نسخ إعدادات (${PREVIEW_BADGES[activeType]}) إلى باقي الفواتير بنجاح! تذكر الضغط على حفظ.`;
+    alert.classList.add('show');
+    setTimeout(() => alert.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// Live Preview Generation
+// ============================================================
+const MOCK_ITEMS = [
+    { name: 'حواوشي ضاني', qty: 1, price: 60, total: 60, note: '' },
+    { name: 'وجبة شيش طاووق', qty: 1, price: 100, total: 100, note: 'طحينة زيادة' },
+    { name: 'بطاطس محمرة', qty: 1, price: 25, total: 25, note: '' }
+];
+
+function renderLivePreview() {
+    const frame = document.getElementById('previewFrame');
+    if (activeType === 'kitchen') {
+        frame.srcdoc = buildKitchenPreviewHtml();
+    } else {
+        frame.srcdoc = buildCashierPreviewHtml(activeType);
+    }
+}
+
+function buildCashierPreviewHtml(type) {
+    const cfg = templateData[type];
+    const fs = key => (cfg[key] ? cfg[key].size : 12) + 'px';
+    const fw = key => (cfg[key] && cfg[key].bold) ? 'bold' : 'normal';
+
+    const logoSrc = templateData.logoData || 'logo.png';
+    const shopName = cfg.shopName || '';
+    const shopSubtitle = cfg.shopSubtitle || '';
+    const thankYou = cfg.thankYouMsg || 'شكراً لزيارتكم';
+
+    let saleTypeBadge = 'تيك اواي';
+    let clientInfoHtml = '';
+
+    if (type === 'delivery') {
+        saleTypeBadge = 'توصيل';
+        clientInfoHtml = `
+            <div style="border-top:1px dashed #000; margin:4px 0;"></div>
+            <div style="text-align:right; font-size:${fs('clientInfo')}; font-weight:${fw('clientInfo')}; line-height:1.4;">
+                <div style="border-bottom:1px dashed #ccc; margin-bottom:2px; padding-bottom:2px;">السائق: <strong>محمد</strong></div>
+                <div>تليفون: 01111111111</div>
+                <div>العميل: محمد </div>
+                <div>العنوان:المنزل  </div>
+                <div style="display:flex; gap:10px; margin-top:2px;">
+                    <span>عمارة: 12</span>
+                    <span>دور: 1</span>
+                    <span>شقة: 2</span>
+                </div>
+            </div>
+            <div style="border-top:1px dashed #000; margin:4px 0;"></div>
+        `;
+    } else if (type === 'hall') {
+        saleTypeBadge = 'صالة (طاولة 1 [VIP])';
+    }
+
+    const itemsRows = MOCK_ITEMS.map(i => `
+        <tr>
+            <td style="text-align:right; font-size:${fs('tableItem')}; font-weight:${fw('tableItem')}; padding:3px 2px;">
+                ${i.name}${i.note ? ` <div style="font-size:10px; font-weight:bold;">(${i.note})</div>` : ''}
+            </td>
+            <td style="text-align:center; font-size:${fs('tableItem')}; font-weight:${fw('tableItem')}; padding:3px 2px;">${i.qty}</td>
+            <td style="text-align:center; font-size:${fs('tableItem')}; font-weight:${fw('tableItem')}; padding:3px 2px;">${i.price.toFixed(2)}</td>
+            <td style="text-align:center; font-size:${fs('tableItem')}; font-weight:${fw('tableItem')}; padding:3px 2px;">${i.total.toFixed(2)}</td>
+        </tr>
+    `).join('');
+
+    const subtotal = 185.00;
+    let extraBoxes = '';
+    let grandTotal = subtotal;
+
+    if (type === 'delivery') {
+        extraBoxes = `<div class="totals-box" style="font-size:${fs('totalsRow')}; font-weight:${fw('totalsRow')};">خدمة التوصيل: 20.00 ج.م</div>`;
+        grandTotal += 20;
+    } else if (type === 'hall') {
+        extraBoxes = `
+            <div class="totals-box" style="font-size:${fs('totalsRow')}; font-weight:${fw('totalsRow')};">الخدمة: +17.25 ج.م</div>
+            <div class="totals-box" style="font-size:${fs('totalsRow')}; font-weight:${fw('totalsRow')};">الضريبة: +24.50 ج.م</div>
+        `;
+        grandTotal += 41.75;
+    }
+
+    return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family:'Tahoma',sans-serif; margin:0 auto; padding:0 2px; direction:rtl; text-align:center; width:100%; max-width:76mm; color:#000; background:#fff; }
+        .logo { width:100%; max-height:140px; object-fit:contain; margin-bottom:4px; }
+        .shop-name { font-size:${fs('shopNameFont')}; font-weight:${fw('shopNameFont')}; margin-bottom:2px; }
+        .shop-subtitle { font-size:${fs('shopSubtitleFont')}; font-weight:${fw('shopSubtitleFont')}; margin-bottom:4px; white-space:pre-line; }
+        .black-box { border:1px solid #000; padding:4px 6px; margin:2px 0; border-radius:4px; width:100%; }
+        .flex-between { display:flex; justify-content:space-between; align-items:center; }
+        table { width:100%; border-collapse:collapse; margin:4px 0; }
+        th { border-bottom:2px solid #000; font-size:${fs('tableHeader')}; font-weight:${fw('tableHeader')}; padding:3px 2px; }
+        td { border-bottom:1px dashed #000; }
+        .totals-box { border:2px solid #000; padding:4px 6px; margin:2px 0; display:flex; justify-content:center; border-radius:4px; width:100%; }
+        .footer { margin-top:8px; }
+    </style>
+</head>
+<body>
+    ${logoSrc ? `<img src="${logoSrc}" class="logo" onerror="this.style.display='none'">` : ''}
+    ${shopName ? `<div class="shop-name">${shopName}</div>` : ''}
+    ${shopSubtitle ? `<div class="shop-subtitle">${shopSubtitle}</div>` : ''}
+
+    <div style="border-top:1px dashed #000; margin:4px 0;"></div>
+
+    <div class="black-box">
+        <div class="flex-between">
+            <span style="font-size:${fs('infoRow')}; font-weight:${fw('infoRow')};">رقم الفاتورة: 19</span>
+            <span style="font-size:${fs('infoRow')}; font-weight:${fw('infoRow')};">${saleTypeBadge}</span>
+        </div>
+    </div>
+
+    <div class="black-box">
+        <div class="flex-between">
+            <span style="font-size:${fs('infoRow')}; font-weight:${fw('infoRow')};">الكاشير: المدير العام</span>
+            <span style="font-size:${fs('infoRow')}; font-weight:${fw('infoRow')};">04:01 2026/10/31 م</span>
+        </div>
+    </div>
+
+    ${clientInfoHtml}
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width:42%; text-align:right;">الصنــــــــــــف</th>
+                <th style="width:16%; text-align:center;">الكمية</th>
+                <th style="width:18%; text-align:center;">السعر</th>
+                <th style="width:24%; text-align:center;">الإجمالي</th>
+            </tr>
+        </thead>
+        <tbody>${itemsRows}</tbody>
+    </table>
+
+    <div class="totals-box" style="font-size:${fs('totalsRow')}; font-weight:${fw('totalsRow')};">الإجمالي العام: ${subtotal.toFixed(2)} ج.م</div>
+    ${extraBoxes}
+    <div class="totals-box" style="font-size:${fs('finalTotal')}; font-weight:${fw('finalTotal')};">الإجمالي النهائي: ${grandTotal.toFixed(2)} ج.م</div>
+
+    <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+    <div class="totals-box" style="font-size:${fs('paymentMethod')}; font-weight:${fw('paymentMethod')}; border-style:dashed;">طريقة الدفع: كاش</div>
+
+    <div class="footer" style="font-size:${fs('thankYouFont')}; font-weight:${fw('thankYouFont')};">🖤 ${thankYou} 🖤</div>
+    <div style="border-top:1px dashed #000; margin-top:8px;"></div>
+</body>
+</html>`;
+}
+
+function buildKitchenPreviewHtml() {
+    const cfg = templateData.kitchen;
+    const fs = key => (cfg[key] ? cfg[key].size : 12) + 'px';
+    const fw = key => (cfg[key] && cfg[key].bold) ? 'bold' : 'normal';
+
+    const rows = MOCK_ITEMS.map(i => `
+        <tr>
+            <td style="text-align:center; padding:6px; font-weight:${fw('kitchenItem')}; font-size:${fs('kitchenItem')};">${i.qty}</td>
+            <td style="text-align:right; padding:6px; font-weight:${fw('kitchenItem')}; font-size:${fs('kitchenItem')};">
+                ${i.name}${i.note ? ` <span style="font-size:10px;">(${i.note})</span>` : ''}
+            </td>
+        </tr>
+    `).join('');
+
+    return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family:'Tahoma',sans-serif; margin:0; padding:5px; direction:rtl; text-align:center; color:#000; background:#fff; }
+        .header-black { padding:3px; font-size:${fs('kitchenOrderType')}; font-weight:${fw('kitchenOrderType')}; border-radius:8px; margin-bottom:3px; }
+        .info-box { border:2px solid #000; border-radius:8px; padding:3px; margin-bottom:3px; font-size:${fs('kitchenInfoRow')}; font-weight:${fw('kitchenInfoRow')}; }
+        .info-row { display:flex; justify-content:space-between; margin-bottom:3px; }
+        table { width:98%; border-collapse:collapse; margin-bottom:10px; }
+        th { border-bottom:2px solid #000; font-weight:bold; padding:2px; text-align:right; }
+        tr { border-bottom:1px dashed #000; }
+        .footer-line { border-top:2px solid #000; padding-top:5px; font-size:${fs('kitchenFooter')}; font-weight:${fw('kitchenFooter')}; }
+    </style>
+</head>
+<body>
+    <div class="header-black">**توصيل**</div>
+    <div class="info-box">
+        <div class="info-row"><span>رقم الفاتورة:</span><span>#19</span></div>
+        <div class="info-row"><span>التاريخ:</span><span>31/10/2026</span><span>الوقت:</span><span>04:01 م</span></div>
+    </div>
+    <div style="border-top:2px solid #000; margin-bottom:8px;"></div>
+    <table>
+        <thead><tr><th style="width:25%; text-align:center;">الكمية</th><th style="width:75%;">الصنــــــــــــف</th></tr></thead>
+        <tbody>${rows}</tbody>
+    </table>
+    <div class="footer-line">إجمالي القطع: 3</div>
+</body>
+</html>`;
+}
+
+// ============================================================
+// Save Handler
+// ============================================================
+async function saveAllTemplateSettings() {
+    const jsonStr = JSON.stringify(templateData);
+    localStorage.setItem('invoiceTemplateSettings', jsonStr);
+
+    // Keep legacy fallback keys in sync with the primary (takeaway/delivery) name & subtitle
+    const prim = templateData.takeaway || templateData.delivery || {};
+    if (prim.shopName) localStorage.setItem('shopName', prim.shopName);
+    if (prim.shopSubtitle) localStorage.setItem('shopSlogan', prim.shopSubtitle);
+    if (templateData.logoData) localStorage.setItem('shopLogo', templateData.logoData);
+
+    if (window.DB) {
+        try {
+            await DB.request('/settings', 'POST', { key: 'invoiceTemplateSettings', value: jsonStr });
+            if (prim.shopName) await DB.request('/settings', 'POST', { key: 'shopName', value: prim.shopName });
+            if (prim.shopSubtitle) await DB.request('/settings', 'POST', { key: 'shopSlogan', value: prim.shopSubtitle });
+            if (templateData.logoData) await DB.request('/settings', 'POST', { key: 'shopLogo', value: templateData.logoData });
+        } catch(e) {
+            console.error('Error saving template settings to server:', e);
+        }
+    }
+
+    const alert = document.getElementById('saveAlert');
+    alert.textContent = '✅ تم حفظ كافة إعدادات وتصاميم الفواتير بنجاح!';
+    alert.classList.add('show');
+    setTimeout(() => alert.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// Init on Load
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+    if (window.DB) {
+        DB.request('/settings/invoiceTemplateSettings', 'GET').then(resp => {
+            if (resp && resp.value) {
+                try {
+                    const parsed = JSON.parse(resp.value);
+                    if (parsed && typeof parsed === 'object') {
+                        localStorage.setItem('invoiceTemplateSettings', resp.value);
+                    }
+                } catch(e) {}
+            }
+            finishStartup();
+        }).catch(() => finishStartup());
+    } else {
+        finishStartup();
+    }
+});
+
+function finishStartup() {
+    loadTemplateData();
+    switchInvoiceType('delivery');
+}
+</script>
+</body>
+</html>

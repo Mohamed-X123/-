@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="script.js"></script>
+    <script src="permissions.js"></script>
+    <script src="auth-check.js"></script>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            --page-bg: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+        }
+
+        /* Light Theme Overrides */
+        .theme-classic,
+        .theme-light3d2025 {
+            --accent-primary: #4a90e2;
+            --accent-secondary: #667eea;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #1a1a1a;
+            --text-muted: #666666;
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            --page-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--page-bg);
+            min-height: 100vh;
+            direction: rtl;
+            color: var(--text-main);
+            padding: 40px 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            margin-bottom: 40px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+/* الكود الشامل والشديد لاستهداف نافذة التنبيه ونصوصها بالكامل */
+div[style*="position: fixed"] div,
+div[style*="position: fixed"] *,
+div[style*="position: absolute"] div,
+div[style*="position: absolute"] *,
+[class*="alert"], 
+[class*="alert"] *, 
+[id*="alert"],
+[id*="alert"] * {
+     border-radius: 20px !important; 
+     background: var(--container-bg) !important;
+     color: var(--card-shadow , #fff) !important; /* اللون الأحمر */
+}
+
+/* تصغير حجم نص التنبيه وعلامة الـ X ليناسبا الحجم الجديد */
+[class*="alert"] h2, [id*="alert"] h2, div[style*="position: fixed"] h2 {
+    font-size: 1.1rem !important;
+    margin-bottom: 8px !important;
+}
+
+[class*="alert"] p, [id*="alert"] p, div[style*="position: fixed"] p, div[style*="position: fixed"] span {
+    font-size: 0.9rem !important;
+}
+
+        .search-area-wrapper {
+            max-width: 850px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px 14px;
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1 1 240px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 12px 20px;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-input:focus,
+        .search-date-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-date-input {
+            flex: 0 1 180px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 12px 18px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .theme-classic .search-input,
+        .theme-light3d2025 .search-input,
+        .theme-classic .search-date-input,
+        .theme-light3d2025 .search-date-input {
+            color: #1a1a1a;
+            background: #fff;
+            border-color: #cbd5e1;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 18px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .filter-tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        .filter-tab.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .result-banner {
+            padding: 16px 22px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .result-banner.success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #10b981;
+        }
+
+        .result-banner.info {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #38bdf8;
+        }
+
+        .result-banner.warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+        }
+
+        .client-card {
+            display: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 35px;
+            margin-bottom: 40px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .client-card.show {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .info-cell {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .info-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+
+        .history-panel {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--glass-bg);
+            padding: 22px;
+            text-align: right;
+            color: var(--accent-primary);
+            font-weight: 800;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        td {
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+
+        tr:hover td {
+            background: var(--glass-bg);
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .status-pill {
+            padding: 6px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .stat-delivery {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .stat-takeaway {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .price-text {
+            font-weight: 900;
+            color: #10b981;
+            font-size: 1.1rem;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        /* Improved Button Styles */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .btn-secondary {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--accent-primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-badge {
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .stat-badge.stat-delivery {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .stat-badge.stat-takeaway {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Modal Styling */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(15px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            transition: all 0.3s ease;
+        }
+
+        .theme-classic .modal,
+        .theme-light3d2025 .modal {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            color: var(--text-main);
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+        }
+
+        .theme-classic .modal-content,
+        .theme-light3d2025 .modal-content {
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        /* Suggestions Dropdown */
+        .search-container {
+            position: relative;
+            flex: 1;
+        }
+
+        .suggestions-box {
+            position: absolute;
+            top: 110%;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 2000;
+            display: none;
+            box-shadow: var(--card-shadow);
+        }
+
+        .theme-classic .suggestions-box,
+        .theme-light3d2025 .suggestions-box {
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background: var(--accent-primary);
+        }
+
+        .suggestion-name {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .suggestion-item:hover .suggestion-name {
+            color: white;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-size: 2rem;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.15) rotate(15deg);
+            background: var(--accent-primary);
+        }
+
+        .theme-toggle-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 سجل فواتير العملاء</h1>
+            <p>ابحث برقم هاتف العميل لتحديد طلباته في يوم محدد أو خلال الشهر كاملاً</p>
+
+            <div class="search-area-wrapper">
+                <div class="search-area">
+                    <div class="search-container" style="flex: 1 1 240px;">
+                        <input type="text" id="phoneSearch" class="search-input" placeholder="01xxxxxxxxx (رقم هاتف العميل)"
+                            autocomplete="off" oninput="updateSuggestions(this.value)">
+                        <div id="suggestions" class="suggestions-box"></div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <label for="dateSearch" style="font-weight: 700; color: var(--text-muted); font-size: 0.95rem;">📅 التاريخ:</label>
+                        <input type="date" id="dateSearch" class="search-date-input" title="اختر تاريخ اليوم المطلوب للبحث">
+                    </div>
+
+                    <button class="search-btn" onclick="searchClientHistory()">
+                        <i class="fa-solid fa-magnifying-glass"></i> بحث
+                    </button>
+                </div>
+
+                <!-- خيارات نطاق البحث -->
+                <div class="filter-tabs">
+                    <button class="filter-tab active" id="tabDay" onclick="setFilterMode('day')">
+                        <i class="fa-solid fa-calendar-day"></i> فواتير اليوم المحدد فقط
+                    </button>
+                    <button class="filter-tab" id="tabMonth" onclick="setFilterMode('month')">
+                        <i class="fa-solid fa-calendar-days"></i> فواتير الشهر كاملاً
+                    </button>
+                    <button class="filter-tab" id="tabAll" onclick="setFilterMode('all')">
+                        <i class="fa-solid fa-clock-rotate-left"></i> كافة السجلات التاريخية
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط ملخص نتيجة البحث -->
+        <div id="resultBanner" class="result-banner" style="display: none;"></div>
+
+        <div id="clientInfo" class="client-card">
+            <div class="info-cell">
+                <span class="info-label"><i class="fa-solid fa-user"></i> اسم العميل</span>
+                <span id="resName" class="info-value">---</span>
+            </div>
+            <div class="info-cell">
+                <span class="info-label"><i class="fa-solid fa-location-dot"></i> العنوان المسجل</span>
+                <span id="resAddress" class="info-value">---</span>
+            </div>
+            <div class="info-cell">
+                <span class="info-label"><i class="fa-solid fa-phone"></i> رقم الهاتف</span>
+                <span id="resPhone" class="info-value">---</span>
+            </div>
+            <div class="info-cell">
+                <span class="info-label"><i class="fa-solid fa-motorcycle"></i> توصيل افتراضي</span>
+                <span id="resFee" class="info-value">---</span>
+            </div>
+        </div>
+
+        <div id="historySection" class="history-panel">
+            <h3 style="margin-bottom: 20px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <span style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-primary);"></i> <span id="tableTitle">سجل الفواتير</span>
+                </span>
+                <span id="historyStatsBadge" style="font-size: 0.95rem; background: rgba(99, 102, 241, 0.2); border: 1px solid var(--accent-primary); padding: 5px 14px; border-radius: 12px; color: #fff;"></span>
+            </h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم الفاتورة</th>
+                            <th>توقيت الطلب</th>
+                            <th>النوع</th>
+                            <th>الحالة</th>
+                            <th>الإجمالي</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+            <i class="fa-solid fa-box-open"></i>
+            <h3 id="emptyTitle">ابدأ البحث برقم الهاتف</h3>
+            <p id="emptyDesc">سيتم عرض كافة تفاصيل طلبات العميل هنا بعد الضغط على بحث</p>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="orderModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 550px; padding: 40px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                <h2 style="font-weight:900; color:var(--accent-primary);"><i class="fa-solid fa-receipt"></i> تفاصيل
+                    الطلب</h2>
+                <span style="font-size:2rem; cursor:pointer; color:var(--text-muted);"
+                    onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalOrderInfo"
+                style="background:rgba(255,255,255,0.03); padding:20px; border-radius:20px; margin-bottom:25px;"></div>
+            <div id="modalItemsList" style="margin-bottom:30px;"></div>
+            <div
+                style="border-top: 1px solid var(--glass-border); padding-top:20px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:1.2rem; font-weight:800;">إجمالي الفاتورة:</span>
+                <span id="modalGrandTotal" style="font-size:1.8rem; font-weight:900; color:#10b981;">0.00</span>
+            </div>
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <button class="search-btn" style="flex: 1; justify-content: center; height: 50px; background: linear-gradient(135deg, #10b981, #059669);"
+                    onclick="printCurrentOrder()" data-print-route="printCurrentOrder">
+                    <i class="fa-solid fa-print"></i> طباعة
+                </button>
+                <button class="search-btn" style="flex: 1; justify-content: center; height: 50px;"
+                    onclick="closeModal()">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle-btn" onclick="ThemeManager.toggleTheme()" title="تغيير المظهر (ليلي/نهاري)">
+        <span id="themeIcon">🌙</span>
+    </div>
+
+   
+
+    <script>
+        let currentFilterMode = 'day'; // 'day', 'month', 'all'
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('client_history');
+            }
+
+            // ضبط تاريخ اليوم كقيمة افتراضية
+            const dateInput = document.getElementById('dateSearch');
+            if (dateInput) {
+                const today = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                dateInput.value = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+            }
+
+            if (window.DB) {
+                try {
+                    await DB.pull();
+                    await DB.pull('invoices_archive');
+                } catch(e) {}
+            }
+        });
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing client history data...");
+            searchClientHistory();
+        });
+
+        function setFilterMode(mode) {
+            currentFilterMode = mode;
+            ['tabDay', 'tabMonth', 'tabAll'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('active');
+            });
+
+            if (mode === 'day') document.getElementById('tabDay')?.classList.add('active');
+            else if (mode === 'month') document.getElementById('tabMonth')?.classList.add('active');
+            else if (mode === 'all') document.getElementById('tabAll')?.classList.add('active');
+
+            const phone = document.getElementById('phoneSearch').value.trim();
+            if (phone) {
+                searchClientHistory();
+            }
+        }
+
+        function parseInvoiceDate(dateStr) {
+            if (!dateStr) return new Date(0);
+            if (dateStr instanceof Date) return dateStr;
+            if (typeof dateStr === 'string' && dateStr.includes('T')) {
+                const d = new Date(dateStr);
+                if (!isNaN(d.getTime())) return d;
+            }
+
+            const arabicDigits = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+            let normalized = dateStr.toString().replace(/[٠-٩]/g, d => arabicDigits[d]);
+
+            // إزالة الأحرف والرموز المخفية والعلامات العربية مثل \u200f والفواصل
+            normalized = normalized.replace(/[\u200e\u200f\u202a-\u202e]/g, '');
+            const isPM = normalized.includes('م') || normalized.toLowerCase().includes('pm');
+            normalized = normalized.replace(/[مصب]/g, '').replace(/am|pm/gi, '').trim();
+
+            const parts = normalized.split(/[\/\s:,-،]+/).filter(Boolean);
+            if (parts.length >= 3) {
+                let day, month, year;
+                if (parts[0].length === 4) {
+                    year = parseInt(parts[0]);
+                    month = parseInt(parts[1]) - 1;
+                    day = parseInt(parts[2]);
+                } else if (parts[2].length === 4) {
+                    day = parseInt(parts[0]);
+                    month = parseInt(parts[1]) - 1;
+                    year = parseInt(parts[2]);
+                } else {
+                    day = parseInt(parts[0]);
+                    month = parseInt(parts[1]) - 1;
+                    year = parseInt(parts[2]);
+                    if (year < 100) year += 2000;
+                }
+                let hour = parts[3] ? parseInt(parts[3]) : 0;
+                let min = parts[4] ? parseInt(parts[4]) : 0;
+                let sec = parts[5] ? parseInt(parts[5]) : 0;
+
+                if (isPM && hour < 12) hour += 12;
+                if (!isPM && hour === 12) hour = 0;
+
+                const resDate = new Date(year, month, day, hour, min, sec);
+                if (!isNaN(resDate.getTime())) return resDate;
+            }
+            const fallback = new Date(dateStr);
+            return isNaN(fallback.getTime()) ? new Date(0) : fallback;
+        }
+
+        function extractDateOnly(inv) {
+            if (!inv) return '';
+            if (typeof inv === 'object') {
+                if (inv.closeDayDate && typeof inv.closeDayDate === 'string' && inv.closeDayDate.length === 10) {
+                    return inv.closeDayDate;
+                }
+                const raw = inv.archiveDate || inv.date || inv.timestamp;
+                return extractDateOnly(raw);
+            }
+            const str = String(inv).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+                return str.substring(0, 10);
+            }
+            const d = parseInvoiceDate(str);
+            if (!d || isNaN(d.getTime()) || d.getTime() === 0) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function extractMonthOnly(inv) {
+            const dateStr = extractDateOnly(inv);
+            return dateStr ? dateStr.substring(0, 7) : '';
+        }
+
+        function getInvoiceCleanPhone(inv) {
+            let p = '';
+            if (inv.client) {
+                if (typeof inv.client === 'object' && inv.client.phone) p = inv.client.phone;
+                else if (typeof inv.client === 'string') {
+                    try { const parsed = JSON.parse(inv.client); p = parsed.phone || ''; } catch(e) {}
+                }
+            }
+            if (!p && inv.clientData) {
+                if (typeof inv.clientData === 'object' && inv.clientData.phone) p = inv.clientData.phone;
+                else if (typeof inv.clientData === 'string') {
+                    try { const parsed = JSON.parse(inv.clientData); p = parsed.phone || ''; } catch(e) {}
+                }
+            }
+            if (!p) p = inv.clientPhone || inv.phone || '';
+            return p.toString().replace(/\D/g, '');
+        }
+
+        async function searchClientHistory() {
+            const rawPhone = document.getElementById('phoneSearch').value.trim();
+            if (!rawPhone) {
+                if (window.showPremiumAlert) showPremiumAlert('يرجى إدخال رقم هاتف العميل أولاً للبحث', 'info');
+                return;
+            }
+            const phoneSearch = rawPhone.replace(/\D/g, '');
+            const selectedDate = document.getElementById('dateSearch').value; // YYYY-MM-DD
+            const selectedMonth = selectedDate ? selectedDate.substring(0, 7) : ''; // YYYY-MM
+
+            const resultBanner = document.getElementById('resultBanner');
+            resultBanner.style.display = 'none';
+
+            let serverInvoices = [];
+
+            // 1. محاولة جلب الفواتير من السيرفر (قاعدة بيانات SQLite)
+            try {
+                const res = await fetch(`${window.POS_API_ORIGIN}/api/client_invoices?phone=${encodeURIComponent(phoneSearch)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && Array.isArray(data.invoices)) {
+                        serverInvoices = data.invoices;
+                    }
+                }
+            } catch (e) {
+                console.warn("Server search offline, searching local storage:", e);
+            }
+
+            // 2. جلب كافة الفواتير من التخزين المحلي (فواتير الوردية الحالية + فواتير الأيام المغلقة في الأرشيف)
+            const localArchived = JSON.parse(localStorage.getItem('invoices_archive') || '[]');
+            const localCurrent = JSON.parse(localStorage.getItem('invoices') || '[]');
+            const localAll = [...localCurrent, ...localArchived];
+
+            // دمج فواتير السيرفر والتخزين المحلي مع منع التكرار
+            const mergedMap = new Map();
+            serverInvoices.forEach(inv => {
+                const key = inv.id || (inv.number !== undefined ? 'num_' + inv.number : null);
+                if (key) mergedMap.set(key, inv);
+                else mergedMap.set(JSON.stringify(inv), inv);
+            });
+            localAll.forEach(inv => {
+                const key = inv.id || (inv.number !== undefined ? 'num_' + inv.number : null);
+                if (key) {
+                    if (!mergedMap.has(key)) mergedMap.set(key, inv);
+                } else {
+                    mergedMap.set(JSON.stringify(inv), inv);
+                }
+            });
+
+            const allInvoices = Array.from(mergedMap.values());
+
+            // تصفية الفواتير الخاصة بالعميل برقم الهاتف
+            const clientAllMap = new Map();
+            allInvoices.forEach(inv => {
+                if (inv.status === 'deleted') return;
+                const invPhone = getInvoiceCleanPhone(inv);
+                if (!invPhone || !invPhone.includes(phoneSearch)) return;
+
+                const invId = inv.id || (inv.number !== undefined ? 'num_' + inv.number : null);
+                if (!invId || !clientAllMap.has(invId)) {
+                    if (invId) clientAllMap.set(invId, inv);
+                    else clientAllMap.set(JSON.stringify(inv), inv);
+                } else {
+                    const existing = clientAllMap.get(invId);
+                    const existingDate = parseInvoiceDate(existing.archiveDate || existing.date || existing.timestamp);
+                    const invDate = parseInvoiceDate(inv.archiveDate || inv.date || inv.timestamp);
+                    if (invDate > existingDate) {
+                        clientAllMap.set(invId, inv);
+                    }
+                }
+            });
+
+            const allClientInvoices = Array.from(clientAllMap.values()).sort((a, b) => {
+                const dateA = parseInvoiceDate(a.archiveDate || a.date || a.timestamp);
+                const dateB = parseInvoiceDate(b.archiveDate || b.date || b.timestamp);
+                return dateB - dateA;
+            });
+
+            // جلب بيانات العميل (من آخر فاتورة أو من قائمة العملاء المسجلين)
+            let clientData = null;
+            if (allClientInvoices.length > 0) {
+                const lastInv = allClientInvoices[0];
+                let cObj = lastInv.client;
+                if (!cObj && lastInv.clientData) {
+                    cObj = typeof lastInv.clientData === 'object' ? lastInv.clientData : JSON.parse(lastInv.clientData || '{}');
+                }
+                if (typeof cObj === 'string') {
+                    try { cObj = JSON.parse(cObj); } catch(e) { cObj = {}; }
+                }
+                cObj = cObj || {};
+                clientData = {
+                    name: cObj.name || lastInv.clientName || 'عميل مسجل',
+                    address: cObj.address || lastInv.clientAddress || 'غير محدد',
+                    phone: cObj.phone || lastInv.clientPhone || rawPhone,
+                    deliveryFee: cObj.deliveryFee || lastInv.deliveryFee || 0
+                };
+            } else {
+                // فحص قائمة العملاء المسجلين في النظام
+                const savedClients = JSON.parse(localStorage.getItem('clients')) || [];
+                const foundClient = savedClients.find(c => {
+                    const cp = (c.phone || '').toString().replace(/\D/g, '');
+                    return cp && cp.includes(phoneSearch);
+                });
+                if (foundClient) {
+                    clientData = {
+                        name: foundClient.name || 'عميل مسجل',
+                        address: foundClient.address || 'غير محدد',
+                        phone: foundClient.phone || rawPhone,
+                        deliveryFee: foundClient.deliveryFee || 0
+                    };
+                }
+            }
+
+            // إذا لم يتم العثور على العميل ولا أي فواتير
+            if (!clientData && allClientInvoices.length === 0) {
+                document.getElementById('clientInfo').classList.remove('show');
+                document.getElementById('historySection').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('emptyTitle').textContent = '❌ لا توجد أي بيانات مسجلة';
+                document.getElementById('emptyDesc').textContent = `لم يتم العثور على أي عميل أو فواتير مسجلة برقم الهاتف (${rawPhone}).`;
+                return;
+            }
+
+            // عرض بطاقة العميل الأساسية
+            if (clientData) {
+                document.getElementById('resName').textContent = clientData.name;
+                document.getElementById('resAddress').textContent = clientData.address;
+                document.getElementById('resPhone').textContent = clientData.phone;
+                document.getElementById('resFee').textContent = parseFloat(clientData.deliveryFee).toFixed(2) + ' ج.م';
+                document.getElementById('clientInfo').classList.add('show');
+            }
+
+            // تصفية الفواتير حسب التاريخ والنطاق المختار
+            let filteredInvoices = [];
+            let filterLabel = '';
+
+            if (currentFilterMode === 'day') {
+                filterLabel = `يوم (${selectedDate})`;
+                filteredInvoices = allClientInvoices.filter(inv => {
+                    const invDateStr = extractDateOnly(inv);
+                    return invDateStr === selectedDate;
+                });
+            } else if (currentFilterMode === 'month') {
+                filterLabel = `شهر (${selectedMonth})`;
+                filteredInvoices = allClientInvoices.filter(inv => {
+                    const invMonthStr = extractMonthOnly(inv);
+                    return invMonthStr === selectedMonth;
+                });
+            } else {
+                filterLabel = `كافة الفترات`;
+                filteredInvoices = allClientInvoices;
+            }
+
+            // إذا لم تكن هناك أوردرات في التاريخ المحدد
+            if (filteredInvoices.length === 0) {
+                document.getElementById('historySection').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+
+                if (currentFilterMode === 'day') {
+                    document.getElementById('emptyTitle').textContent = 'ℹ️ لا توجد اوردرات في هذا اليوم';
+                    document.getElementById('emptyDesc').innerHTML = `
+                        لم يقم العميل بعمل أي أوردرات في تاريخ <strong>(${selectedDate})</strong>.<br>
+                        ${allClientInvoices.length > 0 ? `<span style="color:var(--accent-primary); font-weight:bold;">العميل لديه (${allClientInvoices.length}) أوردر في أيام أخرى.</span><br><br>
+                        <button class="search-btn" style="margin: 0 auto;" onclick="setFilterMode('month')">
+                            <i class="fa-solid fa-calendar-days"></i> عرض كافة فواتير العميل خلال الشهر
+                        </button>` : ''}
+                    `;
+                } else if (currentFilterMode === 'month') {
+                    document.getElementById('emptyTitle').textContent = 'ℹ️ لا توجد اوردرات في هذا الشهر';
+                    document.getElementById('emptyDesc').innerHTML = `لم يتم العثور على أوردرات للعميل خلال شهر <strong>(${selectedMonth})</strong>.`;
+                } else {
+                    document.getElementById('emptyTitle').textContent = 'لا توجد فواتير';
+                    document.getElementById('emptyDesc').textContent = 'لم يتم العثور على فواتير لهذا العميل.';
+                }
+                return;
+            }
+
+            // تم العثور على أوردرات
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('historySection').style.display = 'block';
+
+            const totalSum = filteredInvoices.reduce((sum, inv) => sum + (parseFloat(inv.total) || 0), 0);
+            
+            resultBanner.className = 'result-banner success';
+            resultBanner.innerHTML = `
+                <div>
+                    <i class="fa-solid fa-circle-check"></i> تم العثور على <strong>(${filteredInvoices.length})</strong> أوردر للعميل في <strong>${filterLabel}</strong>
+                </div>
+                <div style="font-size: 1.15rem; color: #10b981;">
+                    إجمالي المبيعات: <strong>${totalSum.toFixed(2)} ج.م</strong>
+                </div>
+            `;
+            resultBanner.style.display = 'flex';
+
+            document.getElementById('tableTitle').textContent = `فواتير ${filterLabel} (${filteredInvoices.length})`;
+            document.getElementById('historyStatsBadge').textContent = `الإجمالي: ${totalSum.toFixed(2)} ج.م`;
+
+            window.currentFilteredInvoices = filteredInvoices;
+
+            const tbody = document.getElementById('historyBody');
+            tbody.innerHTML = '';
+
+            filteredInvoices.forEach((inv, index) => {
+                const tr = document.createElement('tr');
+                const dateObj = parseInvoiceDate(inv.archiveDate || inv.date || inv.timestamp);
+                const dateFormatted = dateObj.toLocaleDateString('ar-EG');
+                const timeFormatted = dateObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                const typeClass = inv.saleType === 'توصيل' ? 'stat-delivery' : 'stat-takeaway';
+
+                // ملخص الأصناف
+                const itemsCount = (inv.items || []).reduce((acc, it) => acc + (parseInt(it.qty || it.quantity || 1) || 1), 0);
+
+                tr.innerHTML = `
+                    <td style="font-weight: 800; color: var(--accent-primary); font-size: 1.1rem;">#${inv.number}</td>
+                    <td>
+                        <div style="font-weight: 700;">${dateFormatted}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">${timeFormatted}</div>
+                    </td>
+                    <td><span class="stat-badge ${typeClass}">${inv.saleType || 'صالة/تيك أواي'}</span></td>
+                    <td><span class="stat-badge stat-delivery">${inv.status === 'paid' ? 'مؤكد' : (inv.status || 'مدفوع')} (${itemsCount} صنف)</span></td>
+                    <td style="font-weight: 900; color: #10b981; font-size: 1.15rem;">${parseFloat(inv.total || 0).toFixed(2)} ج.م</td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" onclick="viewOrderDetailsByIndex(${index})"><i class="fa-solid fa-eye"></i> عـرض</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function viewOrderDetailsByIndex(index) {
+            if (window.currentFilteredInvoices && window.currentFilteredInvoices[index]) {
+                viewOrderDetails(window.currentFilteredInvoices[index]);
+            }
+        }
+
+        function viewOrderDetails(inv) {
+            const modal = document.getElementById('orderModal');
+            const infoDiv = document.getElementById('modalOrderInfo');
+            const listDiv = document.getElementById('modalItemsList');
+            const totalSpan = document.getElementById('modalGrandTotal');
+
+            const date = parseInvoiceDate(inv.archiveDate || inv.date || inv.timestamp).toLocaleString('ar-EG');
+            infoDiv.innerHTML = `
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-weight:700;">
+                    <div style="color:var(--text-muted)">رقم الفاتورة:</div><div>#${inv.number}</div>
+                    <div style="color:var(--text-muted)">التاريخ:</div><div>${date}</div>
+                    <div style="color:var(--text-muted)">النوع:</div><div>${inv.saleType || 'صالة/تيك أواي'}</div>
+                </div>
+            `;
+
+            listDiv.innerHTML = '';
+            (inv.items || []).forEach(item => {
+                listDiv.innerHTML += `
+                    <div style="display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-weight:600;">
+                        <span>${item.name} <span style="color:var(--accent-primary)">x${item.qty || item.quantity || 1}</span></span>
+                        <span>${parseFloat(item.total || item.price || 0).toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            if (inv.discountAmount && inv.discountAmount > 0) {
+                listDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px 0; color:#ef4444;"><span>خصم خاص</span><span>-${parseFloat(inv.discountAmount).toFixed(2)}</span></div>`;
+            } else if (inv.discount && inv.discount > 0) {
+                listDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px 0; color:#ef4444;"><span>خصم خاص</span><span>-${parseFloat(inv.discount).toFixed(2)}</span></div>`;
+            }
+            if (inv.deliveryFee && inv.deliveryFee > 0) {
+                listDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px 0; color:var(--accent-primary);"><span>خدمة التوصيل</span><span>+${parseFloat(inv.deliveryFee).toFixed(2)}</span></div>`;
+            }
+            if (inv.hallServiceAmount && inv.hallServiceAmount > 0) {
+                listDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px 0; color:#c084fc;"><span>خدمة الصالة</span><span>+${parseFloat(inv.hallServiceAmount).toFixed(2)}</span></div>`;
+            }
+            if (inv.hallTaxAmount && inv.hallTaxAmount > 0) {
+                listDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px 0; color:#38bdf8;"><span>ضريبة الصالة</span><span>+${parseFloat(inv.hallTaxAmount).toFixed(2)}</span></div>`;
+            }
+
+            totalSpan.textContent = parseFloat(inv.total || 0).toFixed(2) + ' ج.م';
+            window.currentViewingInv = inv; // Store for printing
+            modal.style.display = 'flex';
+        }
+
+        function printCurrentOrder() {
+            if (window.currentViewingInv) {
+                printInvoice(window.currentViewingInv);
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('orderModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        window.onclick = function (e) {
+            const modal = document.getElementById('orderModal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        }
+
+        document.getElementById('phoneSearch').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchClientHistory();
+                hideSuggestions();
+            }
+        });
+
+        document.getElementById('dateSearch')?.addEventListener('change', () => {
+            const phone = document.getElementById('phoneSearch').value.trim();
+            if (phone) {
+                searchClientHistory();
+            }
+        });
+
+        function updateSuggestions(val) {
+            const suggestionsBox = document.getElementById('suggestions');
+            if (!suggestionsBox) return;
+
+            if (val.length < 2) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            try {
+                const archivedInvoices = JSON.parse(localStorage.getItem('invoices_archive')) || [];
+                const currentInvoices = JSON.parse(localStorage.getItem('invoices')) || [];
+                const allInvoices = [...currentInvoices, ...archivedInvoices];
+
+                // Collect unique customers
+                const customers = new Map();
+                allInvoices.forEach(inv => {
+                    const phone = (inv.client && inv.client.phone) || (inv.clientData && inv.clientData.phone) || inv.clientPhone || inv.phone || '';
+                    const name = (inv.client && inv.client.name) || (inv.clientData && inv.clientData.name) || inv.clientName || '---';
+                    if (phone && phone.toString().includes(val)) {
+                        customers.set(phone.toString(), name);
+                    }
+                });
+
+                // Also check registered clients list
+                const clientsList = JSON.parse(localStorage.getItem('clients') || '[]');
+                clientsList.forEach(c => {
+                    const cp = (c.phone || '').toString();
+                    if (cp && cp.includes(val) && !customers.has(cp)) {
+                        customers.set(cp, c.name || 'عميل مسجل');
+                    }
+                });
+
+                if (customers.size === 0) {
+                    suggestionsBox.style.display = 'none';
+                    return;
+                }
+
+                suggestionsBox.innerHTML = '';
+                customers.forEach((name, phone) => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item';
+                    div.innerHTML = `
+                        <span style="font-weight: bold;">${phone}</span>
+                        <span class="suggestion-name">${name}</span>
+                    `;
+                    div.onclick = () => {
+                        const phoneInput = document.getElementById('phoneSearch');
+                        if (phoneInput) {
+                            phoneInput.value = phone;
+                            searchClientHistory();
+                            hideSuggestions();
+                        }
+                    };
+                    suggestionsBox.appendChild(div);
+                });
+
+                suggestionsBox.style.display = 'block';
+            } catch (error) {
+                console.error('Error in updateSuggestions:', error);
+                suggestionsBox.style.display = 'none';
+            }
+        }
+
+        function hideSuggestions() {
+            document.getElementById('suggestions').style.display = 'none';
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                hideSuggestions();
+            }
+        });
+
+        function printInvoice(inv) {
+            if (!inv) return;
+            if (typeof printInvoiceContent === 'function') {
+                printInvoiceContent(inv, { file: 'client_history.html', action: 'printCurrentOrder' });
+            } else if (typeof buildUnifiedInvoiceHtml === 'function') {
+                const html = buildUnifiedInvoiceHtml(inv, { cashierPrinter: 'كاش' });
+                if (window.PrintRouter && typeof window.PrintRouter.print === 'function') {
+                    window.PrintRouter.print(html, { file: 'client_history.html', action: 'printCurrentOrder', title: 'طلب عميل' });
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

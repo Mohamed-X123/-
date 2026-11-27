@@ -1,0 +1,3102 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">    <title>Ø´Ø§Ø´Ø© Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª</title>
+
+    <link rel="stylesheet" href="xx.css">
+     <script src="api.js"></script>
+     <script src="add.js"></script>
+    <script src="license.js"></script>
+    <script src="permissions.js"></script>
+    <script src="auth-check.js"></script>
+    <style>
+        /* Ø¥ØµÙ„Ø§Ø­Ø§Øª responsive Ù„Ù„Ø¹Ø±Ø¶ Ø§Ù„ØµØ­ÙŠØ­ Ø¹Ù„Ù‰ Windows Desktop */
+        /* ØªØµÙ…ÙŠÙ… Ø§Ù„Ù†ÙˆØ§ÙØ° Ø§Ù„Ù…Ù†Ø¨Ø«Ù‚Ø© (Modals) Ø§Ù„Ø§Ø­ØªØ±Ø§ÙÙŠ */
+        .modal {
+    display: none;
+    position: fixed; 
+    z-index: 10;
+    left: 0;
+    top: 0;
+    background-color: var(--container-bg, #ffffff);
+
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    direction: rtl;
+}
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+     
+        .modal-contentt {
+            background-color: var(--container-bg, #ffffff);
+            margin: 5% auto; 
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1000px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: slideUp 0.4s ease-out;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(  #c70000);
+        }
+/* ØªÙ†Ø³ÙŠÙ‚Ø§Øª Ø§Ù„Ø£ØµÙ†Ø§Ù Ø§Ù„Ù…ØªÙˆÙ‚ÙØ© ÙÙŠ Ø´Ø§Ø´Ø© Ø§Ù„ÙƒØ§Ø´ÙŠØ± */
+.product-btn.stopped-product {
+    position: relative;
+    background: #2d1b1e !important;
+    color: #888 !important;
+    border: 1px solid #dc3545 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6;
+}
+
+.product-btn.stopped-product .stopped-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+        .modal-content {
+            background-color: var(--container-bg, #e7e7e7);
+          
+            border-radius: 20px;
+            
+            max-width: 680px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: slideUp 0.4s ease-out;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary, #333);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        #select-item{
+            background-color: #000;
+            height: 99px;
+        }
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: #888;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s, transform 0.2s;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #ff3b3b;
+            transform: scale(1.1);
+        }
+
+        .modal h2 {
+            color: var(--header-text, var(--accent-color));
+            text-align: center;
+            margin-bottom: 7px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .modal-body-content {
+            display: flex;
+             direction: rtl;
+        }
+ 
+
+        .form-groupp {
+            margin-bottom: 20px;
+        }
+
+        .form-groupp label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #444;
+            font-size: 16px;
+        }
+
+        .form-grouppp input {
+            width: 100%;
+            padding: 5px 8px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+            transition: all 0.3s;
+            background: var(--input-bg, #ecf9fc);
+            color: #000;
+            box-sizing: border-box;
+        }
+
+        .form-groupp input:focus {
+            outline: none;
+            border-color: var(--accent-color, var(--accent-color));
+            background: var(--input-bg, #fff);
+            box-shadow: 0 0 0 4px rgba(26, 11, 161, 0.1);
+        }
+
+        .numpadd {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+             margin: 7px 0;
+        }
+
+        .numpadd button {
+            padding: 12px;
+            margin: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: var(--numpad-btn-bg, var(--numpad-btn-bg, #f0f2f5));
+            color: var(--numpad-btn-text, #333);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .numpadd button:hover {
+            background: var(--btn-primary-bg, var(--accent-color));
+            color: var(--btn-primary-text, white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 11, 161, 0.2);
+        }
+
+        .numpadd button:active {
+            transform: translateY(0);
+        }
+
+        .control-buttonss {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+           padding: 7px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+      
+        .enter-btn {
+            background: linear-gradient(135deg, var(--btn-success-bg) 0%, var(--btn-success-bg) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            font-size: 16px;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 212, 121, 0.726);
+        }
+
+        .cancel-btn {
+            
+            background: #940505dc;
+            color: #ffffff;
+            border: 1px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background: #cf0000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(209, 6, 6, 0.726);
+            color: #ffffff;
+        }
+      
+        .client-details-section {
+            
+            background: var(--container-bg, var(--container-bg, #212222));
+            color: var(--text-primary);
+           
+            border-radius: 15px;
+            border: 1px solid var(--input-border, var(--input-border, #0e0f0f));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .client-details-section h3 {
+            color: var(--header-text, var(--accent-color));
+            margin-top: 0;
+             
+            font-size: 18px;
+            border-bottom: 2px solid var(--input-border, #eee);
+          
+        }
+     
+        .client-display p {
+            
+            margin-bottom: 10px;
+            font-size: 15px;
+          
+        }
+
+        .client-display strong {
+            color: #3b82f6;
+            font-size: 13px;
+            display: block;
+         }
+
+        .client-display span {
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        #deliveryModal .modal-content {
+            background: rgba(30, 30, 35, 0.95);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+         
+        }
+
+        #deliveryModal h2 {
+            color: #4facfe;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+
+        #deliveryModal .modal-body-content {
+            display: flex;
+             align-items: stretch;
+        }
+
+        #deliveryModal .form-grouppp label {
+            font-size: 19px;
+            margin-bottom: 5px;
+             display: block;
+        }
+
+        #deliveryModal .form-grouppp input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            height: 55px;
+            font-size: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #deliveryModal .form-grouppp input:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.5), inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+            outline: none;
+        }
+
+        #deliveryModal .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        #deliveryModal .numpad button {
+            background: linear-gradient(145deg, #333, #222);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 18px;
+            font-size: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        #deliveryModal .numpad button:hover {
+            background: linear-gradient(145deg, #444, #333);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #deliveryModal .numpad button:active {
+            transform: translateY(0);
+        }
+
+        #deliveryModal .client-details-section {
+            flex: 1;
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+
+        #deliveryModal .client-details-section h3 {
+            color: #28a745;
+            font-weight: 800;
+            font-size: 22px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+
+       
+
+        #deliveryModal .client-display strong {
+            display: block;
+            color: #a0aec0;
+            font-size: 12px;
+         }
+
+        #deliveryModal .client-display span {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        #deliveryModal #searchMessage {
+            margin-top: auto;
+            background: rgba(255, 193, 7, 0.1);
+            color: #b7791f;
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* ØªØ¹Ø¯ÙŠÙ„ Ø¹Ø±Ø¶ Ø§Ù„Ø­Ø§ÙˆÙŠØ© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© */
+        .btn-oll {
+            max-width: 100%;
+            max-height: 950px;
+            overflow-x: auto;
+        }
+
+        /* ØªØ¹Ø¯ÙŠÙ„ Ø¹Ø±Ø¶ Ø§Ù„Ù‚Ø³Ù… Ø§Ù„Ø£ÙˆØ³Ø· */
+        .btn-center-oll {
+            width: auto !important;
+            width: 100% !important;
+            flex: 1;
+            min-width: 600px;
+        }
+ 
+
+        /* ØªØ¹Ø¯ÙŠÙ„ Ø¹Ø±Ø¶ Ø§Ù„Ø¬Ø¯Ø§ÙˆÙ„ */
+        table {
+            width: 100% !important;
+            max-width: 400px !important;
+            box-sizing: border-box;
+        }
+
+        /* ØªØ¹Ø¯ÙŠÙ„ Ø¹Ø±Ø¶ Ø§Ù„Ù‚Ø³Ù… Ø§Ù„Ø£ÙŠÙ…Ù† */
+        .btn-right {
+            width: auto;
+            min-width: 360px;
+            max-width: 400px;
+            
+        }
+
+        /* ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø£Ø²Ø±Ø§Ø± Ù„ØªÙ†Ø§Ø³Ø¨ Ø§Ù„Ø´Ø§Ø´Ø© */
+        .btn-left-btn {
+            width: 70px !important;
+            background: var(--btn-primary-bg);
+     color: var(--btn-primary-text);
+     /* Ù„ÙˆÙ† Ø§Ù„Ù†Øµ */
+  
+     /* Ø¹Ø±Ø¶ Ø§Ù„Ø²Ø± */
+ 
+     border-radius: 10px;
+     /* Ø§Ø±ØªÙØ§Ø¹ Ø§Ù„Ø²Ø± */
+     margin: 1.4px;
+     /* ØªØ¨Ø§Ø¹Ø¯ Ø®Ø§Ø±Ø¬ÙŠ */
+     font-size: 20px;
+     /* Ø­Ø¬Ù… Ø®Ø· Ø§Ù„Ù†Øµ */
+     cursor: pointer;
+     /* ØªØºÙŠÙŠØ± Ø§Ù„Ù…Ø¤Ø´Ø± Ø¹Ù†Ø¯ Ø§Ù„Ù…Ø±ÙˆØ± */
+            box-sizing: border-box;
+            height: 45px;
+        }
+
+        /* ØªØ¹Ø¯ÙŠÙ„ Ø¹Ø±Ø¶ input fields */
+
+
+      
+        #checkoutModal .modal-content {
+            padding: 12px;
+            border-radius: 15px;
+            max-width: 320px !important;
+        }
+
+        #checkoutModal h2 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .checkout-summary {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .checkout-row {
+            font-size: 0.95rem;
+            margin: 4px 0;
+        }
+
+        #amountPaidInput {
+            font-size: 1.2rem;
+            padding: 4px;
+            width: 120px;
+            border: 2px solid #3498db;
+        }
+
+        .numpad {
+            gap: 5px;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .numpad button {
+            padding: 8px;
+            font-size: 1rem;
+            border-radius: 8px;
+        }
+
+        .payment-methods {
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 5px;
+            font-size: 0.9rem;
+        }
+
+        #checkoutModal .btn-success {
+            padding: 10px;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .btn-centerr {
+            width: 959px;
+            box-sizing: border-box;
+        }
+
+        /* ØªØ­Ø³ÙŠÙ† Ø¹Ø±Ø¶ Ø§Ù„Ø¬Ø¯Ø§ÙˆÙ„ Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø§Øª Ø§Ù„ÙƒØ¨ÙŠØ±Ø© */
+        @media (min-width: 1024px) {
+            .btn-center-oll {
+                width: auto;
+                flex: 1;
+            }
+
+            .btn-oll {
+                display: flex;
+                gap: 10px;
+            }
+        }
+
+        @page {
+            margin: 0;
+            size: 80mm auto;
+            /* Ø§Ù„Ø¹Ø±Ø¶ 80 Ù…Ù„Ù… ÙˆØ§Ù„Ø·ÙˆÙ„ ØªÙ„Ù‚Ø§Ø¦ÙŠ */
+        }
+
+        /* ØªØ­Ø³ÙŠÙ† Ù„Ù„Ø´Ø§Ø´Ø§Øª Ø§Ù„ØµØºÙŠØ±Ø© */
+        @media (max-width: 1366px) {
+            .btn-center-oll {
+                min-width: 500px;
+            }
+
+            .btn-left-btnn {
+                font-size: 19px;
+            }
+        }
+
+        /* Ù„Ù„Ø´Ø§Ø´Ø§Øª Ø§Ù„ÙƒØ¨ÙŠØ±Ø© Ø¬Ø¯Ø§Ù‹ */
+        @media (min-width: 1920px) {
+            .btn-center-oll {
+                max-width: 1200px;
+            }
+        }
+
+        /* ØªÙ†Ø³ÙŠÙ‚ modal Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø© */
+        .calculator-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .calculator-content {
+            background: var(--btn-primary-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: var(--card-shadow, 0 10px 40px rgba(0, 0, 0, 0.5));
+        }
+
+        .calculator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calculator-header h2 {
+            color: #fff;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .calc-close {
+            color: #fff;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .calc-close:hover {
+            transform: scale(1.2);
+        }
+
+        .calculator-display {
+            background-color: var(--input-bg, rgba(255, 255, 255, 0.95));
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: right;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            min-height: 60px;
+            word-wrap: break-word;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            background: var(--numpad-btn-bg, #eee);
+            border: none;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--numpad-btn-text, #333);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+
+        .calc-btn.operator {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .calc-btn.equals {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            grid-column: span 2;
+        }
+
+        .calc-btn.clear {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .calc-btn.zero {
+            grid-column: span 2;
+        }
+
+        .discount-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            padding: 5px;
+        }
+
+        .btn-discount {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            border: none;
+            border-radius: 10px;
+            color: #333;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-discount:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-discount.custom {
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            grid-column: span 3;
+            font-size: 18px;
+            padding: 12px;
+        }
+
+        /* Discount Choice Modal Styling */
+        .discount-choice-content {
+            background: var(--container-bg, #fff);
+            color: var(--text-primary, #333);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--input-border, rgba(0, 0, 0, 0.1));
+            text-align: center;
+            max-width: 500px !important;
+        }
+
+        .discount-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .discount-option-btn {
+            background: var(--numpad-btn-bg, #f8f9fa);
+            border: 1px solid var(--input-border, rgba(0, 0, 0, 0.1));
+            border-radius: 20px;
+            padding: 30px 15px;
+            color: var(--text-primary, #333);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .discount-option-btn:hover {
+            background: var(--btn-primary-bg, var(--accent-color));
+            color: var(--btn-primary-text, white);
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .discount-option-btn i {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-order-discount i {
+            color: #4facfe;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-item-discount i {
+            color: #f5576c;
+            text-shadow: 0 0 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .discount-option-btn:hover i {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .btn-order-discount:hover i {
+            filter: drop-shadow(0 0 10px var(--accent-primary));
+        }
+
+        .btn-item-discount:hover i {
+            filter: drop-shadow(0 0 10px #f5576c);
+        }
+
+        /* Checkout Modal Styling */
+        .checkout-summary {
+            background: var(--container-bg, #f8f9fb);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            direction: rtl;
+            border: 1px solid var(--input-border, #eee);
+        }
+
+        .checkout-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .checkout-row.total {
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--input-border, #eee);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkout-row.change {
+            border-top: 1px solid var(--input-border, #eee);
+            padding-top: 10px;
+            color: #e74c3c;
+            font-weight: 800;
+        }
+
+        #amountPaidInput {
+            width: 160px;
+            padding: 12px;
+            font-size: 1.8rem;
+            text-align: center;
+            border: 2px solid var(--accent-color, #3498db);
+            border-radius: 12px;
+            background: var(--input-bg, #fff);
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 12px;
+        }
+
+        .payment-method-item {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+        /* === ØªØµÙ…ÙŠÙ… Ø§Ù„Ø²Ø± Ø§Ù„Ø´Ø¨Ø­ Ø§Ù„Ø³Ø±ÙŠ ÙÙŠ Ø£Ø¹Ù„Ù‰ Ø§Ù„ÙŠØ³Ø§Ø± === */
+.ghost-kbd-trigger {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 60px;
+    background: transparent;
+    z-index: 10000;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-bottom-right-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Ø§Ù„ØªØ£Ø«ÙŠØ± Ø§Ù„Ø°ÙŠ ÙŠØ¸Ù‡Ø± ÙÙ‚Ø· Ø¹Ù†Ø¯Ù…Ø§ ÙŠØ°Ù‡Ø¨ Ø§Ù„Ù…Ø§ÙˆØ³ Ù„Ù„Ø²Ø§ÙˆÙŠØ© */
+.ghost-kbd-trigger:hover {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+/* Ø¥Ø®ÙØ§Ø¡ Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø© ØªÙ…Ø§Ù…Ø§Ù‹ ÙˆØ¬Ø¹Ù„Ù‡Ø§ ØªØ¸Ù‡Ø± Ø¹Ù†Ø¯ Ø§Ù„Ù€ Hover */
+.ghost-kbd-trigger i {
+    color: white;
+    opacity: 0;
+    font-size: 1.2rem;
+    transition: opacity 0.3s;
+}
+
+.ghost-kbd-trigger:hover i {
+    opacity: 0.8;
+}
+
+/* ØªÙˆØ§ÙÙ‚ Ø§Ù„Ø£Ù„ÙˆØ§Ù† Ù…Ø¹ Ø§Ù„Ù…Ø¸Ù‡Ø± Ø§Ù„ÙØ§ØªØ­ ÙˆØ§Ù„ÙƒÙ„Ø§Ø³ÙŠÙƒÙŠ Ù„Ù„Ù†Ø¸Ø§Ù… */
+body.theme-light3d2025 .ghost-kbd-trigger:hover i,
+body.theme-classic .ghost-kbd-trigger:hover i {
+    color: #1a1a2e;
+}
+
+/* === ØªØµÙ…ÙŠÙ… Ù„ÙˆØ­Ø© Ø§Ù„Ù…ÙØ§ØªÙŠØ­ Ø§Ù„ÙƒØ§Ù…Ù„Ø© (Ù…Ø¸Ù‡Ø± Ø²Ø¬Ø§Ø¬ÙŠ Ù…Ø¯Ù…Ø¬) === */
+.full-keyboard-modal {
+    display: none;
+    position: fixed;
+    z-index: 10001;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    padding: 15px;
+    box-sizing: border-box;
+    direction: ltr; /* Ù„ØªÙ†Ø¸ÙŠÙ… Ø£Ø²Ø±Ø§Ø± Ø§Ù„ÙƒÙŠØ¨ÙˆØ±Ø¯ Ø¨Ø´ÙƒÙ„ Ù‚ÙŠØ§Ø³ÙŠ Ù…Ù† Ø§Ù„ÙŠØ³Ø§Ø± Ù„Ù„ÙŠÙ…ÙŠÙ† */
+    animation: slideUpKbd 0.3s ease-out;
+}
+
+body.theme-light3d2025 .full-keyboard-modal,
+body.theme-classic .full-keyboard-modal {
+    background: rgba(240, 242, 245, 0.95);
+    border-top: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+@keyframes slideUpKbd {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+.kbd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 0 10px;
+}
+
+.kbd-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    color: var(--adaptive-text, #fff);
+    margin: 0;
+}
+
+.kbd-close {
+    background: #ff3b3b;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: bold;
+}
+
+.kbd-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.kbd-key {
+    flex: 1;
+    max-width: 60px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s;
+    user-select: none;
+}
+
+body.theme-light3d2025 .kbd-key,
+body.theme-classic .kbd-key {
+     border: 1px solid #ccc;
+    color: #1a1a2e;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.kbd-key:active, .kbd-key.active {
+    transform: scale(0.95);
+    background: #3b82f6; /* Ø§Ù„Ù„ÙˆÙ† Ø§Ù„Ø£Ø²Ø±Ù‚ Ø¹Ù†Ø¯ Ø§Ù„Ø¶ØºØ· */
+    color: white;
+}
+
+.kbd-key.wide { max-width: 100px; font-size: 1rem; font-family: 'Cairo', sans-serif; }
+.kbd-key.space { max-width: 400px; }
+.kbd-key.backspace { max-width: 90px; background: rgba(239, 68, 68, 0.2); }
+
+        .payment-method-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .payment-method-item input[type="radio"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+ 
+        
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+
+    <div class="btn-oll">
+        <!-- Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø£Ø²Ø±Ø§Ø± Ø¹Ù„Ù‰ Ø§Ù„ÙŠØ³Ø§Ø± -->
+        <div class="btn-left">
+            <td>
+                <tr>
+                    <!-- Ù…Ø¬Ù…ÙˆØ¹Ø© Ù…Ù† Ø§Ù„Ø£Ø²Ø±Ø§Ø± Ù„Ù„Ø£Ø±Ù‚Ø§Ù… ÙˆØ§Ù„Ø¹Ù…Ù„ÙŠØ§Øª Ø§Ù„Ø­Ø³Ø§Ø¨ÙŠØ© -->
+                    <button class="btn-left-btn" onclick="openOrderTypeModal()">
+                        Ù†ÙˆØ¹ Ø§Ù„Ø·Ù„Ø¨
+                    </button>
+                    <button class="btn-left-btn" onclick="openCalculator()"><i class="fas fa-calculator"></i> Ø¢Ù„Ø©
+                        Ø­Ø§Ø³Ø¨Ø©</button>
+                    <!-- Ø²Ø± Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø© -->
+
+                    <!-- Ø£Ø²Ø±Ø§Ø± Ù„Ù„Ø£Ø±Ù‚Ø§Ù… -->
+                    <button id="1" class="btn-left-btn" value="1" onclick="appendQuantity(this.value)">1</button>
+                    <button id="2" class="btn-left-btn" value="2" onclick="appendQuantity(this.value)">2</button>
+                    <button id="3" class="btn-left-btn" value="3" onclick="appendQuantity(this.value)">3</button>
+                    <button id="4" class="btn-left-btn" value="4" onclick="appendQuantity(this.value)">4</button>
+                    <button id="5" class="btn-left-btn" value="5" onclick="appendQuantity(this.value)">5</button>
+                    <button id="6" class="btn-left-btn" value="6" onclick="appendQuantity(this.value)">6</button>
+                    <button id="7" class="btn-left-btn" value="7" onclick="appendQuantity(this.value)">7</button>
+                    <button id="8" class="btn-left-btn" value="8" onclick="appendQuantity(this.value)">8</button>
+                    <button id="9" class="btn-left-btn" value="9" onclick="appendQuantity(this.value)">9</button>
+                    <button id="0" class="btn-left-btn" value="0" onclick="appendQuantity(this.value)">0</button>
+                    <button class="btn-left-btn" onclick="clearQuantity()">Ù…Ø³Ø­</button>
+                    <button class="btn-left-btn" style="display: none;"
+                        style="background: linear-gradient(135deg, #FF9800, #F57C00); color: white;"
+                        onclick="openGramsModal()">Ø¨Ø§Ù„Ø¬Ø±Ø§Ù…</button>
+                    <button class="btn-left-btn" onclick="increaseQuantity()">+</button> <!-- Ø²Ø± Ù„ØªØ²ÙˆÙŠØ¯ Ø§Ù„ÙƒÙ…ÙŠØ© -->
+                    <button class="btn-left-btn" onclick="decreaseQuantity()">-</button> <!-- Ø²Ø± Ù„Ø¥Ù†Ù‚Ø§Øµ Ø§Ù„ÙƒÙ…ÙŠØ© -->
+                    <div class="quantity-display">Ø§Ù„ÙƒÙ…ÙŠØ©: <span id="quantity">1</span></div>
+                    <a href="index.html"> <button class="btn-left-btn">Ø®Ø±ÙˆØ¬</button></a> <!-- Ø²Ø± Ù„Ù„Ø®Ø±ÙˆØ¬ -->
+
+
+                </tr>
+            </td>
+        </div>
+<div class="ghost-kbd-trigger" onclick="toggleFullKeyboard()" title="ÙØªØ­ Ù„ÙˆØ­Ø© Ø§Ù„Ù…ÙØ§ØªÙŠØ­ Ø§Ù„Ø´Ø§Ù…Ù„Ø©">
+    <i class="fas fa-keyboard"></i>
+</div>
+
+<div id="fullKeyboardModal" class="full-keyboard-modal">
+    <div class="kbd-header">
+        <h3 class="kbd-title">âŒ¨ï¸ Ù„ÙˆØ­Ø© Ø§Ù„Ù…ÙØ§ØªÙŠØ­ Ø§Ù„Ø°ÙƒÙŠØ©</h3>
+        <button class="kbd-close" onclick="toggleFullKeyboard()">Ø¥ØºÙ„Ø§Ù‚ âœ•</button>
+    </div>
+    <div id="kbdContainer"></div>
+</div>
+        <div class="btn-center-oll">
+            <!-- Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø£Ø²Ø±Ø§Ø± ÙÙŠ Ø§Ù„Ù…Ù†ØªØµÙ -->
+            <div class="btn-center">
+                <td>
+                    <tr>
+                        <button id="orderHeaderDisplay" class="btn-left-btnn" style="background-color: #00af2c;">Ù†ÙˆØ¹ Ø§Ù„Ø·Ù„Ø¨: <i
+                                class="fas fa-shopping-basket"></i> <span id="orderTypeText">ØªÙŠÙƒ
+                                Ø¢ÙˆØ§ÙŠ</span></button><!-- Ø²Ø± Ù„ÙˆØµÙ Ø£Ùˆ Ø¥Ø¹Ù„Ø§Ù† -->
+
+
+                        <!-- Ø®Ù„ÙÙŠØ© Ù„ØªØºØ·ÙŠØ© Ø§Ù„ØµÙØ­Ø© -->
+                        <div class="overlay" id="overlay" onclick="closePopupOnOverlay()"></div>
+
+                        <!-- Ø§Ù„Ø§ØµÙ†Ø§Ù-->
+                        <!-- Delivery Modal -->
+                        <div id="deliveryModal" class="modal">
+                            <div class="modal-content">
+                                <span class="close-btn" onclick="closeDeliveryModal()">Ã—</span>
+                                <h2><i class="fas fa-phone"></i> Ø§Ù„Ø¨Ø­Ø« Ø¹Ù† Ø¹Ù…ÙŠÙ„ Ø§Ù„ØªÙˆØµÙŠÙ„</h2>
+                                <div class="modal-body-content">
+                                    <div class="input-section">
+                                        <div class="form-grouppp">
+                                            <label for="clientInput">Ø£Ø¯Ø®Ù„ Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø§Ø³Ù…:</label>
+                                            <br>
+                                            <br>
+                                            <input type="text" id="clientInput" placeholder="Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø§Ø³Ù…"
+                                                autofocus>
+                                        </div>
+                                        <div class="numpadd">
+                                            <button onclick="appendToInput('7')">7</button>
+                                            <button onclick="appendToInput('8')">8</button>
+                                            <button onclick="appendToInput('9')">9</button>
+                                            <button onclick="appendToInput('4')">4</button>
+                                            <button onclick="appendToInput('5')">5</button>
+                                            <button onclick="appendToInput('6')">6</button>
+                                            <button onclick="appendToInput('1')">1</button>
+                                            <button onclick="appendToInput('2')">2</button>
+                                            <button onclick="appendToInput('3')">3</button>
+                                            <button onclick="appendToInput('0')">0</button>
+                                            <button onclick="clearInput()">Ù…Ø³Ø­</button>
+                                            <button onclick="deleteLastChar()">Ø­Ø°Ù</button>
+                                        </div>
+                                        <div class="control-buttonss">
+                                            <button id="searchEnterBtn" class="action-btn enter-btn"
+                                                onclick="searchClientAndProceed()">Ø¯Ø®ÙˆÙ„</button>
+                                            <button class="action-btn cancel-btn"
+                                                onclick="closeDeliveryModal()">Ø¥Ù„ØºØ§Ø¡</button>
+                                        </div>
+                                    </div>
+                                    <div class="client-details-section">
+                                        <h3>Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø¹Ù…ÙŠÙ„:</h3>
+                                        <div id="clientDisplayArea" class="client-display">
+                                            <p><strong>Ø§Ù„Ø§Ø³Ù…:</strong> <span id="display-name">---</span></p>
+                                            <p><strong>Ø§Ù„Ù‡Ø§ØªÙ:</strong> <span id="display-phone">---</span></p>
+                                            <p><strong>Ø§Ù„Ø¹Ù†ÙˆØ§Ù†:</strong> <span id="display-address">---</span></p>
+                                            <p><strong>Ø¹Ù…Ø§Ø±Ø©:</strong> <span id="display-building">---</span></p>
+
+                                            <p><strong>ØªÙƒÙ„ÙØ© Ø§Ù„ØªÙˆØµÙŠÙ„:</strong> <span
+                                                    id="display-delivery-fee">---</span></p>
+                                                    <p><strong>Ù…Ù„Ø§Ø­Ø¸Ø© Ø§Ù„Ø¹Ù…ÙŠÙ„:</strong> <span id="display-note" style="color: #ff9100; font-weight: bold;">---</span></p>
+
+
+                                        </div>
+                                       <small id="searchMessage" style="color:#dc3545; display:block; margin-top:10px;">ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø±Ù‚Ù… Ù‡Ø§ØªÙ
+                        Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø£Ùˆ Ø§Ø³Ù…Ù‡ Ù„Ù„Ø¨Ø­Ø«.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ø£Ø²Ø±Ø§Ø± Ø§Ù„Ø£ØµÙ†Ø§Ù Ø§Ù„Ù…Ø¹Ù„Ø¨Ø§Øª -->
+
+
+                        <!-- Ù…Ù†Ø·Ù‚Ø© Ø§Ù„Ø£ØµÙ†Ø§Ù (ØªÙƒÙˆÙ† ÙØ§Ø±ØºØ© Ø£ÙˆÙ„Ø§Ù‹) -->
+
+
+                        <div id="indexProductsGrid" class="grid"
+                            style="display:flex;flex-wrap:wrap; "></div>
+                        <div id="indexProductsEmpty" style="color:#666; "></div>
+                        </main>
+
+
+
+                        <!---Ø³Ù†Ø¯ÙˆØªØ´Ø§Øª Ø´Ø§Ù†ÙŠ-->
+
+
+                        <!-- Ù†Ø§ÙØ°Ø© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª (Modal) -->
+                        <div id="notesModal" class="modal">
+                            <div class="modal-contentt">
+                                <span class="close">&times;</span>
+                                <h2><i class="fas fa-sticky-note" style=" color: #000;"></i> Ø¥Ø¶Ø§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø©</h2>
+                                <textarea id="noteText" class="form-grouppp"
+                                    placeholder="Ø§ÙƒØªØ¨ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ù‡Ù†Ø§..."></textarea>
+
+                                <div id="quickNotesGrid" class="quick-notes-grid">
+                                    <!-- Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ø³Ø±ÙŠØ¹Ø© Ø³ØªØ¸Ù‡Ø± Ù‡Ù†Ø§ -->
+                                </div>
+
+                                <button id="saveNote" class="btn-save">ðŸ’¾ Ø­ÙØ¸ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©</button>
+
+                            </div>
+                        </div>
+
+                        <!-- Ù†Ø§ÙØ°Ø© Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø© -->
+                        <div id="calculatorModal" class="calculator-modal">
+                            <div class="calculator-content">
+                                <div class="calculator-header">
+                                    <h2><i class="fas fa-calculator"></i> Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø©</h2>
+                                    <button class="calc-close" onclick="closeCalculator()">&times;</button>
+                                </div>
+                                <div id="calcDisplay" class="calculator-display">0</div>
+                                <div class="calculator-buttons">
+                                    <button class="calc-btn clear" onclick="clearCalc()">C</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('/')">/</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('*')">Ã—</button>
+                                    <button class="calc-btn operator" onclick="deleteLastCalc()">âŒ«</button>
+
+                                    <button class="calc-btn" onclick="appendCalc('7')">7</button>
+                                    <button class="calc-btn" onclick="appendCalc('8')">8</button>
+                                    <button class="calc-btn" onclick="appendCalc('9')">9</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('-')">-</button>
+
+                                    <button class="calc-btn" onclick="appendCalc('4')">4</button>
+                                    <button class="calc-btn" onclick="appendCalc('5')">5</button>
+                                    <button class="calc-btn" onclick="appendCalc('6')">6</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('+')">+</button>
+
+                                    <button class="calc-btn" onclick="appendCalc('1')">1</button>
+                                    <button class="calc-btn" onclick="appendCalc('2')">2</button>
+                                    <button class="calc-btn" onclick="appendCalc('3')">3</button>
+                                    <button class="calc-btn " onclick="appendCalc('.')">.</button>
+                                    <button class="calc-btn equals" onclick="calculateResult()">=</button>
+
+
+                                    <button class="calc-btn zero" onclick="appendCalc('0')">0</button>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </tr>
+                </td>
+            </div>
+            <div class="btn-centerr">
+                <td>
+                    <tr>
+
+
+                        <div>
+                            <!-- Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø¬Ø§Ù†Ø¨ÙŠØ© Ù„Ù„Ø£Ù‚Ø³Ø§Ù… -->
+                            <aside id="index-cats-wrap">
+                                <div id="indexCategories"  ></div>
+                            </aside>
+
+
+                        </div>
+
+                        <!-- ...existing code... -->
+
+                    </tr>
+                </td>
+            </div>
+        </div>
+        <!-- Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„ÙƒØ§Ø´ÙŠØ± Ø¹Ù„Ù‰ Ø§Ù„ÙŠÙ…ÙŠÙ† -->
+        <div class="btn-right">
+
+
+            <!-- Ø¬Ø¯ÙˆÙ„ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ù„Ø¹Ø±Ø¶ Ø§Ù„Ø£ØµÙ†Ø§Ù Ø§Ù„Ù…Ø¶Ø§ÙØ© -->
+            <div ID="log" class="btn-right-labell">
+                <table>
+                    <tr>
+                        <th>ØªØ­Ø¯ÙŠØ¯ </th>
+                        <th>Ø§Ù„Ø§Ø¬Ù…Ø§Ù„ÙŠ</th>
+                        <th>Ø§Ù„Ø³Ø¹Ø±</th>
+                        <th>Ø§Ù„ÙƒÙ…ÙŠØ©</th>
+                        <th style="text-align: left; margin: 15px;">Ø§Ø³Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù… Ø§Ù„ØµÙ†Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù€Ù</th>
+                    </tr>
+                    <table id="data-table">
+
+                        <tbody>
+                            <!-- Ø³ÙŠØªÙ… Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ù‡Ù†Ø§ Ø¹Ø¨Ø± Ø¬Ø§ÙØ§ Ø³ÙƒØ±ÙŠØ¨Øª -->
+                        </tbody>
+                    </table>
+
+            </div>
+            <div class="btn-right-labelll">
+
+            </div>
+
+
+            <div class="btn-right-labellll">
+                <div class="btn-botoom-left">
+                    <td>
+                        <tr>
+
+
+                            <button id="openNotesModal" class="btn-botoom" disabled>Ù…Ù„Ø§Ø­Ø¸Ø§Øª</button>
+                            <!-- Ù…Ø¹Ø·Ù„ Ø¥Ù„Ù‰ Ø£Ù† ÙŠØªÙ… ØªØ­Ø¯ÙŠØ¯ ØµÙ†Ù --> <!-- Ø²Ø± Ø§Ù„ØªØ³Ø¬ÙŠÙ„ Ø§Ù„ØµÙˆØªÙŠ -->
+                            <button onclick="moveRow('up')" class="btn-botoom-btnn">Ø£Ø¹Ù„Ù‰</button>
+                            <HR>
+                            <HR>
+                            <HR>
+                            <HR>
+
+                            <button onclick="moveRow('down')" class="btn-botoom-btnn">Ø£Ø³ÙÙ„</button>
+                        </tr>
+                    </td>
+                </div>
+                <div class="footer-stats-container">
+                    <div class="stat-row">
+                        <label class="stat-label">Ø¹Ø¯Ø¯ Ø§Ù„Ø§ØµÙ†Ø§Ù</label>
+                        <div id="totalSandwiches" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-row" id="deliveryRow">
+                        <label class="stat-label" id="deliveryFeeLabel">Ø®Ø¯Ù…Ø© Ø§Ù„ØªÙˆØµÙŠÙ„</label>
+                        <div id="deliveryFee" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-row" id="discountRow" style="color: #e74c3c;">
+                        <label class="stat-label">Ø®ØµÙ… Ø¹Ù„ÙŠ Ø§Ù„Ø§Ø¬Ù…Ø§Ù„ÙŠ </label>
+                        <div id="discountAmount" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-row" id="hallServiceRow" style="display:none;">
+                        <label class="stat-label" id="hallServiceLabel">Ø®Ø¯Ù…Ø© Ø§Ù„ØµØ§Ù„Ø©</label>
+                        <div id="hallServiceAmount" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-row" id="hallTaxRow" style="display:none;">
+                        <label class="stat-label" id="hallTaxLabel">Ø§Ù„Ø¶Ø±ÙŠØ¨Ø©</label>
+                        <div id="hallTaxAmount" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-row total-row">
+                        <label class="stat-label">Ø§Ù„Ø§Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø¹Ø§Ù…</label>
+                        <div id="totalAmountt" class="stat-value">00.00</div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            </tr>
+            </td>
+
+
+            <button class="btn-footer" onclick="deleteSelectedRows()">Ø­Ø°Ù</button>
+            <button class="btn-footerD" onclick="openDiscountChoiceModal()">Ø®ØµÙ…</button>
+            <button class="btn-footer-save" onclick="openPrintOptionsModal()">Ø·Ø¨Ø§Ø¹Ø© Ø§Ù„ÙØ§ØªÙˆØ±Ø©</button>
+
+
+            <!-- Ù†Ø§ÙØ°Ø© Ø§Ø®ØªÙŠØ§Ø± Ù†ÙˆØ¹ Ø§Ù„Ø®ØµÙ… -->
+            <div id="discountChoiceModal" class="modal">
+                <div class="modal-content discount-choice-content">
+                    <span class="close-btn" onclick="closeDiscountChoiceModal()">Ã—</span>
+                    <h2 style="color: var(--header-text, var(--accent-color)); font-weight: 800;">ðŸ’° Ø§Ø®ØªØ± Ù†ÙˆØ¹ Ø§Ù„Ø®ØµÙ…</h2>
+                    <p style="color: var(--text-primary); opacity: 0.7; margin-top: 10px; font-weight: 600;">Ù‡Ù„ ØªÙˆØ¯
+                        ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ø®ØµÙ… Ø¹Ù„Ù‰ ÙƒØ§Ù…Ù„ Ø§Ù„ÙØ§ØªÙˆØ±Ø© Ø£Ù… Ø¹Ù„Ù‰ ØµÙ†Ù Ù…Ø­Ø¯Ø¯ØŸ</p>
+
+                    <div class="discount-options">
+                        <button class="discount-option-btn btn-order-discount" onclick="selectDiscountType('order')">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Ø®ØµÙ… ÙØ§ØªÙˆØ±Ø©</span>
+                        </button>
+                        <button class="discount-option-btn btn-item-discount" onclick="selectDiscountType('item')">
+                            <i class="fas fa-tags"></i>
+                            <span>Ø®ØµÙ… ØµÙ†Ù</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ù†Ø§ÙØ°Ø© Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„Ø·Ø¨Ø§Ø¹Ø© Ù„Ù„ØµØ§Ù„Ø© -->
+            <div id="printOptionsModal" class="modal">
+                <div class="modal-content discount-choice-content"  style="margin-top: 200px;">
+                    <span class="close-btn" onclick="closePrintOptionsModal()">&times;</span>
+                    <h2 style="color: var(--header-text, var(--accent-color)); font-weight: 800;">ðŸ–¨ï¸ Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„Ø·Ø¨Ø§Ø¹Ø©
+                    </h2>
+                    <p style="color: var(--text-primary); opacity: 0.7; margin-top: 10px; font-weight: 600;">Ø§Ø®ØªØ± Ù†ÙˆØ¹
+                        Ø§Ù„Ø¹Ù…Ù„ÙŠØ©</p>
+
+                    <div class="discount-options">
+                        <button class="discount-option-btn btn-order-discount" onclick="handlePayment()">
+                            <i class="fas fa-money-check-alt"></i>
+                            <span>Ø³Ø¯Ø§Ø¯</span>
+                            <small style="font-size: 0.8rem; opacity: 0.8; font-size: 18px; margin-top: 5px;">ÙØªØ­ Ù†Ø§ÙØ°Ø© Ø§Ù„Ø¯ÙØ¹
+                                ÙˆØ§Ù„Ø·Ø¨Ø§Ø¹Ø©</small>
+                        </button>
+                        <button class="discount-option-btn btn-item-discount" onclick="handlePreparation()">
+                            <i class="fas fa-utensils"></i>
+                            <span>ØªØ¬Ù‡ÙŠØ²</span>
+                            <small style="font-size: 0.8rem; opacity: 0.8; font-size: 18px; margin-top: 5px;">Ø·Ø¨Ø§Ø¹Ø© ÙØ§ØªÙˆØ±Ø© Ø§Ù„Ù…Ø·Ø¨Ø®
+                                ÙÙ‚Ø·</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Modal (Ù†Ø§ÙØ°Ø© Ø§Ù„Ø¯ÙØ¹) -->
+            <div id="checkoutModal" class="modal">
+                <div class="modal-content" style="max-width: 400px; margin-top: 200px;">
+                    <span class="close-btn" onclick="closeCheckoutModal()">Ã—</span>
+                    <h2 style="color: var(--header-text, var(--accent-color)); font-weight: 800;">ðŸ’³ Ø¥ØªÙ…Ø§Ù… Ø¹Ù…Ù„ÙŠØ© Ø§Ù„Ø¯ÙØ¹
+                    </h2>
+
+                    <div class="checkout-summary">
+                        <div class="checkout-row total">
+                            <span>Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø­Ø³Ø§Ø¨:</span>
+                            <span id="checkoutTotal" style="font-weight: 800;">0.00</span>
+                        </div>
+                        <div class="checkout-row">
+                            <span>Ø§Ù„Ù…Ø¯ÙÙˆØ¹:</span>
+                            <input type="number" id="amountPaidInput" placeholder="0" oninput="updateCheckoutChange()">
+                        </div>
+                        <div class="checkout-row change">
+                            <span>Ø§Ù„Ø¨Ø§Ù‚ÙŠ:</span>
+                            <span id="changeAmount">0.00</span>
+                        </div>
+                        <div class="checkout-row" id="customerNameRow"
+                            style="display: none; border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 10px;">
+                            <span>Ø§Ø³Ù… Ø§Ù„Ø¹Ù…ÙŠÙ„:</span>
+                            <input type="text" id="customerNameInput" placeholder="Ø§Ø³Ù… Ø§Ù„Ø¹Ù…ÙŠÙ„ (ØªÙŠÙƒ Ø§ÙˆØ§ÙŠ)"
+                                style="width: 60%; padding: 5px; border-radius: 5px; border: 1px solid #ccc;">
+                        </div>
+                    </div>
+
+                    <div class="payment-methods">
+                        <label class="payment-method-item">
+                            <input type="radio" name="paymentMethod" value="cash" checked> ÙƒØ§Ø´
+                        </label>
+                        <label class="payment-method-item">
+                            <input type="radio" name="paymentMethod" value="visa"> ÙÙŠØ²Ø§
+                        </label>
+                    </div>
+
+                
+                    <div class="control-buttons">
+                        <button class="action-btn enter-btn" style="width: 100%; font-size: 1.3rem;"
+                            onclick="processFinalPrint()">
+                            <i class="fas fa-print"></i> Ø·Ø¨Ø§Ø¹Ø© Ø§Ù„ÙØ§ØªÙˆØ±Ø©
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+
+
+    <!-- Ø§Ù„Ø£Ø²Ø±Ø§Ø± ÙÙŠ Ø§Ù„ÙÙˆØªØ± Ø£Ø³ÙÙ„ Ø§Ù„ØµÙØ­Ø© -->
+
+
+
+
+
+    <script>
+        
+        // === ÙˆØ¸Ø§Ø¦Ù Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø© ===
+        let calcCurrentValue = '0';
+        let calcPreviousValue = '';
+        let calcOperation = null;
+
+        function openCalculator() {
+            document.getElementById('calculatorModal').style.display = 'block';
+        }
+
+        function closeCalculator() {
+            document.getElementById('calculatorModal').style.display = 'none';
+            clearCalc();
+        }
+
+        // Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ù†ÙˆØ§ÙØ° Ø¹Ù†Ø¯ Ø§Ù„Ø¶ØºØ· Ø®Ø§Ø±Ø¬ Ø§Ù„Ù…Ø­ØªÙˆÙ‰
+        window.onclick = function (event) {
+            const modals = [
+                'calculatorModal', 'deliveryModal', 'notesModal',
+                'customDiscountModal', 'itemDiscountModal',
+                'discountChoiceModal', 'printOptionsModal', 'checkoutModal',
+                'gramsModal'
+            ];
+
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) {
+                    if (id === 'calculatorModal') closeCalculator();
+                    else if (id === 'deliveryModal') closeDeliveryModal();
+                    else if (id === 'notesModal') modal.style.display = "none";
+                    else if (id === 'customDiscountModal') closeCustomDiscountModal();
+                    else if (id === 'itemDiscountModal') closeItemDiscountModal();
+                    else if (id === 'discountChoiceModal') closeDiscountChoiceModal();
+                    else if (id === 'printOptionsModal') closePrintOptionsModal();
+                    else if (id === 'checkoutModal') closeCheckoutModal();
+                    else if (id === 'gramsModal') modal.remove();
+                }
+            });
+        };
+
+        function updateCalcDisplay() {
+            document.getElementById('calcDisplay').textContent = calcCurrentValue;
+        }
+
+        function appendCalc(value) {
+            if (calcCurrentValue === '0' && value !== '.') {
+                calcCurrentValue = value;
+            } else if (value === '.' && calcCurrentValue.includes('.')) {
+                return; // Ù…Ù†Ø¹ Ø¥Ø¶Ø§ÙØ© Ù†Ù‚Ø·Ø© Ø¹Ø´Ø±ÙŠØ© Ø«Ø§Ù†ÙŠØ©
+            } else {
+                calcCurrentValue += value;
+            }
+            updateCalcDisplay();
+        }
+
+        function clearCalc() {
+            calcCurrentValue = '0';
+            calcPreviousValue = '';
+            calcOperation = null;
+            updateCalcDisplay();
+        }
+
+        function deleteLastCalc() {
+            if (calcCurrentValue.length > 1) {
+                calcCurrentValue = calcCurrentValue.slice(0, -1);
+            } else {
+                calcCurrentValue = '0';
+            }
+            updateCalcDisplay();
+        }
+
+        function calculateResult() {
+            try {
+                // Ø§Ø³ØªØ®Ø¯Ø§Ù… Function Ø¨Ø¯Ù„Ø§Ù‹ Ù…Ù† eval Ù„Ù…Ø²ÙŠØ¯ Ù…Ù† Ø§Ù„Ø£Ù…Ø§Ù†
+                const result = Function('"use strict"; return (' + calcCurrentValue + ')')();
+                calcCurrentValue = result.toString();
+                updateCalcDisplay();
+            } catch (error) {
+                calcCurrentValue = 'Ø®Ø·Ø£';
+                updateCalcDisplay();
+                setTimeout(() => {
+                    clearCalc();
+                }, 1500);
+            }
+        }
+
+        // Ø¯Ø¹Ù… Ù„ÙˆØ­Ø© Ø§Ù„Ù…ÙØ§ØªÙŠØ­ Ù„Ù„Ù†ÙˆØ§ÙØ° Ø§Ù„Ù…Ù†Ø¨Ø«Ù‚Ø© (Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø©ØŒ Ø§Ù„Ø¨Ø­Ø«ØŒ ÙˆØ§Ù„Ø®ØµÙˆÙ…Ø§Øª)
+        document.addEventListener('keydown', function (event) {
+            const calcModal = document.getElementById('calculatorModal');
+            const deliveryModal = document.getElementById('deliveryModal');
+            const customDiscountModal = document.getElementById('customDiscountModal');
+            const itemDiscountModal = document.getElementById('itemDiscountModal');
+
+            const key = event.key;
+
+            // 1. Ø¯Ø¹Ù… Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø©
+            if (calcModal && calcModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    appendCalc(key);
+                } else if (key === '.') {
+                    appendCalc('.');
+                } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                    appendCalc(key);
+                } else if (key === 'Enter' || key === '=') {
+                    event.preventDefault();
+                    calculateResult();
+                } else if (key === 'Backspace') {
+                    deleteLastCalc();
+                } else if (key === 'Escape') {
+                    closeCalculator();
+                } else if (key === 'c' || key === 'C') {
+                    clearCalc();
+                }
+            }
+            // 2. Ø¯Ø¹Ù… Ù†Ø§ÙØ°Ø© Ø§Ù„Ø¨Ø­Ø« Ø¹Ù† Ø¹Ù…ÙŠÙ„ (Ø¨Ø¯Ø¡ Ø§Ù„Ø·Ù„Ø¨)
+            else if (deliveryModal && deliveryModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    // Ø¥Ø°Ø§ Ù„Ù… ÙŠÙƒÙ† Ø§Ù„ØªØ±ÙƒÙŠØ² Ø¹Ù„Ù‰ Ø­Ù‚Ù„ Ø§Ù„Ø¥Ø¯Ø®Ø§Ù„ØŒ Ù‚Ù… Ø¨Ø§Ù„Ø¥Ø¶Ø§ÙØ© ÙŠØ¯ÙˆÙŠØ§Ù‹
+                    if (document.activeElement.id !== 'clientInput') {
+                        appendToInput(key);
+                    }
+                } else if (key === 'Enter') {
+                    event.preventDefault();
+                    if (typeof searchClientAndProceed === 'function') {
+                        searchClientAndProceed();
+                    }
+                } else if (key === 'Backspace') {
+                    if (document.activeElement.id !== 'clientInput') {
+                        deleteLastChar();
+                    }
+                } else if (key === 'Escape') {
+                    closeDeliveryModal();
+                }
+            }
+            // 3. Ø¯Ø¹Ù… Ø®ØµÙ… Ø§Ù„ÙØ§ØªÙˆØ±Ø©
+            else if (customDiscountModal && customDiscountModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    appendToDiscountInput(key);
+                } else if (key === 'Enter') {
+                    event.preventDefault();
+                    applyCustomDiscount();
+                } else if (key === 'Backspace') {
+                    deleteLastDiscountChar();
+                } else if (key === 'Escape') {
+                    closeCustomDiscountModal();
+                }
+            }
+            // 4. Ø¯Ø¹Ù… Ø®ØµÙ… Ø§Ù„ØµÙ†Ù
+            else if (itemDiscountModal && itemDiscountModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    appendToItemDiscountInput(key);
+                } else if (key === 'Enter') {
+                    event.preventDefault();
+                    applyItemDiscount();
+                } else if (key === 'Backspace') {
+                    deleteLastItemDiscountChar();
+                } else if (key === 'Escape') {
+                    closeItemDiscountModal();
+                }
+            }
+            // 5. Ø¯Ø¹Ù… Ù†Ø§ÙØ°Ø© Ø§Ù„Ø¯ÙØ¹ (Checkout Modal)
+            else if (document.getElementById('checkoutModal').style.display === 'block') {
+                if (key === 'Enter') {
+                    event.preventDefault();
+                    processFinalPrint();
+                } else if (key === 'Escape') {
+                    closeCheckoutModal();
+                } else if (key.toLowerCase() === 'c') {
+                    document.querySelector('input[name="paymentMethod"][value="cash"]').checked = true;
+                } else if (key.toLowerCase() === 'v') {
+                    document.querySelector('input[name="paymentMethod"][value="visa"]').checked = true;
+                }
+            }
+        });
+
+        function openDeliveryWindow() {
+            document.getElementById('clientInput').value = '';
+            updateClientDisplay(null);
+            document.getElementById('deliveryModal').style.display = 'block';
+            // Ø§Ù„ØªØ±ÙƒÙŠØ² Ø§Ù„ØªÙ„Ù‚Ø§Ø¦ÙŠ Ø¹Ù„Ù‰ Ø­Ù‚Ù„ Ø§Ù„Ø¥Ø¯Ø®Ø§Ù„
+            setTimeout(() => {
+                document.getElementById('clientInput').focus();
+            }, 100);
+        }
+
+        function closeDeliveryModal() {
+            document.getElementById('deliveryModal').style.display = 'none';
+        }
+
+        // Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ù†ÙˆØ§ÙØ° Ø¹Ù†Ø¯ Ø§Ù„Ø¶ØºØ· Ø®Ø§Ø±Ø¬ Ø§Ù„Ù…Ø­ØªÙˆÙ‰
+        window.onclick = function (event) {
+            const modals = [
+                'calculatorModal', 'deliveryModal', 'notesModal',
+                'customDiscountModal', 'itemDiscountModal', 'discountChoiceModal'
+            ];
+
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) {
+                    if (id === 'calculatorModal') closeCalculator();
+                    else if (id === 'deliveryModal') closeDeliveryModal();
+                    else if (id === 'customDiscountModal') closeCustomDiscountModal();
+                    else if (id === 'itemDiscountModal') closeItemDiscountModal();
+                    else if (id === 'discountChoiceModal') closeDiscountChoiceModal();
+                    else modal.style.display = 'none';
+                }
+            });
+        };
+        // === Ù†Ù‡Ø§ÙŠØ© ÙˆØ¸Ø§Ø¦Ù Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø© ===
+
+        // ØªØ¹Ø·ÙŠÙ„ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…Ù†Ø³Ø¯Ù„Ø© Ù„Ù„Ø²Ø± Ø§Ù„Ø£ÙŠÙ…Ù† Ø¹Ù„Ù‰ Ù…Ø³ØªÙˆÙ‰ Ø§Ù„ØµÙØ­Ø© Ø¨Ø§Ù„ÙƒØ§Ù…Ù„
+        document.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+        });
+
+
+
+
+
+    </script>
+
+    <!-- Ù†Ø§ÙØ°Ø© Ø§Ù„Ø®ØµÙ… Ø§Ù„Ù…Ø®ØµØµ -->
+    <!-- Ù†Ø§ÙØ°Ø© Ø§Ù„Ø®ØµÙ… Ø§Ù„Ù…Ø®ØµØµ Ù„Ù„ÙØ§ØªÙˆØ±Ø© -->
+<div id="customDiscountModal" class="modal" style="display: none; position: fixed; z-index: 10005; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; direction: rtl;">
+    
+    <style>
+        /* ØªÙ†Ø³ÙŠÙ‚ ÙƒØ§Ø±Øª Ø§Ù„Ù†Ø§ÙØ°Ø© Ø§Ù„Ø²Ø¬Ø§Ø¬ÙŠ */
+        #customDiscountModal .modal-content {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            padding: 20px;
+            width: 90%;
+            max-width: 360px;
+            position: relative;
+            margin: auto;
+            animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScaleUp {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Ø²Ø± Ø§Ù„Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ø³Ø±ÙŠØ¹ (X) */
+        #customDiscountModal .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        #customDiscountModal .close-btn:hover {
+            color: #ff4757;
+        }
+
+        /* Ø´Ø¨ÙƒØ© Ø£Ø²Ø±Ø§Ø± Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ù…Ø¨Ø© (Numpad) */
+        #customDiscountModal .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+             
+        }
+
+        /* Ø£Ø²Ø±Ø§Ø± Ø§Ù„Ø£Ø±Ù‚Ø§Ù… */
+        #customDiscountModal .numpad button {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+
+        #customDiscountModal .numpad button:active {
+            transform: scale(0.93);
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+
+        /* Ø²Ø± Ø§Ù„Ù…Ø³Ø­ Ø§Ù„Ø´Ø§Ù…Ù„ */
+        #customDiscountModal .numpad button.clear {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ff4d4d;
+            font-size: 1.1rem;
+            font-family: 'Cairo', sans-serif;
+        }
+        #customDiscountModal .numpad button.clear:active {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* Ø²Ø± Ø­Ø°Ù Ø¢Ø®Ø± Ø­Ø±Ù */
+        #customDiscountModal .numpad button.operator {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+        #customDiscountModal .numpad button.operator:active {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        /* Ø£Ø²Ø±Ø§Ø± Ø§Ù„ØªØ­ÙƒÙ… Ø§Ù„Ø³ÙÙ„ÙŠØ© (ØªØ·Ø¨ÙŠÙ‚ / Ø¥Ù„ØºØ§Ø¡) */
+        #customDiscountModal .control-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        #customDiscountModal .action-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        #customDiscountModal .enter-btn {
+            background: linear-gradient(135deg, #2ed573 0%, #26af5f 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(38, 175, 95, 0.3);
+        }
+        #customDiscountModal .enter-btn:active { transform: scale(0.96); }
+
+        #customDiscountModal .cancel-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        #customDiscountModal .cancel-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+        /* ØªÙƒÙŠÙ‘Ù Ø§Ù„Ù†Ø§ÙØ°Ø© ÙˆØ§Ù†ÙƒÙ…Ø§Ø´Ù‡Ø§ Ø§Ù„Ø°ÙƒÙŠ Ø§Ù„ØªÙ„Ù‚Ø§Ø¦ÙŠ Ø¹Ù†Ø¯ Ø²ÙˆÙ… 175% */
+        @media screen and (max-width: 1200px), screen and (max-height: 750px) {
+            #customDiscountModal .modal-content {
+                max-width: 310px !important;
+                padding: 15px !important;
+                border-radius: 18px !important;
+            }
+            #customDiscountModal h2 {
+                font-size: 1.1rem !important;
+                margin-bottom: 10px !important;
+            }
+            #customDiscountModal .form-groupp label {
+                font-size: 0.85rem !important;
+                margin-bottom: 6px !important;
+            }
+            #customDiscountModal #customDiscountInput {
+                padding: 8px !important;
+                font-size: 1.6rem !important;
+                border-radius: 10px !important;
+                margin-bottom: 12px !important;
+            }
+            #customDiscountModal .numpad {
+                gap: 6px !important;
+                margin-bottom: 12px !important;
+            }
+            #customDiscountModal .numpad button {
+                padding: 8px 0 !important;
+                font-size: 1.2rem !important;
+                border-radius: 10px !important;
+            }
+            #customDiscountModal .numpad button.clear { font-size: 0.95rem !important; }
+            #customDiscountModal .action-btn {
+                padding: 9px !important;
+                font-size: 0.9rem !important;
+                border-radius: 10px !important;
+            }
+        }
+    </style>
+
+    <div class="modal-content">
+        <span class="close-btn"  onclick="closeCustomDiscountModal()">Ã—</span>
+        
+        <h2 style="font-family: 'Cairo', sans-serif; font-size: 1.3rem; color: #ffffff; text-align: center; margin-top: 5px; margin-bottom: 15px; font-weight: 700;">
+            ðŸ’° Ø¥Ø¯Ø®Ø§Ù„ Ø®ØµÙ… ÙØ§ØªÙˆØ±Ø©
+        </h2>
+        
+        <div class="modal-body-content">
+            <div class="input-section">
+                <div class="form-groupp">
+                    <label for="customDiscountInput" style="font-family: 'Cairo', sans-serif; display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 0.95rem;">
+                        Ù†Ø³Ø¨Ø© Ø§Ù„Ø®ØµÙ… (%):
+                    </label>
+                    <input type="text" id="customDiscountInput" placeholder="0" readonly style="width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; color: #2ed573; font-weight: 700; font-size: 2rem; text-align: center; margin-bottom: 15px; box-sizing: border-box; font-family: monospace; shadow: inset 0 2px 8px rgba(0,0,0,0.5);">
+                </div>
+                
+                <div class="numpad">
+                    <button onclick="appendToDiscountInput('7')">7</button>
+                    <button onclick="appendToDiscountInput('8')">8</button>
+                    <button onclick="appendToDiscountInput('9')">9</button>
+                    
+                    <button onclick="appendToDiscountInput('4')">4</button>
+                    <button onclick="appendToDiscountInput('5')">5</button>
+                    <button onclick="appendToDiscountInput('6')">6</button>
+                    
+                    <button onclick="appendToDiscountInput('1')">1</button>
+                    <button onclick="appendToDiscountInput('2')">2</button>
+                    <button onclick="appendToDiscountInput('3')">3</button>
+                    
+                    <button class="clear" onclick="clearDiscountInput()">Ù…Ø³Ø­</button>
+                    <button onclick="appendToDiscountInput('0')">0</button>
+                    <button class="operator" onclick="deleteLastDiscountChar()">âŒ«</button>
+                </div>
+                
+                <div class="control-buttons">
+                    <button id="applyCustomDiscountBtn" class="action-btn enter-btn" onclick="applyCustomDiscount()">ØªØ·Ø¨ÙŠÙ‚</button>
+                    <button class="action-btn cancel-btn" onclick="closeCustomDiscountModal()">Ø¥Ù„ØºØ§Ø¡</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ <div id="itemDiscountModal" class="modal" style="display: none; position: fixed; z-index: 10006; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; direction: rtl;">
+    
+    <style>
+        /* ØªÙ†Ø³ÙŠÙ‚ ÙƒØ§Ø±Øª Ø§Ù„Ù†Ø§ÙØ°Ø© Ø§Ù„Ø²Ø¬Ø§Ø¬ÙŠ */
+        #itemDiscountModal .modal-content {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            padding: 20px;
+            width: 90%;
+            max-width: 360px;
+            position: relative;
+            margin: auto;
+            animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScaleUp {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Ø²Ø± Ø§Ù„Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ø³Ø±ÙŠØ¹ (X) */
+        #itemDiscountModal .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        #itemDiscountModal .close-btn:hover {
+            color: #ff4757;
+        }
+
+        /* Ø´Ø¨ÙƒØ© Ø£Ø²Ø±Ø§Ø± Ø§Ù„Ø¢Ù„Ø© Ø§Ù„Ø­Ø§Ø³Ø¨Ø© (Numpad) */
+        #itemDiscountModal .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Ø£Ø²Ø±Ø§Ø± Ø§Ù„Ø£Ø±Ù‚Ø§Ù… */
+        #itemDiscountModal .numpad button {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+
+        #itemDiscountModal .numpad button:active {
+            transform: scale(0.93);
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+
+        /* Ø²Ø± Ø§Ù„Ù…Ø³Ø­ Ø§Ù„Ø´Ø§Ù…Ù„ */
+        #itemDiscountModal .numpad button.clear {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ff4d4d;
+            font-size: 1.1rem;
+            font-family: 'Cairo', sans-serif;
+        }
+        #itemDiscountModal .numpad button.clear:active {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* Ø²Ø± Ø­Ø°Ù Ø¢Ø®Ø± Ø­Ø±Ù */
+        #itemDiscountModal .numpad button.operator {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+        #itemDiscountModal .numpad button.operator:active {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        /* Ø£Ø²Ø±Ø§Ø± Ø§Ù„ØªØ­ÙƒÙ… Ø§Ù„Ø³ÙÙ„ÙŠØ© (ØªØ·Ø¨ÙŠÙ‚ / Ø¥Ù„ØºØ§Ø¡) */
+        #itemDiscountModal .control-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        #itemDiscountModal .action-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        #itemDiscountModal .enter-btn {
+            background: linear-gradient(135deg, #2ed573 0%, #26af5f 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(38, 175, 95, 0.3);
+        }
+        #itemDiscountModal .enter-btn:active { transform: scale(0.96); }
+
+        #itemDiscountModal .cancel-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        #itemDiscountModal .cancel-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+        /* ØªÙƒÙŠÙ‘Ù Ø§Ù„Ù†Ø§ÙØ°Ø© ÙˆØ§Ù†ÙƒÙ…Ø§Ø´Ù‡Ø§ Ø§Ù„Ø°ÙƒÙŠ Ø§Ù„ØªÙ„Ù‚Ø§Ø¦ÙŠ Ø¹Ù†Ø¯ Ø²ÙˆÙ… 175% */
+        @media screen and (max-width: 1200px), screen and (max-height: 750px) {
+            #itemDiscountModal .modal-content {
+                max-width: 310px !important;
+                padding: 15px !important;
+                border-radius: 18px !important;
+            }
+            #itemDiscountModal h2 {
+                font-size: 1.1rem !important;
+                margin-bottom: 10px !important;
+            }
+            #itemDiscountModal .form-groupp label {
+                font-size: 0.85rem !important;
+                margin-bottom: 6px !important;
+            }
+            #itemDiscountModal #itemDiscountInput {
+                padding: 8px !important;
+                font-size: 1.6rem !important;
+                border-radius: 10px !important;
+                margin-bottom: 12px !important;
+            }
+            #itemDiscountModal .numpad {
+                gap: 6px !important;
+                margin-bottom: 12px !important;
+            }
+            #itemDiscountModal .numpad button {
+                padding: 8px 0 !important;
+                font-size: 1.2rem !important;
+                border-radius: 10px !important;
+            }
+            #itemDiscountModal .numpad button.clear { font-size: 0.95rem !important; }
+            #itemDiscountModal .action-btn {
+                padding: 9px !important;
+                font-size: 0.9rem !important;
+                border-radius: 10px !important;
+            }
+        }
+    </style>
+
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeItemDiscountModal()">Ã—</span>
+        
+        <h2 style="font-family: 'Cairo', sans-serif; font-size: 1.3rem; color: #ffffff; text-align: center; margin-top: 5px; margin-bottom: 15px; font-weight: 700;">
+            ðŸ’° Ø®ØµÙ… Ø¹Ù„Ù‰ Ø§Ù„ØµÙ†Ù
+        </h2>
+        
+        <div class="modal-body-content">
+            <div class="input-section">
+                <div class="form-groupp">
+                    <label for="itemDiscountInput" style="font-family: 'Cairo', sans-serif; display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 0.95rem;">
+                        Ø£Ø¯Ø®Ù„ Ù†Ø³Ø¨Ø© Ø§Ù„Ø®ØµÙ… (%):
+                    </label>
+                    <input type="text" id="itemDiscountInput" placeholder="0" readonly style="width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; color: #2ed573; font-weight: 700; font-size: 2rem; text-align: center; margin-bottom: 15px; box-sizing: border-box; font-family: monospace; box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);">
+                </div>
+                
+                <div class="numpad">
+                    <button onclick="appendToItemDiscountInput('7')">7</button>
+                    <button onclick="appendToItemDiscountInput('8')">8</button>
+                    <button onclick="appendToItemDiscountInput('9')">9</button>
+                    
+                    <button onclick="appendToItemDiscountInput('4')">4</button>
+                    <button onclick="appendToItemDiscountInput('5')">5</button>
+                    <button onclick="appendToItemDiscountInput('6')">6</button>
+                    
+                    <button onclick="appendToItemDiscountInput('1')">1</button>
+                    <button onclick="appendToItemDiscountInput('2')">2</button>
+                    <button onclick="appendToItemDiscountInput('3')">3</button>
+                    
+                    <button class="clear" onclick="clearItemDiscountInput()">Ù…Ø³Ø­</button>
+                    <button onclick="appendToItemDiscountInput('0')">0</button>
+                    <button class="operator" onclick="deleteLastItemDiscountChar()">âŒ«</button>
+                </div>
+                
+                <div class="control-buttons">
+                    <button id="applyItemDiscountBtn" class="action-btn enter-btn" onclick="applyItemDiscount()">ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ø®ØµÙ…</button>
+                    <button class="action-btn cancel-btn" onclick="closeItemDiscountModal()">Ø¥Ù„ØºØ§Ø¡</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="permissions.js"></script> <!-- Ù†Ø¸Ø§Ù… Ø§Ù„ØµÙ„Ø§Ø­ÙŠØ§Øª -->
+    <script src="script.js?v=modal_fix_v3"></script> <!-- Ø±Ø¨Ø· Ù…Ù„Ù Ø¬Ø§ÙØ§ Ø³ÙƒØ±ÙŠØ¨Øª -->
+    <script src="invoice_edit.js"></script> <!-- ÙˆØ¸ÙŠÙØ© ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„ÙÙˆØ§ØªÙŠØ± -->
+
+    <script>
+        // ==========================================================================
+// ÙƒÙˆØ¯ Ø§Ù„ØªØ«Ø¨ÙŠØª Ø§Ù„ÙÙˆØ±ÙŠ Ù„Ù‚ÙÙ„ Ø²ÙˆÙ… Ø§Ù„Ø´Ø§Ø´Ø© ÙƒÙ„ÙŠØ§Ù‹ (Ù…Ù†Ø¹ Ø§Ù„ØªÙƒØ¨ÙŠØ± ÙˆØ§Ù„ØªØµØºÙŠØ±)
+// ==========================================================================
+
+// 1. Ù…Ù†Ø¹ Ø§Ù„ØªÙƒØ¨ÙŠØ± ÙˆØ§Ù„ØªØµØºÙŠØ± Ø¹Ù†Ø¯ Ø§Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Ø£Ø²Ø±Ø§Ø± Ø§Ù„ÙƒÙŠØ¨ÙˆØ±Ø¯ (Ctrl Ù…Ø¹ + Ø£Ùˆ - Ø£Ùˆ 0)
+document.addEventListener('keydown', function (event) {
+    if (event.ctrlKey && (event.key === '+' || event.key === '-' || event.key === '=' || event.key === '_' || event.key === '0')) {
+        event.preventDefault(); // Ø¥Ù„ØºØ§Ø¡ Ø£Ù…Ø± Ø§Ù„Ù…ØªØµÙØ­ Ø¨Ø§Ù„ØªÙƒØ¨ÙŠØ±
+    }
+});
+
+// 2. Ù…Ù†Ø¹ Ø§Ù„ØªÙƒØ¨ÙŠØ± ÙˆØ§Ù„ØªØµØºÙŠØ± Ø¹Ù†Ø¯ ØªØ¯ÙˆÙŠØ± Ø¹Ø¬Ù„Ø© Ø§Ù„Ù…Ø§ÙˆØ³ Ù…Ø¹ Ø§Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Ø²Ø± Ctrl
+document.addEventListener('wheel', function (event) {
+    if (event.ctrlKey) {
+        event.preventDefault(); // Ø¥Ù„ØºØ§Ø¡ Ø§Ù„Ø²ÙˆÙ… Ø¨Ø§Ù„Ù…Ø§ÙˆØ³
+    }
+}, { passive: false });
+
+// 3. Ù…Ù†Ø¹ Ø§Ù„ØªÙƒØ¨ÙŠØ± Ø¨Ø§Ù„Ù„Ù…Ø³ Ø§Ù„Ù…ØªØ¹Ø¯Ø¯ (Ø¨Ø¥ØµØ¨Ø¹ÙŠÙ†) Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø§Øª Ø§Ù„ØªÙŠ ØªØ¯Ø¹Ù… Ø§Ù„Ù„Ù…Ø³
+document.addEventListener('touchstart', function (event) {
+    if (event.touches.length > 1) {
+        event.preventDefault(); // Ø¥Ù„ØºØ§Ø¡ Ø²ÙˆÙ… Ø§Ù„Ø£ØµØ§Ø¨Ø¹
+    }
+}, { passive: false });
+
+// 4. Ø­Ù…Ø§ÙŠØ© Ø¥Ø¶Ø§ÙÙŠØ© Ù„Ø¥Ø¬Ø¨Ø§Ø± Ø¬Ø³Ù… Ø§Ù„ØµÙØ­Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø«Ø¨Ø§Øª Ø¹Ù†Ø¯ Ù…Ù‚ÙŠØ§Ø³ 1 Ø¯Ø§Ø¦Ù…Ø§Ù‹
+ 
+        // === Ù†Ø¸Ø§Ù… Ù„ÙˆØ­Ø© Ø§Ù„Ù…ÙØ§ØªÙŠØ­ Ø§Ù„Ø´Ø§Ù…Ù„Ø© ÙˆØ§Ù„Ø°ÙƒÙŠØ© Ø§Ù„Ù…Ø·ÙˆØ± Ù„Ø´Ø§Ø´Ø© Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª ===
+let currentActiveInput = null;
+let isArabic = true;
+let isShift = false;
+
+// ØªÙˆØ²ÙŠØ¹ Ø§Ù„Ø­Ø±ÙˆÙ Ø§Ù„Ù‚ÙŠØ§Ø³ÙŠØ© Ù„Ù„ØºØªÙŠÙ† Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© ÙˆØ§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©
+const layouts = {
+    ar: [
+        ["Ù¡", "Ù¢", "Ù£", "Ù¤", "Ù¥", "Ù¦", "Ù§", "Ù¨", "Ù©", "Ù ", "-"],
+        ["Ø¶", "Øµ", "Ø«", "Ù‚", "Ù", "Øº", "Ø¹", "Ù‡", "Ø®", "Ø­", "Ø¬", "Ø¯"],
+        ["Ø´", "Ø³", "ÙŠ", "Ø¨", "Ù„", "Ø§", "Øª", "Ù†", "Ù…", "Ùƒ", "Ø·", "Ø°"],
+        ["Ø¦", "Ø¡", "Ø¤", "Ø±", "Ù„Ø§", "Ù‰", "Ø©", "Ùˆ", "Ø²", "Ø¸", "Ø¥", "Ø£"]
+    ],
+    en: [
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
+        ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]"],
+        ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "\\"],
+        ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "?", "!"]
+    ]
+};
+
+// ØªØªØ¨Ø¹ Ø§Ù„Ø­Ù‚Ù„ Ø§Ù„Ù…ÙØªÙˆØ­ Ø­Ø§Ù„ÙŠØ§Ù‹ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ø¨Ù…Ø¬Ø±Ø¯ Ù†Ù‚Ø± Ø§Ù„Ù…Ø§ÙˆØ³ Ø£Ùˆ Ø§Ù„ØªØ±ÙƒÙŠØ² Ø¹Ù„ÙŠÙ‡
+document.addEventListener('focusin', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        currentActiveInput = e.target;
+    }
+});
+
+document.addEventListener('click', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        currentActiveInput = e.target;
+    }
+});
+        const deliveryFeeInput = document.getElementById('delivery-fee');
+
+ function loadAreas() {
+            const areaPricing = JSON.parse(localStorage.getItem('area_pricing')) || [];
+            const select = document.getElementById('area-select');
+
+            // Clear existing options except the first one
+            const firstOption = select.options[0];
+            select.innerHTML = '';
+            select.appendChild(firstOption);
+
+            areaPricing.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area.price;
+                option.textContent = `${area.name} (${area.price} Ø¬.Ù…)`;
+                option.setAttribute('data-name', area.name);
+                select.appendChild(option);
+            });
+        }
+
+        function updateFeeFromArea() {
+            const select = document.getElementById('area-select');
+            const feeInput = document.getElementById('delivery-fee');
+            const addressInput = document.getElementById('address');
+
+            if (select.value) {
+                feeInput.value = select.value;
+                const areaName = select.options[select.selectedIndex].getAttribute('data-name');
+                if (!addressInput.value.trim() || addressInput.value.includes(' - ')) {
+                    addressInput.value = areaName + ' - ';
+                    addressInput.focus();
+                }
+            }
+        }
+// Ø¯Ø§Ù„Ø© ÙØªØ­ ÙˆØ¥ØºÙ„Ø§Ù‚ Ø§Ù„ÙƒÙŠØ¨ÙˆØ±Ø¯
+function toggleFullKeyboard() {
+    const kbd = document.getElementById('fullKeyboardModal');
+    if (kbd.style.display === 'block') {
+        kbd.style.display = 'none';
+    } else {
+        kbd.style.display = 'block';
+        renderKeyboard();
+        
+        // Ø°ÙƒØ§Ø¡ Ø§ØµØ·Ù†Ø§Ø¹ÙŠ Ù„Ù„Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ø­Ù‚Ù„ Ø§Ù„Ù†Ø´Ø· Ø¯Ø§Ø®Ù„ Ø£ÙŠ Ù†Ø§ÙØ°Ø© (Modal) Ù…ÙØªÙˆØ­Ø© Ø­Ø§Ù„ÙŠØ§Ù‹ ÙÙŠ Ø´Ø§Ø´Ø© Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª
+        if (!currentActiveInput || !document.body.contains(currentActiveInput)) {
+            // Ø§Ù„Ø¨Ø­Ø« Ø¹Ù† Ø£ÙŠ Ø­Ù‚Ù„ Ø¥Ø¯Ø®Ø§Ù„ Ø¸Ø§Ù‡Ø± Ø¯Ø§Ø®Ù„ Ù†Ø§ÙØ°Ø© Ù…ÙØªÙˆØ­Ø©
+            const activeModalInput = document.querySelector('.modal[style*="display: block"] input, .modal-content input, input[autofocus]');
+            if (activeModalInput) {
+                currentActiveInput = activeModalInput;
+                currentActiveInput.focus();
+            }
+        }
+    }
+}
+
+// Ø¯Ø§Ù„Ø© Ø¨Ù†Ø§Ø¡ Ø§Ù„ÙƒÙŠØ¨ÙˆØ±Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø© ÙˆØ­Ù‚Ù† Ø§Ù„Ø£Ø²Ø±Ø§Ø±
+function renderKeyboard() {
+    const container = document.getElementById('kbdContainer');
+    container.innerHTML = '';
+    const currentLayout = isArabic ? layouts.ar : layouts.en;
+
+    currentLayout.forEach((row, rowIndex) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'kbd-row';
+
+        // Ø¥Ø¶Ø§ÙØ© Ø²Ø± Ø§Ù„Ù€ Shift ÙÙŠ Ø§Ù„Ø³Ø·Ø± Ø§Ù„Ø£Ø®ÙŠØ± Ù„Ù„ØºØ© Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©
+        if (!isArabic && rowIndex === 3) {
+            const shiftKey = document.createElement('button');
+            shiftKey.className = `kbd-key wide ${isShift ? 'active' : ''}`;
+            shiftKey.textContent = 'Shift';
+            shiftKey.onclick = () => { isShift = !isShift; renderKeyboard(); };
+            rowDiv.appendChild(shiftKey);
+        }
+
+        row.forEach(char => {
+            const keyBtn = document.createElement('button');
+            keyBtn.className = 'kbd-key';
+            let finalChar = char;
+            if (!isArabic && isShift) finalChar = char.toUpperCase();
+            
+            keyBtn.textContent = finalChar;
+            keyBtn.onclick = () => handleKeyPress(finalChar);
+            rowDiv.appendChild(keyBtn);
+        });
+
+        // Ø¥Ø¶Ø§ÙØ© Ø²Ø± Ø§Ù„Ù€ Backspace Ù„Ù„Ø­Ø°Ù ÙÙŠ Ø§Ù„Ø³Ø·Ø± Ø§Ù„Ø£ÙˆÙ„
+        if (rowIndex === 0) {
+            const backspaceKey = document.createElement('button');
+            backspaceKey.className = 'kbd-key backspace';
+            backspaceKey.innerHTML = 'âŒ«';
+            backspaceKey.onclick = () => handleKeyPress('BACKSPACE');
+            rowDiv.appendChild(backspaceKey);
+        }
+
+        container.appendChild(rowDiv);
+    });
+
+    // Ø§Ù„Ø³Ø·Ø± Ø§Ù„Ø£Ø®ÙŠØ± Ù„Ù„Ø£Ø²Ø±Ø§Ø± Ø§Ù„ÙƒØ¨ÙŠØ±Ø© (Ù…Ø³Ø§ÙØ©ØŒ ØªØºÙŠÙŠØ± Ù„ØºØ©ØŒ Ø²Ø± Ø§Ù„Ø¥Ø¯Ø®Ø§Ù„)
+    const lastRow = document.createElement('div');
+    lastRow.className = 'kbd-row';
+
+    const langBtn = document.createElement('button');
+    langBtn.className = 'kbd-key wide';
+    langBtn.textContent = isArabic ? 'English' : 'Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©';
+    langBtn.onclick = () => { isArabic = !isArabic; renderKeyboard(); };
+
+    const spaceBtn = document.createElement('button');
+    spaceBtn.className = 'kbd-key space';
+    spaceBtn.textContent = 'Space';
+    spaceBtn.onclick = () => handleKeyPress(' ');
+
+    const enterBtn = document.createElement('button');
+    enterBtn.className = 'kbd-key wide';
+    enterBtn.style.background = '#28a745';
+    enterBtn.style.color = 'white';
+    enterBtn.textContent = 'Enter';
+    enterBtn.onclick = () => handleKeyPress('ENTER');
+
+    lastRow.appendChild(langBtn);
+    lastRow.appendChild(spaceBtn);
+    lastRow.appendChild(enterBtn);
+    container.appendChild(lastRow);
+}
+
+// Ø¯Ø§Ù„Ø© Ù…Ø¹Ø§Ù„Ø¬Ø© Ø§Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Ø§Ù„Ø­Ø±ÙˆÙ ÙˆØ§Ù„ÙƒØªØ§Ø¨Ø© Ø§Ù„Ù…Ø¶Ù…ÙˆÙ†Ø© Ø¯Ø§Ø®Ù„ Ø§Ù„Ø­Ù‚Ù„
+function handleKeyPress(char) {
+    // Ø¥Ø°Ø§ Ù„Ù… ÙŠÙƒÙ† Ù‡Ù†Ø§Ùƒ Ø­Ù‚Ù„ Ù…Ø­Ø¯Ø¯ØŒ Ù†Ø¨Ø­Ø« Ø³Ø±ÙŠØ¹Ø§Ù‹ Ø¹Ù† Ø§Ù„Ø­Ù‚Ù„ Ø§Ù„Ù…ÙØªÙˆØ­ ÙÙŠ Ø§Ù„Ù…ÙˆØ¯Ø§Ù„ Ù„Ù…Ù†Ø¹ ØªÙˆÙ‚Ù Ø§Ù„ÙƒÙŠØ¨ÙˆØ±Ø¯
+    if (!currentActiveInput) {
+        currentActiveInput = document.querySelector('.modal[style*="display: block"] input, input:focus');
+    }
+    
+    if (!currentActiveInput) return;
+
+    if (char === 'BACKSPACE') {
+        currentActiveInput.value = currentActiveInput.value.slice(0, -1);
+    } else if (char === 'ENTER') {
+        // Ø¥Ù†Ø´Ø§Ø¡ ÙˆØ¥Ø·Ù„Ø§Ù‚ Ø­Ø¯Ø« Ø§Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Ø²Ø± Enter Ø§Ù„Ø­Ù‚ÙŠÙ‚ÙŠ Ù„Ù„Ù…ØªØµÙØ­ Ù„ØªØ´ØºÙŠÙ„ Ø¹Ù…Ù„ÙŠØ§Øª Ø§Ù„Ø¨Ø­Ø« Ø£Ùˆ Ø§Ù„ØªØ£ÙƒÙŠØ¯ ÙÙˆØ±Ø§Ù‹
+        const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true });
+        currentActiveInput.dispatchEvent(enterEvent);
+        
+        const changeEvent = new Event('change', { bubbles: true });
+        currentActiveInput.dispatchEvent(changeEvent);
+    } else {
+        currentActiveInput.value += char;
+    }
+
+    // Ø§Ù„Ø£Ù‡Ù… Ù„Ø´Ø§Ø´Ø© Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª: Ø¥Ø·Ù„Ø§Ù‚ Ø¬Ù…ÙŠØ¹ Ø£Ø­Ø¯Ø§Ø« Ø§Ù„ØªØ­Ø¯ÙŠØ« Ø§Ù„ÙÙˆØ±ÙŠ (Input & Change)
+    // Ù„ÙƒÙŠ ÙŠØ´Ø¹Ø± ÙƒÙˆØ¯ Ù†Ø¸Ø§Ù… Ø§Ù„ÙƒØ§Ø´ÙŠØ± Ø£Ù† Ù‡Ù†Ø§Ùƒ ÙƒØªØ§Ø¨Ø© Ø­Ù‚ÙŠÙ‚ÙŠØ© ØªÙ…Øª Ø¯Ø§Ø®Ù„ Ø§Ù„Ù€ Modal
+    const inputEvent = new Event('input', { bubbles: true });
+    currentActiveInput.dispatchEvent(inputEvent);
+    
+    // Ø¥Ø¨Ù‚Ø§Ø¡ Ø§Ù„ØªØ±ÙƒÙŠØ² Ø¹Ù„Ù‰ Ø§Ù„Ø­Ù‚Ù„ Ù„ÙƒÙŠ ÙŠØ±Ù‰ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù…Ø¤Ø´Ø± Ø§Ù„ÙƒØªØ§Ø¨Ø©
+    currentActiveInput.focus();
+}
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.DB) {
+                // Background Sync
+                (async () => {
+                    try { await DB.pull(); } catch (e) { }
+                })();
+            }
+
+            initPagePermission('pos', function () {
+                // ØªÙ… Ù…Ù†Ø­ Ø§Ù„ØµÙ„Ø§Ø­ÙŠØ© - Ø¥Ø¶Ø§ÙØ© Ø²Ø± ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬
+            });
+
+            // Check if coming from hall tables
+            checkTableOrder();
+        });
+
+        // === Hall Table Order Management ===
+        let currentTableInfo = null;
+
+        function checkTableOrder() {
+            const tableData = localStorage.getItem('selected_table');
+            const nextInvoiceNumber = typeof getNextInvoiceNumber === 'function' ? getNextInvoiceNumber() : '';
+
+            if (tableData) {
+                currentTableInfo = JSON.parse(tableData);
+
+                // Wait a bit for DOM to be ready
+                setTimeout(() => {
+                    if (currentTableInfo.type === 'hall') {
+                        // Include location if available
+                        const locSuffix = currentTableInfo.location ? ` [${currentTableInfo.location}]` : '';
+                        currentSaleType = `ØµØ§Ù„Ø© - Ø·Ø§ÙˆÙ„Ø© ${currentTableInfo.tableNumber}${locSuffix}`;
+
+                        // Use the global updateOrderHeader to sync the UI
+                        if (typeof updateOrderHeader === 'function') {
+                            updateOrderHeader();
+                        }
+                    }
+                }, 100);
+
+                // Load pending order if exists
+                loadPendingTableOrder();
+            }
+        }
+
+        function loadPendingTableOrder() {
+            if (!currentTableInfo) return;
+
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            const existingOrder = pendingOrders.find(order => order.tableId === currentTableInfo.tableId);
+
+            // If table is NOT occupied, start with a fresh order
+            if (!currentTableInfo.occupied) {
+                console.log('Starting fresh order for available table:', currentTableInfo.tableNumber);
+                clearCurrentOrder(false); // Clear UI without reverting inventory as no order existed
+                window.initialHallOrderItems = [];
+                return;
+            }
+
+            if (existingOrder && existingOrder.items && existingOrder.items.length > 0) {
+                console.log('Loading pending order for table:', existingOrder.tableNumber);
+
+                // Clear existing items first
+                clearCurrentOrder();
+
+                // Add items back using addRow function
+                // Add items back using restoreDraftRow or addRow
+                existingOrder.items.forEach(item => {
+                    if (typeof restoreDraftRow === 'function') {
+                        restoreDraftRow({
+                            itemName: item.name,
+                            price: parseFloat(item.price),
+                            quantity: parseFloat(item.quantity) || 1,
+                            itemDiscount: parseFloat(item.discount || 0),
+                            note: item.note || ''
+                        });
+                        // Mark last row as old/pending
+                        const rows = document.querySelectorAll("#data-table tbody tr");
+                        const lastRow = rows[rows.length - 1];
+                        if (lastRow) lastRow.setAttribute('data-is-pending', 'true');
+                    } else if (typeof addRow === 'function') {
+                        selectedQuantity = item.quantity;
+                        addRow(item.name, parseFloat(item.price));
+                        const rows = document.querySelectorAll("#data-table tbody tr");
+                        const lastRow = rows[rows.length - 1];
+                        if (lastRow) {
+                            lastRow.setAttribute('data-is-pending', 'true');
+                            if (item.note) lastRow.setAttribute('data-note', item.note);
+                        }
+                    }
+                });
+                selectedQuantity = '';
+
+                // Update totals
+                if (typeof updateTotals === 'function') {
+                    updateTotals();
+
+                    // Store initial items for change tracking
+                    window.initialHallOrderItems = JSON.parse(JSON.stringify(existingOrder.items));
+                }
+            } else {
+                window.initialHallOrderItems = [];
+            }
+        }
+
+        // --- Ù†Ø¸Ø§Ù… ØªØªØ¨Ø¹ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„Ø§Øª (Hall Change Tracking) ---
+        function getHallOrderChanges() {
+            const currentOrder = getCurrentOrderData();
+            const currentItems = currentOrder.items;
+            const initialItems = window.initialHallOrderItems || [];
+
+            const changes = {
+                added: [],
+                removed: [],
+                modified: [],
+                hasChanges: false
+            };
+
+            // Deep copy of initialItems to track remaining quantities
+            const tempInitial = initialItems.map(item => ({
+                ...item,
+                quantity: parseFloat(item.quantity || item.qty || 0)
+            }));
+
+            // Track changes by iterating over currentItems
+            currentItems.forEach(currentItem => {
+                let currentQty = parseFloat(currentItem.quantity || currentItem.qty || 0);
+                if (currentQty <= 0) return;
+
+                // Try to find a match in tempInitial
+                // We match by name, note, and label
+                const match = tempInitial.find(initialItem => 
+                    initialItem.name === currentItem.name &&
+                    (initialItem.note || '') === (currentItem.note || '') &&
+                    (initialItem.label || '') === (currentItem.label || '') &&
+                    initialItem.quantity > 0
+                );
+
+                if (match) {
+                    if (currentQty <= match.quantity) {
+                        // Fully matched by existing quantity
+                        match.quantity -= currentQty;
+                    } else {
+                        // Partially matched, the excess is added
+                        const excessQty = currentQty - match.quantity;
+                        match.quantity = 0;
+                        changes.added.push({
+                            ...currentItem,
+                            quantity: excessQty
+                        });
+                        changes.hasChanges = true;
+                    }
+                } else {
+                    // No match found at all, completely new row
+                    changes.added.push({
+                        ...currentItem,
+                        quantity: currentQty
+                    });
+                    changes.hasChanges = true;
+                }
+            });
+
+            // Any remaining quantity in tempInitial is considered removed
+            tempInitial.forEach(initialItem => {
+                if (initialItem.quantity > 0) {
+                    changes.removed.push({
+                        ...initialItem,
+                        quantity: initialItem.quantity,
+                        changeType: 'Ø­Ø°Ù ÙƒÙ„ÙŠ'
+                    });
+                    changes.hasChanges = true;
+                }
+            });
+
+            return changes;
+        }
+
+        function openPrintOptionsModal() {
+            // Check if this is a hall order - must have BOTH currentTableInfo AND currentSaleType includes 'ØµØ§Ù„Ø©'
+            // This prevents stale hall state from showing hall modal after switching to takeaway/delivery
+            if (currentTableInfo && currentTableInfo.type === 'hall' && currentSaleType && currentSaleType.includes('ØµØ§Ù„Ø©')) {
+                document.getElementById('printOptionsModal').style.display = 'block';
+            } else {
+                // For non-hall orders (takeaway/delivery), use the checkout modal directly
+                openCheckoutModal();
+            }
+        }
+
+        function closePrintOptionsModal() {
+            document.getElementById('printOptionsModal').style.display = 'none';
+        }
+
+        async function handlePayment() {
+            // Close the options modal
+            closePrintOptionsModal();
+
+            // Open the checkout modal (Force Full implicitly)
+            openCheckoutModal(true);
+        }
+
+        // === Checkout Modal Functions ===
+        let checkoutForceFull = false;
+
+        function openCheckoutModal(forceFull = false) {
+            const tableRows = document.querySelectorAll("#data-table tbody tr");
+            if (tableRows.length === 0) {
+                if (typeof showPremiumAlert === 'function') {
+                    showPremiumAlert('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£ØµÙ†Ø§Ù ÙÙŠ Ø§Ù„Ø·Ù„Ø¨', 'error');
+                } else {
+                    alert('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£ØµÙ†Ø§Ù ÙÙŠ Ø§Ù„Ø·Ù„Ø¨');
+                }
+                return;
+            }
+
+            checkoutForceFull = forceFull;
+            const totalStr = document.getElementById('totalAmountt').textContent;
+            const totalVal = parseFloat(totalStr) || 0;
+
+            document.getElementById('checkoutTotal').textContent = totalVal.toFixed(2);
+
+            const amountInput = document.getElementById('amountPaidInput');
+            // Auto-fill for Delivery
+            if (currentSaleType === 'ØªÙˆØµÙŠÙ„') {
+                amountInput.value = totalVal;
+            } else {
+                amountInput.value = '';
+            }
+
+            // Ø¥Ø¸Ù‡Ø§Ø± Ø­Ù‚Ù„ Ø§Ø³Ù… Ø§Ù„Ø¹Ù…ÙŠÙ„ Ù„Ù„ØªÙŠÙƒ Ø£ÙˆØ§ÙŠ ÙÙ‚Ø·
+            const nameRow = document.getElementById('customerNameRow');
+            if (nameRow) {
+                if (currentSaleType === 'ØªÙŠÙƒ Ø§ÙˆØ§ÙŠ') {
+                    nameRow.style.display = 'flex';
+                    nameRow.style.justifyContent = 'space-between';
+                    nameRow.style.alignItems = 'center';
+                    document.getElementById('customerNameInput').value = '';
+                } else {
+                    nameRow.style.display = 'none';
+                }
+            }
+
+            updateCheckoutChange();
+            document.querySelector('input[name="paymentMethod"][value="cash"]').checked = true;
+            document.getElementById('checkoutModal').style.display = 'block';
+
+            // Focus on input for immediate keyboard usage
+            setTimeout(() => {
+                amountInput.focus();
+                amountInput.select();
+            }, 100);
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function appendToCheckoutInput(char) {
+            const input = document.getElementById('amountPaidInput');
+            input.value += char;
+            updateCheckoutChange();
+        }
+
+        function clearCheckoutInput() {
+            document.getElementById('amountPaidInput').value = '';
+            updateCheckoutChange();
+        }
+
+        function deleteLastCheckoutChar() {
+            const input = document.getElementById('amountPaidInput');
+            input.value = input.value.slice(0, -1);
+            updateCheckoutChange();
+        }
+
+        function updateCheckoutChange() {
+            const total = parseFloat(document.getElementById('checkoutTotal').textContent) || 0;
+            const paid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+            const change = paid - total;
+            document.getElementById('changeAmount').textContent = (change > 0 ? change : 0).toFixed(2);
+        }
+
+        let isProcessingFinalPrint = false;
+        async function processFinalPrint() {
+            if (isProcessingFinalPrint) return;
+            isProcessingFinalPrint = true;
+
+            const paymentMethodInput = document.querySelector('input[name="paymentMethod"]:checked');
+            const paymentMethod = paymentMethodInput ? paymentMethodInput.value : 'cash';
+            const amountPaid = document.getElementById('amountPaidInput').value || '0';
+            const change = document.getElementById('changeAmount').textContent;
+            const customerName = document.getElementById('customerNameInput') ? document.getElementById('customerNameInput').value : '';
+
+            // Store payment info globally so printInvoice can access it
+            window.currentPaymentInfo = {
+                method: paymentMethod === 'cash' ? 'ÙƒØ§Ø´' : 'ÙÙŠØ²Ø§',
+                paid: amountPaid,
+                change: change,
+                customerName: customerName
+            };
+
+            // Ø¥ØºÙ„Ø§Ù‚ Ù†Ø§ÙØ°Ø© Ø§Ù„Ø¯ÙØ¹ ÙÙˆØ±Ø§Ù‹ ÙˆØ¨Ø¯ÙˆÙ† Ø£ÙŠ ØªØ£Ø®ÙŠØ±
+            closeCheckoutModal();
+
+            try {
+                // Proceed to print
+                if (typeof printInvoice === 'function') {
+                    const isHallOccupied = (currentTableInfo && currentTableInfo.occupied);
+
+                    // For Hall orders, check for unsent changes before final payment
+                    if (isHallOccupied) {
+                        const changes = getHallOrderChanges();
+                        if (changes.hasChanges) {
+                            const itemsToPrint = [
+                                ...changes.added,
+                                ...changes.modified,
+                                ...changes.removed.map(i => ({ ...i, label: 'Ø­Ø°Ù' }))
+                            ];
+
+                            await printKitchenInvoiceOnly({
+                                ...getCurrentOrderData(),
+                                items: itemsToPrint,
+                                isUpdate: true
+                            });
+                        }
+                    }
+
+                    const success = await printInvoice(checkoutForceFull, isHallOccupied);
+                    if (!success) {
+                        console.error("Print failed");
+                    }
+                }
+
+                // Mark table as available if it was a hall order
+                if (currentTableInfo) {
+                    if (typeof updateTableStatus === 'function') await updateTableStatus(currentTableInfo.tableId, false);
+                    if (typeof removePendingOrder === 'function') removePendingOrder(currentTableInfo.tableId);
+                    localStorage.removeItem('selected_table');
+                    currentTableInfo = null;
+                }
+            } catch (err) {
+                console.error("Error in processFinalPrint:", err);
+            } finally {
+                isProcessingFinalPrint = false;
+            }
+        }
+
+        async function handlePreparation() {
+            // Close the modal
+            closePrintOptionsModal();
+
+            // Get current order data
+            const orderData = getCurrentOrderData();
+
+            if (!orderData || orderData.items.length === 0) {
+                showPremiumAlert('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£ØµÙ†Ø§Ù ÙÙŠ Ø§Ù„Ø·Ù„Ø¨', 'error');
+                return;
+            }
+
+            // Identify Changes instead of just new rows
+            const changes = getHallOrderChanges();
+
+           
+
+            // Save the FULL current order data as pending
+            savePendingOrder(orderData);
+            window.initialHallOrderItems = JSON.parse(JSON.stringify(orderData.items));
+
+            // Print kitchen invoice only for the changes
+            const itemsToPrint = [
+                ...changes.added,
+                ...changes.modified,
+                ...changes.removed.map(i => ({ ...i, label: 'Ø­Ø°Ù' }))
+            ];
+
+            await printKitchenInvoiceOnly({
+                ...orderData,
+                items: itemsToPrint,
+                isUpdate: !!(currentTableInfo && currentTableInfo.occupied)
+            });
+
+            // Perform Inventory Sync for Hall Orders
+            if (typeof decrementInventoryStock === 'function') {
+                const addedToStock = changes.added.map(item => ({ name: item.name, qty: parseFloat(item.quantity), label: item.label }));
+                const increases = changes.modified.filter(m => m.changeType === 'Ø²ÙŠØ§Ø¯Ø©').map(m => ({ name: m.name, qty: parseFloat(m.quantity), label: m.label }));
+                decrementInventoryStock([...addedToStock, ...increases]);
+            }
+            if (typeof revertInventoryStock === 'function') {
+                const removedFromStock = changes.removed.map(item => ({ name: item.name, qty: parseFloat(item.quantity), label: item.label }));
+                const decreases = changes.modified.filter(m => m.changeType === 'Ø¥Ù†Ù‚Ø§Øµ').map(m => ({ name: m.name, qty: parseFloat(m.quantity), label: m.label }));
+                revertInventoryStock([...removedFromStock, ...decreases]);
+            }
+
+            // Mark table as occupied
+            if (currentTableInfo) {
+                await updateTableStatus(currentTableInfo.tableId, true);
+            }
+
+            // ØªÙ… Ø§Ù„Ø­Ø°Ù Ø¨Ù†Ø§Ø¡Ù‹ Ø¹Ù„Ù‰ Ø·Ù„Ø¨ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… - Ù„Ø§ ØªÙˆØ¬Ø¯ Ø±Ø³Ø§Ù„Ø© ØªÙ†Ø¨ÙŠÙ‡
+            localStorage.removeItem('selected_table');
+            currentTableInfo = null;
+            if (typeof setOrderType === 'function') {
+                setOrderType('ØªÙŠÙƒ Ø§ÙˆØ§ÙŠ');
+            }
+            clearCurrentOrder(false); // Do not revert as we just deducted
+        }
+
+
+
+        function getCurrentOrderData() {
+            // Get all items from the invoice table
+            const table = document.getElementById('data-table');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            const items = [];
+
+            for (let row of rows) {
+                const cells = row.cells;
+                if (cells.length >= 5) {
+                    items.push({
+                        name: row.getAttribute('data-base-name') || cells[4].textContent.replace(' ðŸ“', '').trim(),
+                        label: row.getAttribute('data-item-label') || '',
+                        quantity: cells[3].getAttribute('data-qty') || cells[3].textContent,
+                        price: cells[2].textContent,
+                        total: cells[1].textContent,
+                        note: row.getAttribute('data-note') || '',
+                        discount: row.getAttribute('data-item-discount') || '0'
+                    });
+                }
+            }
+
+            const totalAmount = document.getElementById('totalAmountt').textContent;
+
+            return {
+                tableId: currentTableInfo ? currentTableInfo.tableId : null,
+                tableNumber: currentTableInfo ? currentTableInfo.tableNumber : null,
+                location: currentTableInfo ? currentTableInfo.location : null,
+                items: items,
+                total: totalAmount,
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        function savePendingOrder(orderData) {
+            let pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+
+            // Remove existing order for this table if any
+            pendingOrders = pendingOrders.filter(order => order.tableId !== orderData.tableId);
+
+            // Add new order
+            pendingOrders.push(orderData);
+
+            localStorage.setItem('pending_hall_orders', JSON.stringify(pendingOrders));
+        }
+
+        function removePendingOrder(tableId) {
+            let pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            pendingOrders = pendingOrders.filter(order => order.tableId !== tableId);
+            localStorage.setItem('pending_hall_orders', JSON.stringify(pendingOrders));
+        }
+
+        async function updateTableStatus(tableId, occupied) {
+            let tables = JSON.parse(localStorage.getItem('all_hall_tables')) || [];
+            const table = tables.find(t => t.id === tableId);
+            if (table) {
+                table.occupied = occupied;
+                localStorage.setItem('all_hall_tables', JSON.stringify(tables));
+                if (window.DB) {
+                    await DB.push('all_hall_tables', tables);
+                }
+            }
+        }
+
+        async function printKitchenInvoiceOnly(orderData) {
+            if (!orderData || !Array.isArray(orderData.items) || orderData.items.length === 0) return;
+
+            // Ø¬Ù„Ø¨ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ù„Ù„Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ø¨Ø±Ù†ØªØ±Ø§Øª Ø§Ù„Ù…Ø­Ø¯Ø¯Ø© Ù„ÙƒÙ„ ØµÙ†Ù
+            let allProducts = [];
+            try {
+                if (window._ap_products && window._ap_products.length > 0) allProducts = window._ap_products;
+                else if (window.products && window.products.length > 0) allProducts = window.products;
+                else {
+                    const stored = localStorage.getItem('products');
+                    if (stored) allProducts = JSON.parse(stored);
+                }
+            } catch (e) { allProducts = []; }
+
+            // Ø¬Ù„Ø¨ Ù…ÙˆØ§Ù‚Ø¹ Ø§Ù„Ø¨Ø±Ù†ØªØ±Ø§Øª Ø§Ù„Ù…Ø³Ø¬Ù„Ø©
+            let printerLocationsList = [];
+            try {
+                printerLocationsList = JSON.parse(localStorage.getItem('printerLocations') || '[]');
+            } catch (e) { printerLocationsList = []; }
+
+            // Ø¯Ø§Ù„Ø© Ù…Ø³Ø§Ø¹Ø¯Ø© Ù„ØªÙˆØ­ÙŠØ¯ Ø§Ù„Ø­Ø±ÙˆÙ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©
+            function cleanArabicTxt(str) {
+                if (!str) return '';
+                return String(str).trim().toLowerCase()
+                    .replace(/[Ø£Ø¥Ø¢]/g, 'Ø§')
+                    .replace(/[Ø©]/g, 'Ù‡')
+                    .replace(/[Ù‰]/g, 'ÙŠ')
+                    .replace(/\s+/g, ' ');
+            }
+
+            // Ø·Ø§Ø¨Ø¹Ø© Ø§Ù„Ù…Ø·Ø¨Ø® Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ© ÙƒÙ€ fallback Ù„Ù„Ø£ØµÙ†Ø§Ù Ø§Ù„ØªÙŠ Ù„Ù… ÙŠØ­Ø¯Ø¯ Ù„Ù‡Ø§ Ø·Ø§Ø¨Ø¹Ø©
+            let defaultKitchen = '';
+            const kitchenLoc = printerLocationsList.find(l =>
+                l && l.printer && !l.printer.toLowerCase().includes('fax') &&
+                (l.invoiceType === 'kitchen' || (l.alias || '').includes('Ù…Ø·Ø¨Ø®') || (l.alias || '').toLowerCase().includes('kitchen'))
+            );
+            if (kitchenLoc) {
+                defaultKitchen = kitchenLoc.printer;
+            } else {
+                const storedK = localStorage.getItem('kitchenPrinterName');
+                if (storedK && storedK !== 'foul1' && !storedK.toLowerCase().includes('fax')) {
+                    defaultKitchen = storedK;
+                }
+            }
+
+            // ØªØ¬Ù…ÙŠØ¹ Ø§Ù„Ø£ØµÙ†Ø§Ù Ø­Ø³Ø¨ Ø§Ù„Ø¨Ø±Ù†ØªØ± Ø§Ù„Ù…Ø®ØµØµ Ù„ÙƒÙ„ ØµÙ†Ù
+            const printerGroups = {};
+
+            for (const item of (orderData.items || [])) {
+                const cleanItemName = cleanArabicTxt(item.name);
+
+                const product = allProducts.find(p => {
+                    if (!p) return false;
+                    if (item.id && (p.id === item.id || String(p.id) === String(item.id))) return true;
+                    const cleanPName = cleanArabicTxt(p.name);
+                    if (cleanPName === cleanItemName) return true;
+                    if (item.label) {
+                        if (cleanPName === cleanArabicTxt(item.name + ' - ' + item.label) || cleanPName === cleanArabicTxt(item.name + ' (' + item.label + ')')) return true;
+                    }
+                    return false;
+                });
+
+                // Ù‚Ø±Ø§Ø¡Ø© Ø§Ù„Ø¨Ø±Ù†ØªØ±Ø§Øª Ø§Ù„Ù…Ø­Ø¯Ø¯Ø© Ù„Ù„Ù…Ù†ØªØ¬ (Ù…Ø¹Ø§Ù„Ø¬Ø© Ø¥Ù† ÙƒØ§Ù†Øª Array Ø£Ùˆ JSON String)
+                let rawLocations = product ? product.printerLocations : [];
+                if (typeof rawLocations === 'string') {
+                    try { rawLocations = JSON.parse(rawLocations); } catch (e) { rawLocations = []; }
+                }
+                if (!Array.isArray(rawLocations)) rawLocations = [];
+
+                let assignedPrinters = [];
+                for (const locId of rawLocations) {
+                    if (!locId) continue;
+                    const locObj = printerLocationsList.find(l => l && (String(l.id) === String(locId) || l.alias === locId || l.printer === locId));
+                    const pName = locObj ? locObj.printer : (typeof locId === 'string' ? locId : '');
+                    if (pName && !assignedPrinters.includes(pName) && !pName.toLowerCase().includes('fax')) {
+                        assignedPrinters.push(pName);
+                    }
+                }
+
+                // Ø¥Ø°Ø§ Ù„Ù… ÙŠÙØ¹ÙŠÙŽÙ‘Ù† Ø¨Ø±Ù†ØªØ± Ø®Ø§Øµ Ù„Ù„Ù…Ù†ØªØ¬ØŒ Ù†Ø±Ø³Ù„Ù‡ Ù„Ù„Ù…Ø·Ø¨Ø® Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠ
+                if (assignedPrinters.length === 0 && defaultKitchen) {
+                    assignedPrinters.push(defaultKitchen);
+                }
+
+                for (const pName of assignedPrinters) {
+                    if (!printerGroups[pName]) printerGroups[pName] = [];
+                    printerGroups[pName].push(item);
+                }
+            }
+
+            // Ø¥Ø°Ø§ Ù„Ù… ØªÙƒÙ† Ù‡Ù†Ø§Ùƒ Ø£ÙŠ Ø£ØµÙ†Ø§Ù Ù…Ø­Ø¯Ø¯ Ù„Ù‡Ø§ Ø¨Ø±Ù†ØªØ± Ù…Ø·Ø¨Ø®
+            if (Object.keys(printerGroups).length === 0) {
+                if (defaultKitchen && orderData.items && orderData.items.length > 0) {
+                    printerGroups[defaultKitchen] = orderData.items;
+                } else {
+                    console.log("â„¹ï¸ Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£ØµÙ†Ø§Ù ÙÙŠ Ø§Ù„Ø·Ù„Ø¨ Ù…Ø­Ø¯Ø¯ Ù„Ù‡Ø§ Ø¨Ø±Ù†ØªØ± Ù…Ø·Ø¨Ø®ØŒ ØªÙ… ØªØ®Ø·ÙŠ Ø§Ù„Ø·Ø¨Ø§Ø¹Ø©.");
+                    return;
+                }
+            }
+
+            const dateObj = new Date();
+            const date = dateObj.toLocaleDateString('ar-EG');
+            const time = dateObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            // Ø¯Ø§Ù„Ø© Ø¨Ù†Ø§Ø¡ HTML Ù„ÙƒÙ„ Ø¨Ø±Ù†ØªØ±
+            function buildHtmlForPrinter(items, printerName) {
+                const totalSandwiches = items.reduce((sum, item) => sum + (parseFloat(item.quantity) || 0), 0);
+                const rowsHTML = items.map(item => {
+                    const noteText = item.note ? `<span style="font-size: 10px; font-weight: bold;">(${item.note})</span>` : '';
+                    const changeLabel = item.label ? `<span style="color: #000; font-weight: 900; background: #eee; padding: 2px; border-radius: 4px; font-size: 10px;">[${item.label}]</span>` : '';
+                    return `
+                        <tr>
+                            <td style="text-align: center; padding: 8px; font-weight: bold; font-size: 13px; width:15px;">
+                                 ${formatQuantity(item.quantity)}
+                            </td>
+                            <td style="text-align: right; padding: 8px; font-weight: bold; width:80px;">
+                                ${item.name} ${changeLabel}${noteText}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                <!DOCTYPE html>
+                <html dir="rtl" lang="ar">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${printerName}</title>
+                    <style>
+                        @media print {
+                            @page { size: 80mm auto; margin: 0; }
+                            body { font-family: 'Tahoma', sans-serif; margin: 0; padding: 0; direction: rtl; width: 72mm; }
+                        }
+                        body { font-family: 'Tahoma', sans-serif; margin: 0; padding: 0; direction: rtl; text-align: center; font-size: 11px; }
+                        * { box-sizing: border-box; }
+                        .invoice-page { padding: 10mm 4mm 5px 4mm; width: 100%; }
+                        .header-black { font-size: 15px; font-weight: 900; border: 2px solid #000; padding: 3px; margin-bottom: 4px; border-radius: 10px;}
+                        .info-box { border: 2px solid #000; border-radius: 8px; padding: 3px; margin-bottom: 3px; font-weight: bold; font-size: 12px; }
+                        .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-weight: bold; }
+                        th { border-bottom: 2px solid #000; font-weight: bold; padding: 2px; text-align: right; }
+                        tr { border-bottom: 1px dashed #ccc; }
+                        .footer-line { border-top: 2px solid #000; padding-top: 5px; font-weight: bold; font-size: 15px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="invoice-page">
+                        <div class="header-black">*${orderData.isUpdate ? 'ØªØ§Ø¨Ø¹ ØµØ§Ù„Ø©' : 'ØµØ§Ù„Ø©'} - Ø· ${orderData.tableNumber || ''}*</div>
+                        <div class="header-black"> *${orderData.location + ''}* </div>
+                        <div class="info-box">
+                            <div class="info-row">
+                                <span>ÙØ§ØªÙˆØ±Ø©: </span>
+                                <span>#${orderData.tableNumber || '--'}</span>
+                            </div>
+                            <div class="info-row">
+                                <span>Ø§Ù„ØªØ§Ø±ÙŠØ®:</span>
+                                <span>${date}</span>
+                                <span>Ø§Ù„ÙˆÙ‚Øª:</span>
+                                <span>${time}</span>
+                            </div>
+                        </div>
+                        <div style="border-top: 2px solid #000; margin-bottom: 10px;"></div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%; text-align: center;">Ø§Ù„ÙƒÙ…ÙŠØ©</th>
+                                    <th style="width: 80%; text-align: right;">Ø§Ù„ØµÙ†Ù</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHTML}</tbody>
+                        </table>
+                        ${!orderData.isUpdate ? `<div style="margin-top: 5px; font-size: 14px; font-weight: bold; color: #000; border: 1px solid #000;border-radius: 9px; padding: 2px;">Ø·Ù„Ø¨ ØªØ¬Ù‡ÙŠØ² - ØºÙŠØ± Ù…Ø³Ø¯Ø¯</div>` : `<div style="margin-top: 5px; font-size: 14px; font-weight: bold; color: #000; border: 1px solid #000;border-radius: 9px; padding: 2px;">ðŸš¨ ØªØ§Ø¨Ø¹ Ø¹Ù„Ù‰ Ø·Ù„Ø¨ ØµØ§Ù„Ø©</div>`}
+                    </div>
+                </body>
+                </html>
+                `;
+            }
+
+            // Ø¥Ø±Ø³Ø§Ù„ ÙƒÙ„ Ù…Ø¬Ù…ÙˆØ¹Ø© Ù„Ù„Ø¨Ø±Ù†ØªØ± Ø§Ù„Ù…Ø­Ø¯Ø¯ Ù„Ù‡Ø§
+            for (const [pName, items] of Object.entries(printerGroups)) {
+                if (!items || items.length === 0) continue;
+                if (!pName || pName.toLowerCase().includes('fax')) {
+                    console.warn('[KitchenPrint] ØªÙ… ØªØ®Ø·ÙŠ Ø·Ø§Ø¨Ø¹Ø© Ø§Ù„ÙØ§ÙƒØ³.');
+                    continue;
+                }
+                const htmlContent = buildHtmlForPrinter(items, pName);
+
+                if (typeof sendToPrintServer === 'function') {
+                    const sent = await sendToPrintServer(pName, htmlContent, { 
+                        action: 'requestAction:kitchen',
+                        targetPrinter: pName,
+                        skipRouter: true
+                    });
+                    if (sent) continue;
+                }
+
+                // Fallback to hidden iframe
+                const printFrame = document.createElement('iframe');
+                printFrame.style.display = 'none';
+                printFrame.style.visibility = 'hidden';
+                document.body.appendChild(printFrame);
+
+                const printDoc = printFrame.contentDocument || printFrame.contentWindow.document;
+                printDoc.open();
+                printDoc.write(htmlContent);
+                printDoc.close();
+
+                await new Promise(resolve => {
+                    printFrame.onload = () => {
+                        try {
+                            printFrame.contentWindow.focus();
+                            printFrame.contentWindow.print();
+                            setTimeout(() => {
+                                if (document.body.contains(printFrame)) document.body.removeChild(printFrame);
+                                resolve();
+                            }, 500);
+                        } catch (e) {
+                            console.error("Print error:", e);
+                            resolve();
+                        }
+                    };
+                    setTimeout(resolve, 1000);
+                });
+            }
+        }
+
+        function clearCurrentOrder(shouldRevertInventroy = true) {
+            // Revert inventory if there was a pending hall order and we are NOT just shifting context (like after send-to-kitchen)
+            if (shouldRevertInventroy && window.initialHallOrderItems && window.initialHallOrderItems.length > 0) {
+                if (typeof revertInventoryStock === 'function') {
+                    const itemsToRevert = window.initialHallOrderItems.map(item => ({
+                        name: item.name,
+                        qty: parseFloat(item.quantity) || parseFloat(item.qty) || 0,
+                        label: item.label || ''
+                    }));
+                    revertInventoryStock(itemsToRevert);
+                }
+            }
+            // Always clear initial items after clearing order
+            window.initialHallOrderItems = [];
+
+            // Clear the invoice table
+            const table = document.getElementById('data-table');
+            const tbody = table.getElementsByTagName('tbody')[0];
+            if (tbody) tbody.innerHTML = '';
+
+            // Reset totals
+            const totalS = document.getElementById('totalSandwiches');
+            if (totalS) totalS.textContent = '0';
+            const totalA = document.getElementById('totalAmountt');
+            if (totalA) totalA.textContent = '00.00';
+            const deliveryF = document.getElementById('deliveryFee');
+            if (deliveryF) deliveryF.textContent = '0';
+            const discountA = document.getElementById('discountAmount');
+            if (discountA) discountA.textContent = '0.00';
+
+            if (typeof updateTotals === 'function') updateTotals();
+        }
+
+             
+
+function checkTableOrder() {
+    const tableData = localStorage.getItem('selected_table');
+    const nextInvoiceNumber = typeof getNextInvoiceNumber === 'function' ? getNextInvoiceNumber() : '';
+
+    if (tableData) {
+        currentTableInfo = JSON.parse(tableData);
+
+        // Wait a bit for DOM to be ready
+        setTimeout(() => {
+            if (currentTableInfo.type === 'hall') {
+                // Update global sale type for consistency with script.js
+                currentSaleType = `ØµØ§Ù„Ø© - Ø·Ø§ÙˆÙ„Ø© ${currentTableInfo.tableNumber}`;
+
+                // Use the global updateOrderHeader to sync the UI
+                if (typeof updateOrderHeader === 'function') {
+                    updateOrderHeader();
+                }
+            }
+        }, 100);
+
+        // Load pending order if exists
+        loadPendingTableOrder();
+    }
+}
+
+function loadPendingTableOrder() {
+    if (!currentTableInfo) return;
+
+    const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+    const existingOrder = pendingOrders.find(order => order.tableId === currentTableInfo.tableId);
+
+    if (existingOrder && existingOrder.items && existingOrder.items.length > 0) {
+        console.log('Loading pending order for table:', existingOrder.tableNumber);
+
+        // Clear existing items first
+        clearCurrentOrder();
+
+        // Add items back using addRow function
+        // Add items back using restoreDraftRow or addRow
+        existingOrder.items.forEach(item => {
+            if (typeof restoreDraftRow === 'function') {
+                restoreDraftRow({
+                    itemName: item.name,
+                    price: parseFloat(item.price),
+                    quantity: parseInt(item.quantity) || 1,
+                    itemDiscount: parseFloat(item.discount || 0),
+                    note: item.note || ''
+                });
+                // Mark last row as old/pending
+                const rows = document.querySelectorAll("#data-table tbody tr");
+                const lastRow = rows[rows.length - 1];
+                if (lastRow) lastRow.setAttribute('data-is-pending', 'true');
+            } else if (typeof addRow === 'function') {
+                selectedQuantity = item.quantity;
+                addRow(item.name, parseFloat(item.price));
+                const rows = document.querySelectorAll("#data-table tbody tr");
+                const lastRow = rows[rows.length - 1];
+                if (lastRow) {
+                    lastRow.setAttribute('data-is-pending', 'true');
+                    if (item.note) lastRow.setAttribute('data-note', item.note);
+                }
+            }
+        });
+
+        // Reset selectedQuantity
+        selectedQuantity = '';
+
+        // Update totals
+        if (typeof updateTotals === 'function') {
+            updateTotals();
+        }
+    }
+}
+
+        // Note: The main database pull is handled in script.js in a non-blocking way.
+
+        window.addEventListener('db-updated', () => {
+            console.log("â™»ï¸ Auto-refreshing sales screen data...");
+            // Use the actual function names defined in script.js
+            if (typeof renderProductsFromStorage === 'function') renderProductsFromStorage();
+            if (typeof renderIndexCategories === 'function') renderIndexCategories();
+        });
+// Ø§Ù„Ø§Ø³ØªÙ…Ø§Ø¹ Ù„Ø­Ø¯Ø« Ø§Ù„ØªØ­Ø¯ÙŠØ« Ù„Ù„ØªØ£ÙƒØ¯ Ù…Ù† ØªÙØ¹ÙŠÙ„ Ø§Ù„ØªÙ†Ø³ÙŠÙ‚ ÙˆØ§Ù„Ù…Ù†Ø¹ Ù…Ø¨Ø§Ø´Ø±Ø©
+window.addEventListener('storage', function(e) {
+    if (e.key === 'stopped_products' || !e.key) {
+        // Ø¥Ø¹Ø§Ø¯Ø© ØªØ­Ù…ÙŠÙ„/ØªÙ†Ø´ÙŠØ· Ø¹Ø±Ø¶ Ø§Ù„Ø£ØµÙ†Ø§Ù ÙÙŠ Ø´Ø§Ø´Ø© Ø§Ù„ÙƒØ§Ø´ÙŠØ±
+        if (typeof loadProducts === 'function') {
+            loadProducts();
+        } else if (typeof renderProductsGrid === 'function' && window.currentProducts) {
+            renderProductsGrid(window.currentProducts);
+        }
+    }
+});
+
+// ==========================================
+// Ù†Ø¸Ø§Ù… Ø¥Ø´Ø¹Ø§Ø±Ø§Øª Ø§Ù„Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ø£ÙˆÙ†Ù„Ø§ÙŠÙ† ÙÙŠ Ø´Ø§Ø´Ø© Ø§Ù„ÙƒØ§Ø´ÙŠØ±
+// ==========================================
+ 
+function clearOnlineBanner() {
+    const banner = document.getElementById('onlineOrderBanner');
+    if (banner) banner.remove();
+    localStorage.removeItem('pos_online_order_num');
+    localStorage.removeItem('pos_online_customer');
+    localStorage.removeItem('pos_online_phone');
+    localStorage.removeItem('pos_online_note');
+}
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 إدارة المصاريف</title>
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="protection.js"></script>
+    <script src="add.js"></script>
+    <script src="permissions.js"></script>
+    <script src="auth-check.js"></script>
+    <link rel="stylesheet" href="thermal_print.css">
+    <link rel="stylesheet" href="icons.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <style>
+        :root {
+            --glass-bg: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --indigo-grad: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+
+        .theme-classic,
+        .theme-light3d2025 {
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --input-bg: #fff;
+        }
+
+        body.theme-classic,
+        body.theme-light3d2025 {
+            background: var(--main-bg);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a, #020617);
+            min-height: 100vh;
+            
+            color: var(--text-main);
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            margin: 0 auto;
+            padding: 10px;
+            border-radius: 30px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+ 
+        .header {
+            text-align: center;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--indigo-grad);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--indigo-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            padding: 5px;
+            justify-content: space-between;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            text-align: right;
+            position: relative;
+            transition: 0.4s ease;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-card .icon {
+            font-size: 2rem;
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            opacity: 0.15;
+            color: var(--accent-primary);
+        }
+
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: 950;
+            color: rgb(58, 255, 255);
+            margin-bottom: 5px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card .label {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 20px;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 10px;
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+        }
+
+        .glass-panel h2 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--indigo-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--text-muted);
+            padding-right: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea,
+        .filter-section select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            border: 2px solid var(--glass-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 700;
+            outline: none;
+            transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .filter-section select:focus {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.05);
+            box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: 900;
+            font-size: 1.1rem;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--indigo-grad);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            margin-top: 10px;
+            color: var(--text-main);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            margin-top: 15px;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .table-container {
+            max-height: 420px;
+            overflow-y: auto;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) transparent;
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 10px;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.95);
+            /* Ensure header is opaque during scroll */
+        }
+
+        .theme-classic th,
+        .theme-light3d2025 th {
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: right;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 15px;
+            color: var(--accent-primary);
+            font-weight: 900;
+            font-size: 0.95rem;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--glass-border);
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .category-badge {
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            display: inline-block;
+        }
+
+        .badge-salary {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+        }
+
+        .badge-rent {
+            background: rgba(251, 146, 60, 0.15);
+            color: #fb923c;
+        }
+
+        .badge-utilities {
+            background: rgba(52, 211, 153, 0.15);
+            color: #34d399;
+        }
+
+        .badge-supplies {
+            background: rgba(244, 114, 182, 0.15);
+            color: #f472b6;
+        }
+
+        .badge-maintenance {
+            background: rgba(167, 139, 250, 0.15);
+            color: #a78bfa;
+        }
+
+        .badge-other {
+            background: rgba(148, 163, 184, 0.15);
+            color: #94a3ba;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .mini-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.1rem;
+        }
+
+        .btn-edit {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .mini-btn:hover {
+            transform: scale(1.15) rotate(5deg);
+            filter: brightness(1.2);
+        }
+
+        .empty-state {
+            padding: 80px 40px;
+            text-align: center;
+            opacity: 0.5;
+        }
+
+        .empty-state i {
+            font-size: 4.5rem;
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 55px;
+            height: 55px;
+            border-radius: 18px;
+            background: var(--indigo-grad);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-10px) scale(1.15) rotate(-15deg);
+            box-shadow: 0 25px 55px rgba(99, 102, 241, 0.5);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1420px;
+            padding: 8px;
+        }
+
+        .header {
+            padding: 14px 12px;
+            margin-bottom: 14px;
+            border-radius: 26px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .stats-grid {
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            padding: 8px 14px;
+            border-radius: 18px;
+        }
+
+        .stat-card .number {
+            font-size: 1.45rem;
+            margin-bottom: 0;
+        }
+
+        .stat-card .label {
+            font-size: 1.15rem;
+        }
+
+        .main-content {
+            gap: 14px;
+        }
+
+        .glass-panel {
+            padding: 16px;
+            border-radius: 22px;
+        }
+
+        .glass-panel h2 {
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+            gap: 9px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            gap: 8px;
+            margin-bottom: 7px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea,
+        .filter-section select {
+            padding: 9px 12px;
+            border-radius: 11px;
+            font-size: 0.92rem;
+        }
+
+        .btn {
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover,
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+        }
+
+        .table-container {
+            max-height: 360px;
+            border-radius: 15px;
+        }
+
+        th,
+        td {
+            padding: 9px 11px;
+            font-size: 0.88rem;
+        }
+
+        .empty-state {
+            padding: 42px 24px;
+        }
+
+        .empty-state i {
+            font-size: 3.2rem;
+            margin-bottom: 14px;
+        }
+
+        .mini-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                max-height: 320px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 8px 5px;
+            }
+
+            .container {
+                width: 100%;
+                padding: 5px;
+            }
+
+            .header h1 {
+                font-size: 1.25rem;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 8px 10px;
+            }
+
+            .stat-card .label {
+                font-size: 0.9rem;
+            }
+
+            .stat-card .number {
+                font-size: 1.15rem;
+            }
+
+            .glass-panel,
+            .table-card {
+                padding: 12px !important;
+            }
+        }
+
+        /* Printing Styles Override */
+        @media print {
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+            }
+
+            .back-btn,
+            .form-card,
+            .btn-ghost,
+            .action-btns,
+            .filter-section,
+            .theme-toggle-btn {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .table-card {
+                box-shadow: none;
+                border: 1px solid #eee;
+                background: white;
+                backdrop-filter: none;
+
+            }
+
+            .stat-card {
+                box-shadow: none;
+                border: 1px solid #eee;
+                background: white;
+                backdrop-filter: none;
+            }
+
+            th {
+                color: black !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-money-bill-wave"></i> إدارة المصاريف</h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="label">إجمالي المصاريف</div>
+                <div class="number" id="totalExpenses">0.00 ج.م</div>
+            </div>
+            <div class="stat-card count">
+                <div class="label">عدد المصاريف</div>
+                <div class="number" id="expenseCount">0</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="glass-panel">
+                <h2><i class="fas fa-plus-circle"></i> <span id="formTitle">إضافة مصروف جديد</span></h2>
+
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> نوع المصروف</label>
+                        <select id="expenseCategory" required>
+                            <option value="">-- اختر النوع --</option>
+                            <option value="salary">رواتب</option>
+                            <option value="rent">إيجار</option>
+                            <option value="utilities">فواتير (كهرباء، مياه، غاز)</option>
+                            <option value="supplies">مستلزمات ومواد خام</option>
+                            <option value="maintenance">صيانة</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> المبلغ (ج.م)</label>
+                        <input type="number" id="expenseAmount" step="0.01" min="0" placeholder="أدخل المبلغ" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-align-right"></i> الوصف</label>
+                        <textarea id="expenseDescription" placeholder="وصف تفصيلي للمصروف..." required></textarea>
+                    </div>
+                   
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        <span id="submitBtnText">حفظ المصروف</span>
+                    </button>
+                     
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                        <i class="fas fa-times"></i>
+                        إلغاء
+                    </button>
+                     
+                </form>
+            </div>
+
+            <div class="glass-panel table-card" style="padding: 15px;">
+                <h2 style="justify-content: space-between;">
+                    <span><i class="fas fa-list"></i> سجل المصاريف</span>
+
+                </h2>
+
+                <div class="filter-section">
+                    <select id="filterCategory" onchange="filterExpenses()">
+                        <option value="all">جميع الأنواع</option>
+                        <option value="salary">رواتب</option>
+                        <option value="rent">إيجار</option>
+                        <option value="utilities">فواتير</option>
+                        <option value="supplies">مستلزمات</option>
+                        <option value="maintenance">صيانة</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary" style="background-color: #00caee;"
+                        onclick="printExpenses()" data-print-route="printExpenses">
+                        طباعة التقرير
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>النوع</th>
+                                <th>الوصف</th>
+                                <th>المبلغ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesTableBody">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>لا توجد مصاريف مسجلة</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+           
+
+
+            <script src="script.js"></script>
+            <script>
+                let editingIndex = -1;
+
+                const categoryNames = {
+                    'salary': 'رواتب',
+                    'rent': 'إيجار',
+                    'utilities': 'فواتير',
+                    'supplies': 'مستلزمات',
+                    'maintenance': 'صيانة',
+                    'other': 'أخرى'
+                };
+
+                function loadExpenses() {
+                    const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+                    displayExpenses(expenses);
+                    updateStats(expenses);
+                }
+
+                function displayExpenses(expenses) {
+                    const tbody = document.getElementById('expensesTableBody');
+
+                    if (expenses.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد مصاريف مسجلة</p></td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = '';
+                    expenses.reverse().forEach((expense, index) => {
+                        const row = tbody.insertRow();
+                        const actualIndex = expenses.length - 1 - index;
+                        row.innerHTML = `
+                    <td style="opacity: 0.6; font-family: monospace;">#${expenses.length - index}</td>
+                    <td><span class="category-badge badge-${expense.category}">${categoryNames[expense.category]}</span></td>
+                    <td style="text-align: right; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${expense.description}">${expense.description}</td>
+                    <td><strong style="color: var(--accent-primary); font-size: 1.1rem;">${parseFloat(expense.amount).toFixed(2)}</strong> <small style="opacity:0.7">ج.م</small></td>
+                    <td>
+                        <div class="action-btns">
+                            <div class="mini-btn btn-edit" onclick="editExpense(${actualIndex})" title="تعديل">
+                                <i class="fas fa-pen"></i>
+                            </div>
+                            <div class="mini-btn btn-delete" onclick="deleteExpense(${actualIndex})" title="حذف">
+                                <i class="fas fa-trash"></i>
+                            </div>
+                        </div>
+                    </td>
+                `;
+                    });
+                }
+
+                function updateStats(expenses) {
+                    const total = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount), 0);
+                    document.getElementById('totalExpenses').textContent = total.toFixed(2);
+                    document.getElementById('expenseCount').textContent = expenses.length;
+                }
+
+                document.getElementById('expenseForm').addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const expense = {
+                        category: document.getElementById('expenseCategory').value,
+                        amount: document.getElementById('expenseAmount').value,
+                        description: document.getElementById('expenseDescription').value,
+                        timestamp: new Date().toISOString()
+                    };
+
+                    const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+                    if (editingIndex === -1) {
+                        expenses.push(expense);
+                    } else {
+                        expenses[editingIndex] = expense;
+                        editingIndex = -1;
+                    }
+
+                    localStorage.setItem('expenses', JSON.stringify(expenses));
+
+                    if (window.DB) {
+                        const success = await DB.push('expenses', expenses).catch(err => {
+                            console.error("Database Save Failed:", err);
+                            return false;
+                        });
+
+                        if (success) {
+                            showPremiumAlert('✅ تم حفظ المصروف بنجاح!', 'success');
+                        } else {
+                        }
+                    }
+
+                    resetForm();
+                    loadExpenses();
+                });
+
+                function editExpense(index) {
+                    const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+                    const expense = expenses[index];
+
+                    document.getElementById('expenseCategory').value = expense.category;
+                    document.getElementById('expenseAmount').value = expense.amount;
+                    document.getElementById('expenseDescription').value = expense.description;
+
+                    editingIndex = index;
+                    document.getElementById('formTitle').textContent = 'تعديل المصروف';
+                    document.getElementById('submitBtnText').textContent = 'تحديث المصروف';
+                }
+
+                async function deleteExpense(index) {
+                    const confirmed = await showPremiumConfirm('تأكيد الحذف', 'هل أنت متأكد من حذف هذا المصروف؟ سيتم إزالته نهائياً من السجل.');
+                    if (confirmed) {
+                        const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+                        expenses.splice(index, 1);
+                        localStorage.setItem('expenses', JSON.stringify(expenses));
+
+                        if (window.DB) await DB.push('expenses', expenses).catch(err => console.error("Database Save Failed:", err));
+
+                        showPremiumAlert('✅ تم حذف المصروف بنجاح!', 'success');
+                        loadExpenses();
+                    }
+                }
+
+                function resetForm() {
+                    document.getElementById('expenseForm').reset();
+                    editingIndex = -1;
+                    document.getElementById('formTitle').textContent = 'إضافة مصروف جديد';
+                    document.getElementById('submitBtnText').textContent = 'حفظ المصروف';
+                }
+
+                function filterExpenses() {
+                    const category = document.getElementById('filterCategory').value;
+                    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+                    if (category !== 'all') {
+                        expenses = expenses.filter(exp => exp.category === category);
+                    }
+
+                    displayExpenses(expenses);
+                    updateStats(expenses);
+                }
+
+                function printExpenses() {
+                    const category = document.getElementById('filterCategory').value;
+                    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+                    if (category !== 'all') {
+                        expenses = expenses.filter(exp => exp.category === category);
+                    }
+
+                    if (expenses.length === 0) {
+                        alert('⚠️ لا توجد مصاريف للطباعة لهذا النوع');
+                        return;
+                    }
+
+                    const total = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount), 0);
+
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+                    document.body.appendChild(iframe);
+
+                    let printContent = '<html><head><title>تقرير المصاريف</title>';
+                    printContent += '<style>';
+                    printContent += '@page { size: 80mm auto; margin:0; }';
+                    printContent += 'body { font-family: Arial; direction: rtl; width: 98%; margin-top: 10px; font-size: 12px; }';
+                    printContent += 'h2 { text-align: center; font-size: 20px;font-weight: bold; border-radius:10px;background-color: #f0f0f0;  margin: 0px; border: 2px solid #000; padding-bottom: 5px; }';
+                    printContent += 'table { width: 98%; border-collapse: collapse; border-radius:10px; font-size: 17px; }';
+                    printContent += 'th, td { padding: 0px; border-bottom: 1px dashed #000; text-align: center; }';
+                    printContent += 'th { font-weight: bold; font-size: 17px; border-radius:10px;  border: 2px solid #000; background-color: #f0f0f0; }';
+                    printContent += '.total { font-size: 17px; font-weight: bold; text-align: center; margin-top: 10px; border-top: 2px solid #000; padding-top: 5px; }';
+                    printContent += '</style></head><body>';
+
+                    const categoryText = category === 'all' ? '' : ` (${categoryNames[category]})`;
+                    printContent += `<h2>تقرير المصاريف${categoryText}</h2>`;
+                    printContent += '<p style="text-align:center; font-size:16px;">التاريخ: ' + new Date().toLocaleDateString('ar-EG') + '</p>';
+
+                    printContent += '<table><thead><tr>';
+                    printContent += '<th>#</th><th>الوصــــــــــــــــــــــــــــــف</th><th>المبلغ</th>';
+                    printContent += '</tr></thead><tbody>';
+
+                    expenses.forEach((exp, index) => {
+                        printContent += '<tr>';
+                        printContent += '<td style="width:5%;  word-break: break-word;text-align: right;overflow-wrap: anywhere;box-sizing: border-box; border: 1px solid #000;">' + (index + 1) + '</td>';
+                        printContent += '<td style="text-align:right; width:60%; word-break: break-word;text-align: right;overflow-wrap: anywhere;box-sizing: border-box; border: 1px solid #000;">' + exp.description + '</td>';
+                        printContent += '<td style="width:20%;  word-break: break-word;text-align: left;overflow-wrap: anywhere;box-sizing: border-box; border: 1px solid #000;">' + parseFloat(exp.amount).toFixed() + '</td>';
+                        printContent += '</tr>';
+                    });
+
+                    printContent += '</tbody></table>';
+                    printContent += '<div class="total">الإجمالي: ' + total.toFixed() + ' ج.م</div>';
+                    printContent += '</body></html>';
+
+                    try {
+                        sessionStorage.setItem('printRoutingAction', JSON.stringify({ file: 'expenses.html', action: 'printExpenses', ts: Date.now() }));
+                    } catch(e) {}
+
+                    if (window.PrintRouter && typeof window.PrintRouter.print === 'function') {
+                        window.PrintRouter.print(printContent, { file: 'expenses.html', action: 'printExpenses', title: 'تقرير المصاريف' });
+                        return;
+                    }
+
+                    iframe.contentDocument.write(printContent);
+                    iframe.contentDocument.close();
+
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+
+                    setTimeout(() => {
+                        document.body.removeChild(iframe);
+                    }, 10);
+                }
+
+                window.addEventListener('DOMContentLoaded', async () => {
+                    if (typeof initPagePermission === 'function') {
+                        initPagePermission('expenses');
+                    }
+                    if (window.DB) {
+                        await DB.migrateInitial();
+                        await DB.pull();
+                    }
+                    loadExpenses();
+                });
+
+                window.addEventListener('db-updated', () => {
+                    console.log("♻️ Auto-refreshing expenses page data...");
+                    loadExpenses();
+                });
+            </script>
+</body>
+
+</html>

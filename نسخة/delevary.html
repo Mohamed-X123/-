@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل الفواتير على السائقين</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 97%;
+            margin: 10px auto;
+            height: 100%;
+             background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 700;
+             background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+         }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+             align-items: center;
+            background: var(--glass-bg);
+             border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 10px;
+        }
+
+        .controls label {
+            font-weight: 700;
+            font-size: 1.1rem;
+
+        }
+
+        select {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        select:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+
+        select option {
+            background: #1e1b4b;
+            color: white;
+        }
+
+        .btn-assign {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-assign:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Modern Table Style */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--accent-primary);
+             font-weight: 700;
+         }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+             transition: all 0.2s;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+         }
+
+        tr.selected td {
+            background: rgba(99, 102, 241, 0.1);
+            color: rgb(5, 202, 209);
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--accent-primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            font-size: 1.4rem;
+             height: 350px;
+            background: var(--glass-bg);
+            border-radius: 20px;
+        }
+
+        /* Back Button - Glass Icon */
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--accent-primary, #6366f1);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: var(--text-primary, white);
+            font-size: 2rem;
+        }
+
+table td {
+                 border-bottom: 3px solid var(--input-border);
+                 font-weight: bold;
+                 font-size: 17px;
+                 
+             }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-assign {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+ 
+ 
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1><i class="fa-solid fa-truck-ramp-box"></i> تحميل الفواتير على السائقين</h1>
+
+        <div class="controls">
+            <label><i class="fa-solid fa-user-tie"></i> اختر السائق:</label>
+            <select id="driverSelect">
+                <option value="">-- اختر سائق --</option>
+            </select>
+            <button class="btn-assign" onclick="assignToDriver()" data-print-route="assignToDriver">
+                <i class="fa-solid fa-check-double"></i> تحميل المحددة على السائق
+            </button>
+        </div>
+
+        <div id="invoicesArea">
+         </div>
+    </div>
+
+    
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let selectedInvoices = [];
+
+        async function initPage() {
+            if (window.DB) {
+                try { await DB.pull('invoices', true); } catch(e) {}
+            }
+            loadDrivers();
+            loadInvoices();
+        }
+
+        function loadDrivers() {
+            const drivers = JSON.parse(localStorage.getItem('drivers')) || [];
+            const select = document.getElementById('driverSelect');
+            if (!select) return;
+            const currentSelected = select.value;
+            select.innerHTML = '<option value="">-- اختر سائق --</option>';
+            drivers.forEach(driver => {
+                const option = document.createElement('option');
+                option.value = driver.name;
+                option.textContent = driver.name;
+                if (currentSelected && driver.name === currentSelected) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+            if (currentSelected) {
+                select.value = currentSelected;
+            }
+        }
+
+        function loadInvoices() {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const clients = JSON.parse(localStorage.getItem('clients')) || [];
+            const unassigned = invoices.filter(inv => {
+                const typeStr = String(inv.saleType || '').trim();
+                const isDelivery = typeStr.includes('توصيل') || typeStr.includes('دليفري') || typeStr.includes('ديليفري') || typeStr.toLowerCase().includes('delivery');
+                const driverStr = String(inv.driver || '').trim();
+                const noDriver = !driverStr || driverStr === 'null' || driverStr === 'غير محدد' || driverStr === 'undefined';
+                const notDeleted = inv.status !== 'deleted';
+                return isDelivery && noDriver && notDeleted;
+            });
+            const area = document.getElementById('invoicesArea');
+
+            if (unassigned.length === 0) {
+                selectedInvoices = [];
+                area.innerHTML = '<div class="empty-state"><i class="fa-solid fa-circle-check" style="font-size: 3rem; color: #10b981; margin-bottom: 20px; display: block;"></i> لا توجد فواتير توصيل </div>';
+                return;
+            }
+
+            // احتفاظ بالتحديدات الحالية فقط إذا كانت الفاتورة ما زالت في القائمة
+            const unassignedKeys = unassigned.map(inv => String(inv.number != null ? inv.number : inv.id));
+            selectedInvoices = selectedInvoices.map(String).filter(id => unassignedKeys.includes(id));
+
+            const allSelected = unassigned.length > 0 && unassignedKeys.every(k => selectedInvoices.includes(k));
+
+            let html = '<div class="table-container"><table><thead><tr>';
+            html += `<th style="width: 50px;"><input type="checkbox" class="checkbox" ${allSelected ? 'checked' : ''} onclick="toggleAll(this)"></th>`;
+            html += '<th> الفاتورة</th>';
+            html += '<th>العميل</th>';
+            html += '<th>الهاتف</th>';
+            html += '<th>العنوان</th>';
+            html += '<th>الإجمالي</th>';
+            html += '</tr></thead><tbody>';
+
+            unassigned.forEach(inv => {
+                const phoneKey = inv.client?.phone || inv.clientPhone || '';
+                const currentClient = clients.find(c => c.phone && phoneKey && c.phone.toString() === phoneKey.toString());
+
+                const clientName = currentClient?.name || inv.client?.name || inv.clientName || '---';
+                const clientPhone = currentClient?.phone || inv.client?.phone || inv.clientPhone || '---';
+                const clientAddress = currentClient?.address || inv.client?.address || inv.clientAddress || '---';
+                const total = (Number(inv.total) || 0).toFixed(2);
+                const invNum = inv.invoiceNumber || inv.number || inv.id || 'N/A';
+                const rowKey = String(inv.number != null ? inv.number : inv.id);
+                const isSelected = selectedInvoices.includes(rowKey);
+
+                html += `<tr onclick="toggleRow(this, '${rowKey}')" class="${isSelected ? 'selected' : ''}" style="cursor: pointer;">`;
+                html += `<td><input type="checkbox" class="checkbox" data-invoice="${rowKey}" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleInvoice('${rowKey}')"></td>`;
+                html += `<td><strong>#${invNum}</strong></td>`;
+                html += `<td><strong>${clientName}</strong></td>`;
+                html += `<td><strong>${clientPhone}</strong></td>`;
+                html += `<td><strong>${clientAddress}</strong></td>`;
+                html += `<td><strong>${total} ج.م</strong></td>`;
+                html += `</tr>`;
+            });
+
+            html += '</tbody></table></div>';
+            area.innerHTML = html;
+        }
+
+        function toggleAll(headerCheckbox) {
+            const checkboxes = document.querySelectorAll('input[data-invoice]');
+            const rows = document.querySelectorAll('tbody tr');
+            selectedInvoices = [];
+            checkboxes.forEach((cb, index) => {
+                cb.checked = headerCheckbox.checked;
+                const invId = String(cb.dataset.invoice);
+                if (headerCheckbox.checked) {
+                    if (rows[index]) rows[index].classList.add('selected');
+                    if (!selectedInvoices.includes(invId)) {
+                        selectedInvoices.push(invId);
+                    }
+                } else {
+                    if (rows[index]) rows[index].classList.remove('selected');
+                }
+            });
+        }
+
+        function toggleRow(row, invoiceNum) {
+            const checkbox = row.querySelector('input[data-invoice]');
+            if (!checkbox) return;
+            checkbox.checked = !checkbox.checked;
+            toggleInvoice(invoiceNum);
+        }
+
+        function toggleInvoice(invoiceNum) {
+            const strId = String(invoiceNum);
+            const checkbox = document.querySelector(`input[data-invoice="${strId}"]`);
+            if (!checkbox) return;
+            const row = checkbox.closest('tr');
+            if (checkbox.checked) {
+                if (row) row.classList.add('selected');
+                if (!selectedInvoices.includes(strId)) {
+                    selectedInvoices.push(strId);
+                }
+            } else {
+                if (row) row.classList.remove('selected');
+                selectedInvoices = selectedInvoices.filter(id => id !== strId);
+            }
+
+            // تحديث حالة مربع تحديد الكل في رأس الجدول
+            const headerCheckbox = document.querySelector('thead input.checkbox');
+            const allCheckboxes = document.querySelectorAll('tbody input[data-invoice]');
+            if (headerCheckbox && allCheckboxes.length > 0) {
+                headerCheckbox.checked = Array.from(allCheckboxes).every(cb => cb.checked);
+            }
+        }
+
+        async function assignToDriver() {
+    try {
+        const driverName = document.getElementById('driverSelect').value;
+        if (!driverName) {
+            showPremiumAlert('⚠️ يرجى اختيار سائق أولاً', 'warning');
+            return;
+        }
+        if (selectedInvoices.length === 0) {
+            showPremiumAlert('⚠️ يرجى تحديد فاتورة واحدة على الأقل', 'warning');
+            return;
+        }
+
+        // إظهار حالة التحميل على الزر
+        const assignBtn = document.querySelector('.btn-assign');
+        const originalBtnHtml = assignBtn.innerHTML;
+        assignBtn.disabled = true;
+        assignBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...';
+
+        // سحب أحدث فواتير من السيرفر أولاً لضمان عدم تضارب البيانات
+        if (window.DB && typeof DB.pull === 'function') {
+            await DB.pull();
+        }
+
+        const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        let count = 0;
+
+        selectedInvoices.forEach(invNum => {
+            // البحث عن الفاتورة ومطابقة المعرفات بشكل مرن وصحيح
+            const inv = invoices.find(i =>
+                (i.number != null && i.number.toString() === invNum.toString()) ||
+                (i.invoiceNumber != null && i.invoiceNumber.toString() === invNum.toString()) ||
+                (i.id != null && i.id.toString() === invNum.toString())
+            );
+
+            if (inv) {
+                // الحـل هنا: حفظ اسم السائق في الحقلين لتتوافق مع شاشة إغلاق اليوم وباقي الشاشات
+                inv.driver = driverName;
+                inv.driverName = driverName; 
+                inv.assignmentTime = new Date().toLocaleString('ar-EG');
+                count++;
+            }
+        });
+
+        if (count > 0) {
+            // حفظ التعديلات محلياً
+            localStorage.setItem('invoices', JSON.stringify(invoices));
+
+            // رفع التعديلات فوراً لقاعدة البيانات المشتركة
+            if (window.DB && typeof DB.push === 'function') {
+                await DB.push('invoices', invoices);
+            }
+
+            // طباعة الفواتير التي تم تحميلها
+            selectedInvoices.forEach(invNum => {
+                const inv = invoices.find(i =>
+                    (i.number != null && i.number.toString() === invNum.toString()) ||
+                    (i.invoiceNumber != null && i.invoiceNumber.toString() === invNum.toString())
+                );
+                if (inv && typeof printInvoiceContent === 'function') {
+                    printInvoiceContent(inv, { file: 'delevary.html', action: 'assignToDriver' });
+                }
+            });
+
+         } else {
+            showPremiumAlert('⚠️ لم يتم العثور على الفواتير المحددة في النظام', 'warning');
+        }
+
+        // إعادة تهيئة الواجهة
+        selectedInvoices = [];
+        assignBtn.disabled = false;
+        assignBtn.innerHTML = originalBtnHtml;
+        loadInvoices();
+
+    } catch (err) {
+        console.error('Assign error:', err);
+        showPremiumAlert('حدث خطأ أثناء التحميل: ' + err.message, 'error');
+
+        const assignBtn = document.querySelector('.btn-assign');
+        if (assignBtn) {
+            assignBtn.disabled = false;
+            assignBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> تحميل المحددة على السائق';
+        }
+    }
+}
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('delevary');
+            }
+            initPage();
+            setInterval(() => {
+                // إذا كان المستخدم محدد فواتير حالياً، لا نقوم بإعادة بناء الجدول حتى لا يقطع تركيزه
+                if (selectedInvoices.length > 0) return;
+
+                if (document.visibilityState === 'visible' && !document.hidden) {
+                    if (window.DB && typeof DB.pull === 'function') {
+                        DB.pull('invoices', true).then(() => {
+                            if (selectedInvoices.length === 0) loadInvoices();
+                        }).catch(() => {});
+                    } else {
+                        loadInvoices();
+                    }
+                }
+            }, 5000);
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'invoices' || e.key === 'drivers') {
+                loadDrivers();
+                if (selectedInvoices.length === 0) loadInvoices();
+            }
+        });
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing delivery assignment data...");
+            loadDrivers();
+            if (selectedInvoices.length === 0) loadInvoices();
+        });
+    </script>
+
+</body>
+
+</html>

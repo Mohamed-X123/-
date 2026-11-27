@@ -1,0 +1,253 @@
+/* ========================================= */
+/* 1. التنسيق العام والخطوط (General & Font) */
+/* ========================================= */
+body {
+    font-family: 'Droid Arabic Kufi', 'Tahoma', sans-serif; 
+    margin: 0;
+    padding: 0;
+    /* خلفية بيضاء مائلة للرمادي لتقليل إجهاد العين */
+    background-color: #f5f8fa; 
+    color: #333;
+    direction: rtl; 
+    text-align: right;
+    display: flex;
+    flex-direction: column; /* لترتيب النموذج ثم الجدول */
+    justify-content: flex-start;
+    align-items: center; 
+    min-height: 100vh;
+    padding-bottom: 50px;
+}
+
+/* ========================================= */
+/* 2. حاوية النموذج (Registration Container) */
+/* ========================================= */
+.registration-container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 16px; 
+    /* ظل خفيف وعميق لإحساس الاحترافية */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 650px; 
+    margin: 40px 20px 20px 20px;
+    border: 1px solid #e0e6ed; 
+}
+
+/* ========================================= */
+/* 3. العنوان والوصف (Header) */
+/* ========================================= */
+header {
+    text-align: center;
+}
+
+header h1 {
+    /* لون أزرق سماوي جذاب للعنوان الرئيسي */
+    color: #007bff; 
+    margin-bottom: 8px;
+    font-size: 2.2em;
+    font-weight: 700;
+}
+/* تنسيق الأيقونة (لإضافة مسافة مناسبة) */
+header h1::before {
+    content: ''; /* يتم إظهار رمز 🛵 في HTML مباشرة */
+    margin-left: 10px;
+    font-size: 1.2em;
+    display: inline-block;
+}
+
+header p {
+    color: #6c757d;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #f0f2f5; 
+    padding-bottom: 15px;
+}
+
+/* ========================================= */
+/* 4. حقول الإدخال والنموذج (Form Inputs) */
+/* ========================================= */
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600; 
+    color: #343a40; 
+    font-size: 1em;
+}
+
+.form-group input[type="text"],
+.form-group input[type="tel"],
+.form-group textarea {
+    width: 100%;
+    padding: 14px; 
+    border: 2px solid #cfd8dc; 
+    border-radius: 10px; 
+    box-sizing: border-box; 
+    transition: all 0.3s ease; 
+    font-size: 1.05em;
+    color: #343a40;
+    background-color: #fcfdfe; 
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.15); 
+    outline: none;
+}
+
+/* ========================================= */
+/* 5. زر الإرسال (Submit Button) */
+/* ========================================= */
+.submit-btn {
+    width: 100%;
+    padding: 16px; 
+    /* لون أخضر احترافي وداكن */
+    background-color: #1abc9c; 
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.2em;
+    font-weight: bold;
+    transition: background-color 0.3s, transform 0.1s;
+    margin-top: 15px;
+    letter-spacing: 1px;
+}
+
+.submit-btn:hover {
+    background-color: #148f77;
+    transform: translateY(-2px); 
+}
+
+/* ========================================= */
+/* 6. قسم العرض والجدول (Display and Table) */
+/* ========================================= */
+
+.display-container {
+    width: 95%;
+    max-width: 1200px;
+    margin: 30px 20px;
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow-x: auto; 
+    border: 1px solid #e0e6ed;
+}
+
+.display-container h2 {
+    color: #007bff;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e0e6ed;
+    padding-bottom: 10px;
+    font-size: 1.6em;
+}
+
+.drivers-table {
+    width: 100%;
+    border-collapse: separate; 
+    border-spacing: 0;
+    text-align: right;
+}
+
+.drivers-table thead th {
+    background-color: #007bff;
+    color: white;
+    font-weight: bold;
+    padding: 15px;
+    text-align: right;
+    border: none;
+}
+
+/* تنسيق خاص لزوايا رأس الجدول */
+.drivers-table thead tr th:first-child {
+    border-top-right-radius: 10px;
+}
+.drivers-table thead tr th:last-child {
+    border-top-left-radius: 10px;
+}
+
+.drivers-table tbody td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e0e6ed;
+    vertical-align: middle;
+}
+
+.drivers-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.drivers-table tbody tr:hover {
+    background-color: #f0f8ff; 
+}
+
+/* تنسيق أزرار الإجراءات */
+.action-btn {
+    padding: 8px 14px;
+    margin-left: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.edit-btn {
+    background-color: #ff9800; /* برتقالي للتعديل */
+    color: white;
+}
+.edit-btn:hover {
+    background-color: #f57c00;
+    transform: scale(1.05);
+}
+
+.delete-btn {
+    background-color: #f44336; /* أحمر داكن للحذف */
+    color: white;
+}
+.delete-btn:hover {
+    background-color: #d32f2f;
+    transform: scale(1.05);
+}
+
+
+/* ========================================= */
+/* 7. الاستجابة (Responsive Design) */
+/* ========================================= */
+
+.form-row {
+    display: flex;
+    gap: 25px; 
+}
+
+.form-row .form-group {
+    flex: 1; 
+}
+
+/* Media Query للأجهزة الصغيرة (مثل الهواتف) */
+@media (max-width: 768px) {
+    
+    .registration-container {
+        margin: 20px 10px;
+        padding: 20px;
+        max-width: 95%;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0; 
+    }
+    
+    /* إخفاء أعمدة معينة في الجدول على الشاشات الصغيرة */
+    .hide-on-mobile {
+        display: none;
+    }
+    .drivers-table th,
+    .drivers-table td {
+        padding: 10px;
+        font-size: 0.9em;
+    }
+}

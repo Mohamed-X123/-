@@ -1,0 +1,31 @@
+# Local POS data and backups
+*.db
+*.db-shm
+*.db-wal
+/alldata.json
+/Maber/
+/control/backups/
+/control/system_data_backup_*.json
+
+# Local runtime and browser files
+/Browser/
+/chrome_profile/
+/dist/
+/RestaurantPOS_Server.exe
+/RestaurantPOS_Server_NEW.exe
+/ngrok.exe
+*.lnk
+*.log
+*.tmp
+*.bak
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+/license-server/data/
+
+# Build output and editor-local files
+/cpp_server/build/
+/cpp_server/build-*/
+.vercel/

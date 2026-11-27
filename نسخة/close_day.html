@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="add.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --accent-danger: #ef4444;
+            --accent-success: #10b981;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            direction: rtl;
+            color: var(--text-main);
+            padding: 40px 20px;
+            overflow: auto;
+            scrollbar-width: none;
+        }
+
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        .container {
+            max-width: 750px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header {
+            padding: 50px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+        }
+ 
+        .header .icon {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.4));
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .warning-card {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 35px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .warning-card:hover {
+            transform: scale(1.02);
+        }
+
+        .warning-card i {
+            font-size: 2.5rem;
+            color: var(--accent-danger);
+            margin-bottom: 15px;
+        }
+
+        .warning-card h3 {
+            color: var(--accent-danger);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .warning-card p {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .stats-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 35px;
+        }
+
+        .stats-panel h3 {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--accent-primary);
+            font-weight: 800;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .stat-value.success {
+            color: var(--accent-success);
+        }
+
+        .stat-value.danger {
+            color: var(--accent-danger);
+        }
+
+        .error-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-danger);
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            display: none;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .error-alert.active {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.4s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-close {
+            background: linear-gradient(135deg, var(--accent-danger), #b91c1c);
+            color: white;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-close:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-close:disabled {
+            opacity: 0.5;
+            filter: grayscale(1);
+            cursor: not-allowed;
+        }
+
+        .success-overlay {
+            position: absolute;
+            inset: 0;
+            background: #0f172a;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+        }
+
+        .success-overlay.active {
+            display: flex;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .success-overlay .icon {
+            font-size: 6rem;
+            color: var(--accent-success);
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 20px var(--accent-success));
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container" id="mainContainer">
+        <div class="header">
+            <div class="icon"><i class="fa-solid fa-lock-open"></i></div>
+            <h1>إغلاق الوردية</h1>
+            <p id="currentDate">جاري تحميل التاريخ...</p>
+        </div>
+
+        <div class="content">
+            <div class="warning-card">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <h3>تحذير هام!</h3>
+                <p>عملية إغلاق اليوم ستقوم بأرشفة جميع الفواتير والمصاريف ومسحها من الجاري تمهيداً لبدء يوم جديد ببيانات نظيفة وترقيم جديد.</p>
+            </div>
+
+            <div class="stats-panel">
+                <h3><i class="fa-solid fa-chart-line"></i> ملخص مبيعات اليوم</h3>
+                <div class="stat-item">
+                    <span class="stat-label">إجمالي عدد الفواتير:</span>
+                    <span class="stat-value" id="totalInvoices">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">إجمالي المبيعات:</span>
+                    <span class="stat-value success" id="totalSales">0.00 ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">إجمالي الخدمات (الصالة):</span>
+                    <span class="stat-value" id="totalScreenService" style="color: #c084fc; font-weight: 800;">0.00 ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">إجمالي الضرائب (الصالة):</span>
+                    <span class="stat-value" id="totalScreenTax" style="color: #38bdf8; font-weight: 800;">0.00 ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">المصاريف:</span>
+                    <span class="stat-value danger" id="totalExpenses">0.00 ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">مبيعات الفيزا:</span>
+                    <span class="stat-value" id="totalVisa" style="color: #60a5fa;">0.00 ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">إجمالي الكاش:</span>
+                    <span class="stat-value" id="totalCash" style="color: #34d399;">0.00 ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">مبيعات التوصيل:</span>
+                    <span class="stat-value" id="deliveryCount">0</span>
+                </div>
+
+                <div class="stat-item" style="border-top: 2px solid rgba(255,255,255,0.1); margin-top: 15px; padding-top: 20px;">
+                    <span class="stat-label" style="font-size: 1.4rem; color: #fff;">صافي التحصيل (كاش):</span>
+                    <span class="stat-value success" id="netProfit" style="font-size: 1.8rem;">0.00 ج.م</span>
+                </div>
+            </div>
+
+            <div class="error-alert" id="errorBox">
+                <i class="fa-solid fa-circle-xmark" style="font-size:2rem; margin-bottom:10px; display:block;"></i>
+                <p id="errorMessage" style="font-weight:800;"></p>
+            </div>
+
+            <button class="btn btn-close" id="closeBtn" onclick="confirmCloseDay()" data-print-route="printDayReport">
+                <i class="fa-solid fa-check-double"></i> إتمام عملية إغلاق اليوم
+            </button>
+        </div>
+
+        <div class="success-overlay" id="successOverlay">
+            <div class="icon"><i class="fa-solid fa-circle-check"></i></div>
+            <h2 style="font-size:2.5rem; COLOR :#FFF; font-weight:900; margin-bottom:15px;">تم الإغلاق بنجاح</h2>
+            <p style="font-size:1.2rem; color:var(--text-muted); margin-bottom:40px;">تم أرشفة البيانات وتصفير عداد الفواتير</p>
+        </div>
+    </div>
+  
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const savedTheme = localStorage.getItem('selectedTheme');
+            if (savedTheme) {
+                document.body.className = savedTheme;
+            }
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('close_day');
+            }
+            if (window.DB) {
+                try { await DB.pull(); } catch (e) {}
+            }
+            loadSummary();
+        });
+
+        window.addEventListener('db-updated', () => {
+            loadSummary();
+        });
+
+        document.getElementById('currentDate').textContent =
+            new Date().toLocaleDateString('ar-EG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+        function getOccupiedHallTables() {
+            try {
+                const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders') || '[]');
+                const hTables1 = JSON.parse(localStorage.getItem('all_hall_tables') || '[]');
+                const hTables2 = JSON.parse(localStorage.getItem('hall_tables') || '[]');
+                const combinedTables = [...hTables1, ...hTables2];
+                const uniqueTablesMap = new Map();
+                combinedTables.forEach(t => { if (t) uniqueTablesMap.set(t.id || t.number, t); });
+                const allTablesList = Array.from(uniqueTablesMap.values());
+
+                const occupiedMap = new Map();
+
+                // 1. الفحص من خلال pending_hall_orders (المصدر الفعلي المعتمد في شاشة الطاولات والصالة)
+                pendingOrders.forEach(order => {
+                    const tId = order.tableId || (order.table ? order.table.id : null);
+                    const tNum = order.tableNumber || (order.table ? order.table.number : null);
+                    const key = tId || tNum || JSON.stringify(order);
+                    const matchingTable = allTablesList.find(t => t.id === tId || t.number === tNum);
+                    const label = matchingTable ? `طاولة ${matchingTable.number}` : (tNum ? `طاولة ${tNum}` : 'طاولة بالصالة');
+                    occupiedMap.set(key, { id: key, label: label, order: order });
+                });
+
+                // 2. الفحص من خلال خاصية occupied في بيانات الطاولات
+                allTablesList.forEach(t => {
+                    if (t && (t.occupied === true || t.occupied === 'true' || t.occupied === 1 || t.status === 'occupied')) {
+                        const key = t.id || t.number;
+                        if (!occupiedMap.has(key)) {
+                            occupiedMap.set(key, { id: key, label: `طاولة ${t.number}`, table: t });
+                        }
+                    }
+                });
+
+                return Array.from(occupiedMap.values());
+            } catch (err) {
+                console.error("Error checking occupied tables:", err);
+                return [];
+            }
+        }
+
+        function loadSummary() {
+            try {
+                const invoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+                const activeInvoices = invoices.filter(inv => inv && inv.status !== 'deleted');
+                const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+
+                let totalSales = 0;
+                let totalCash = 0;
+                let totalVisa = 0;
+                let deliveryCount = 0;
+                let unassignedCount = 0;
+                let totalService = 0;
+                let totalTax = 0;
+
+                const hallsList = JSON.parse(localStorage.getItem('restaurant_halls') || '[]');
+                const tablesList = JSON.parse(localStorage.getItem('all_hall_tables') || localStorage.getItem('hall_tables') || '[]');
+
+                activeInvoices.forEach(inv => {
+                    const t = parseFloat(inv.total || 0);
+                    totalSales += t;
+                    if (inv.paymentMethod === 'فيزا') {
+                        totalVisa += t;
+                    } else {
+                        totalCash += t;
+                    }
+                    if (inv.saleType === 'توصيل') {
+                        deliveryCount++;
+                        if (!inv.driver || inv.driver.trim() === '') unassignedCount++;
+                    }
+
+                    // حساب دقيق لخدمة وضريبة الصالة لكل فاتورة
+                    let sVal = parseFloat(inv.hallServiceAmount || inv.serviceAmount || inv.service || 0);
+                    let tVal = parseFloat(inv.hallTaxAmount || inv.taxAmount || inv.tax || 0);
+
+                    // إذا كانت النسبة مسجلة كنسبة مئوية (مثل 12 أو 14) ولم تسجل كقيمة مباشرة
+                    if (sVal > 0 && sVal <= 100 && !inv.hallServiceAmount && !inv.serviceAmount) {
+                        const sub = parseFloat(inv.subtotal || inv.subTotal || (t - tVal) || 0);
+                        sVal = sub * (sVal / 100);
+                    }
+                    if (tVal > 0 && tVal <= 100 && !inv.hallTaxAmount && !inv.taxAmount) {
+                        const sub = parseFloat(inv.subtotal || inv.subTotal || (t - sVal) || 0);
+                        tVal = sub * (tVal / 100);
+                    }
+
+                    // إذا كانت الفاتورة صالة ولكن لم تكن القيمة مسجلة بالرقم المباشر
+                    if ((inv.saleType === 'صالة' || inv.tableNumber) && sVal === 0 && tVal === 0) {
+                        let hall = null;
+                        if (inv.tableNumber) {
+                            const tbl = tablesList.find(tb => tb && tb.number == inv.tableNumber);
+                            if (tbl) hall = hallsList.find(h => h && h.id === tbl.hallId);
+                        }
+                        if (!hall && hallsList.length > 0) hall = hallsList[0];
+                        if (hall) {
+                            const sub = parseFloat(inv.subtotal || inv.subTotal || t || 0);
+                            const hS = parseFloat(hall.service) || 0;
+                            const hT = parseFloat(hall.tax) || 0;
+                            if (hS > 0) sVal = sub * (hS / 100);
+                            if (hT > 0) tVal = sub * (hT / 100);
+                        }
+                    }
+
+                    totalService += sVal;
+                    totalTax += tVal;
+                });
+
+                const totalExpAmount = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
+                const net = totalCash - totalExpAmount;
+
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = val;
+                };
+
+                setVal('totalInvoices', activeInvoices.length);
+                setVal('totalSales', totalSales.toFixed(2) + ' ج.م');
+                setVal('totalScreenService', totalService.toFixed(2) + ' ج.م');
+                setVal('totalScreenTax', totalTax.toFixed(2) + ' ج.م');
+                setVal('totalExpenses', totalExpAmount.toFixed(2) + ' ج.م');
+                setVal('totalVisa', totalVisa.toFixed(2) + ' ج.م');
+                setVal('totalCash', totalCash.toFixed(2) + ' ج.م');
+                setVal('deliveryCount', deliveryCount);
+                setVal('unassignedCount', unassignedCount);
+                setVal('netProfit', net.toFixed(2) + ' ج.م');
+
+                const occupiedHallTables = getOccupiedHallTables();
+                const occupiedTablesCount = occupiedHallTables.length;
+
+                const errorBox = document.getElementById('errorBox');
+                const errorMessage = document.getElementById('errorMessage');
+                const closeBtn = document.getElementById('closeBtn');
+
+                if (unassignedCount > 0) {
+                    errorBox.classList.add('active');
+                    errorMessage.textContent = `يوجد ${unassignedCount} أوردر توصيل غير محمل على السائقين. يجب تحميل جميع الأوردرات قبل الإغلاق.`;
+                    closeBtn.disabled = true;
+                } else if (occupiedTablesCount > 0) {
+                    const tableNames = occupiedHallTables.map(t => t.label).join(' ، ');
+                    errorBox.classList.add('active');
+                    errorMessage.textContent = `⚠️ لا يمكن إغلاق اليوم! يوجد ${occupiedTablesCount} طاولة صالة مشغولة (${tableNames}). يجب سداد وإنهاء جميع فواتير الصالة أولاً.`;
+                    closeBtn.disabled = true;
+                } else {
+                    errorBox.classList.remove('active');
+                    closeBtn.disabled = false;
+                }
+            } catch (err) {
+                console.error("LoadSummary Error:", err);
+            }
+        }
+
+        async function confirmCloseDay() {
+    try {
+        const closeBtn = document.getElementById('closeBtn');
+        const invoices = (JSON.parse(localStorage.getItem('invoices')) || []).filter(inv => inv.status !== 'deleted');
+        const expenses = (JSON.parse(localStorage.getItem('expenses')) || []);
+
+        const occupiedHallTables = getOccupiedHallTables();
+        if (occupiedHallTables.length > 0) {
+            const tableNames = occupiedHallTables.map(t => t.label).join(' ، ');
+            const errorBox = document.getElementById('errorBox');
+            const errorMessage = document.getElementById('errorMessage');
+            if (errorBox && errorMessage) {
+                errorBox.classList.add('active');
+                errorMessage.textContent = `⚠️ لا يمكن إغلاق اليوم! يوجد ${occupiedHallTables.length} طاولة صالة مشغولة (${tableNames}). يجب سداد وإنهاء طلبات الصالة قبل الإغلاق.`;
+            }
+            if (typeof showPremiumAlert === 'function') {
+                showPremiumAlert(`⚠️ لا يمكن إغلاق اليوم! يوجد ${occupiedHallTables.length} طاولة صالة مشغولة (${tableNames}).\nيرجى سداد وإنهاء طلبات الصالة أولاً قبل إغلاق اليوم.`, 'error');
+            }
+            return;
+        }
+
+        let confirmed = true;
+        if (typeof showPremiumConfirm === 'function') {
+            confirmed = await showPremiumConfirm(
+                'تأكيد الإغلاق',
+                'هل أنت متأكد من إغلاق اليوم وأرشفة البيانات وترقيم الفواتير إلى 1؟'
+            );
+        } else {
+            confirmed = confirm('هل أنت متأكد من إغلاق اليوم وأرشفة البيانات وترقيم الفواتير إلى 1؟');
+        }
+
+        if (confirmed) {
+            closeBtn.disabled = true;
+            closeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإغلاق...';
+
+            // 1. طباعة التقرير
+            try { printDayReport(invoices, expenses); } catch (e) { console.error(e); }
+
+            // 2. حفظ الأرشيف محلياً وفي السيرفر مع حماية من التوقف
+            await saveDailyReportToHistory(invoices, expenses);
+
+            // 3. تصفير البيانات المحلية
+            localStorage.setItem('lastInvoiceNumber', '0');
+            localStorage.setItem('invoices', '[]');
+            localStorage.setItem('expenses', '[]');
+            localStorage.setItem('pending_hall_orders', '[]');
+            localStorage.removeItem('editingInvoiceNumber');
+            localStorage.removeItem('posDraftItems');
+            localStorage.removeItem('selected_table');
+
+            const hTables1 = JSON.parse(localStorage.getItem('all_hall_tables') || '[]');
+            const hTables2 = JSON.parse(localStorage.getItem('hall_tables') || '[]');
+            const resetTables1 = hTables1.map(t => ({ ...t, occupied: false, order: null }));
+            const resetTables2 = hTables2.map(t => ({ ...t, occupied: false, order: null }));
+            localStorage.setItem('all_hall_tables', JSON.stringify(resetTables1));
+            localStorage.setItem('hall_tables', JSON.stringify(resetTables2));
+
+            // 4. تحديث السيرفر بدون تعطيل الشاشة في حال حدوث خطأ
+            if (window.DB) {
+                try {
+                    await Promise.race([
+                        Promise.all([
+                            DB.push('invoices', []),
+                            DB.push('expenses', []),
+                            DB.push('pending_hall_orders', []),
+                            DB.push('all_hall_tables', resetTables1),
+                            DB.push('hall_tables', resetTables2),
+                            DB.request('/settings', 'POST', { key: 'lastInvoiceNumber', value: '0' })
+                        ]),
+                        new Promise(resolve => setTimeout(resolve, 3000)) // مهلة أقصاها 3 ثوانٍ
+                    ]);
+                } catch (err) {
+                    console.warn("DB Push warning/timeout:", err);
+                }
+            }
+
+            // 5. إظهار شاشة النجاح والتحويل
+            document.getElementById('successOverlay').classList.add('active');
+            setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+        }
+    } catch (e) {
+        console.error("Close Day Error:", e);
+        const closeBtn = document.getElementById('closeBtn');
+        if (closeBtn) closeBtn.disabled = false;
+        if (typeof showPremiumAlert === 'function') {
+            showPremiumAlert('❌ حدث خطأ أثناء الإغلاق: ' + e.message, 'error');
+        } else {
+            alert('❌ حدث خطأ أثناء الإغلاق: ' + e.message);
+        }
+    }
+}
+        async function saveDailyReportToHistory(allInvoices, expenses) {
+            const todayStr = new Date().toLocaleDateString('en-CA');
+            const activeInvoices = allInvoices.filter(inv => inv && inv.status !== 'deleted');
+            const totalSales = activeInvoices.reduce((sum, inv) => sum + parseFloat(inv.total || 0), 0);
+            const totalVisa = activeInvoices.filter(i => i.paymentMethod === 'فيزا').reduce((sum, inv) => sum + parseFloat(inv.total || 0), 0);
+            const totalCash = totalSales - totalVisa;
+            const totalExpenses = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
+
+            // حساب الضرائب والخدمات للصالة
+            let totalService = 0;
+            let totalTax = 0;
+            const hallsList = JSON.parse(localStorage.getItem('restaurant_halls') || '[]');
+            const tablesList = JSON.parse(localStorage.getItem('all_hall_tables') || localStorage.getItem('hall_tables') || '[]');
+
+            activeInvoices.forEach(inv => {
+                if (inv.saleType && inv.saleType.includes('صالة')) {
+                    if (inv.hallServiceAmount !== undefined || inv.hallTaxAmount !== undefined) {
+                        totalService += parseFloat(inv.hallServiceAmount || 0);
+                        totalTax += parseFloat(inv.hallTaxAmount || 0);
+                    } else {
+                        const invSub = parseFloat(inv.subtotal || inv.total || 0);
+                        let matchedHall = null;
+                        if (inv.tableNumber) {
+                            const tableObj = tablesList.find(t => String(t.number) === String(inv.tableNumber) || String(t.id) === String(inv.tableNumber));
+                            if (tableObj && tableObj.hallId) {
+                                matchedHall = hallsList.find(h => String(h.id) === String(tableObj.hallId));
+                            }
+                        }
+                        if (!matchedHall && hallsList.length > 0) matchedHall = hallsList[0];
+                        if (matchedHall) {
+                            const sPercent = parseFloat(matchedHall.service || 0);
+                            const tPercent = parseFloat(matchedHall.tax || 0);
+                            totalService += (invSub * sPercent) / 100;
+                            totalTax += (invSub * tPercent) / 100;
+                        }
+                    }
+                }
+            });
+
+            const nowIso = new Date().toISOString();
+            const report = {
+                date: nowIso,
+                displayDate: todayStr,
+                invoiceCount: activeInvoices.length,
+                totalSales: totalSales,
+                totalSalesCash: totalCash,
+                totalSalesVisa: totalVisa,
+                totalExpenses: totalExpenses,
+                totalService: totalService,
+                totalTax: totalTax,
+                net: totalCash - totalExpenses
+            };
+
+            // 1. حفظ تقرير اليوم في daily_closings
+            let dailyClosings = JSON.parse(localStorage.getItem('daily_closings') || '[]');
+            dailyClosings.push(report);
+            localStorage.setItem('daily_closings', JSON.stringify(dailyClosings.slice(-100)));
+
+            // 2. ختم وحفظ كافة الفواتير في أرشيف الفواتير المحلي invoices_archive لضمان إمكانية البحث عنها دوماً
+            const stampedInvoices = activeInvoices.map(inv => ({
+                ...inv,
+                archiveDate: inv.archiveDate || inv.date || nowIso,
+                closeDayDate: todayStr
+            }));
+
+            let invoicesArchive = JSON.parse(localStorage.getItem('invoices_archive') || '[]');
+            const archiveMap = new Map();
+            invoicesArchive.forEach(inv => {
+                const key = inv.id || (inv.number !== undefined ? 'num_' + inv.number : null);
+                if (key) archiveMap.set(key, inv);
+                else archiveMap.set(JSON.stringify(inv), inv);
+            });
+            stampedInvoices.forEach(inv => {
+                const key = inv.id || (inv.number !== undefined ? 'num_' + inv.number : null);
+                if (key) archiveMap.set(key, inv);
+                else archiveMap.set(JSON.stringify(inv), inv);
+            });
+            invoicesArchive = Array.from(archiveMap.values());
+            localStorage.setItem('invoices_archive', JSON.stringify(invoicesArchive));
+
+            // 3. حفظ أرشيف المصاريف في expenses_archive
+            let expensesArchive = JSON.parse(localStorage.getItem('expenses_archive') || '[]');
+            expensesArchive = expensesArchive.concat(expenses);
+            localStorage.setItem('expenses_archive', JSON.stringify(expensesArchive));
+
+            // 4. إرسال الأرشيف إلى قاعدة بيانات SQLite في السيرفر
+            if (window.DB) {
+                await DB.push('daily_closings', [report]);
+                await DB.push('expenses_archive', expenses);
+                await DB.push('invoices_archive', stampedInvoices);
+            }
+        }
+
+        function printDayReport(invoices, expenses) {
+            let totalSales = 0, takeawayTotal = 0, deliveryTotal = 0, hallTotal = 0;
+            let totalCash = 0, totalVisa = 0;
+            let totalTax = 0, totalService = 0;
+
+            invoices.forEach(inv => {
+                const total = parseFloat(inv.total || 0);
+                totalSales += total;
+                
+                // حساب دقيق للخدمات والضرائب بناءً على الحقول المتاحة بالنظام الجاري
+                let sVal = parseFloat(inv.hallServiceAmount || inv.serviceAmount || inv.service || 0);
+                let tVal = parseFloat(inv.hallTaxAmount || inv.taxAmount || inv.tax || 0);
+                
+                // حساب النسبة المئوية إذا كانت القيم المدخلة تمثل نسبة (أقل من أو تساوي 100 ولم تسجل كقيمة مباشرة)
+                if (sVal > 0 && sVal <= 100 && !inv.serviceAmount && !inv.hallServiceAmount) {
+                    const sub = parseFloat(inv.subtotal || inv.subTotal || (total - tVal) || 0);
+                    sVal = sub * (sVal / 100);
+                }
+                if (tVal > 0 && tVal <= 100 && !inv.taxAmount && !inv.hallTaxAmount) {
+                    const sub = parseFloat(inv.subtotal || inv.subTotal || (total - sVal) || 0);
+                    tVal = sub * (tVal / 100);
+                }
+
+                totalTax += tVal;
+                totalService += sVal;
+
+                if (inv.paymentMethod === 'فيزا') totalVisa += total;
+                else totalCash += total;
+
+                if (inv.saleType === 'صالة') hallTotal += total;
+                else if (inv.saleType === 'تيك اواي') takeawayTotal += total;
+                else if (inv.saleType === 'توصيل') deliveryTotal += total;
+            });
+
+            const totalExpAmount = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
+            const netProfit = totalCash - totalExpAmount;
+
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+
+            let printContent = `<html><head><style>
+                    @page { size: 80mm auto; margin: 0; }
+                    body { font-family: 'Cairo', Arial; direction: rtl; padding: 4mm; width:72mm; margin:0 auto; text-align:center; color: #000; }
+                    .header-box { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
+                    .header-box h2 { margin: 0; font-size: 20px; }
+                    .header-box p { margin: 5px 0; font-size: 12px; }
+                    .box { border: 1.5pt solid #000; padding: 10px; margin-bottom: 10px; border-radius: 5mm; font-weight: bold; }
+                    .row { display: flex; justify-content: space-between; color:#000; border-bottom: 1px dashed #ccc; padding: 6px 2px; font-size: 13px; font-weight: bold; }
+                    .dark-header { background: #000; color: #fff; padding: 6px; border-radius: 2mm; font-size: 14px; margin-top:10px;}
+                    .final-box { margin-top: 20px; background: #f9f9f9; border: 2pt solid #000; border-radius: 5mm; padding: 15px; -webkit-print-color-adjust: exact; }
+                    .final-val { font-size: 20pt; font-weight: 900; margin-top: 5px; color: #000; }
+                    .footer { margin-top: 20px; font-size: 10px; border-top: 1px solid #eee; padding-top: 10px; }
+                </style></head><body>
+                    <div class="header-box">
+                        <h2>تقرير إغلاق اليوم</h2>
+                        <p>${new Date().toLocaleString('ar-EG')}</p>
+                    </div>
+                    
+                    <div class="dark-header">ملخص المبيعات</div>
+                    <div class="row"><span>عدد الفواتير:</span><span>${invoices.length}</span></div>
+                    <div class="row"><span>مبيعات الصالة:</span><span>${hallTotal.toFixed(2)} ج.م</span></div>
+                    <div class="row"><span>مبيعات التيك اواي:</span><span>${takeawayTotal.toFixed(2)} ج.م</span></div>
+                    <div class="row"><span>مبيعات التوصيل:</span><span>${deliveryTotal.toFixed(2)} ج.م</span></div>
+                    
+                    <div class="row" style="background:#f5f5f5; -webkit-print-color-adjust: exact;"><span>إجمالي الخدمات (+):</span><span>${totalService.toFixed(2)} ج.م</span></div>
+                    <div class="row" style="background:#f5f5f5; -webkit-print-color-adjust: exact;"><span>إجمالي الضرائب (+):</span><span>${totalTax.toFixed(2)} ج.م</span></div>
+                    
+                    <div class="row" style="border-top:2px solid #000; margin-top: 5px; font-size: 15px;"><span>إجمالي المبيعات الشامل:</span><span>${totalSales.toFixed(2)} ج.م</span></div>
+                    
+                    <div class="dark-header">طرق الدفع</div>
+                    <div class="row"><span>إجمالي الكاش:</span><span>${totalCash.toFixed(2)} ج.م</span></div>
+                    <div class="row"><span>إجمالي الفيزا:</span><span>${totalVisa.toFixed(2)} ج.م</span></div>
+                     
+                    <div class="row" style="border-top:1px solid #000; margin-top: 3px;"><span>إجمالي المصاريف:</span><span>${totalExpAmount.toFixed(2)} ج.م</span></div>
+                    
+                    <div class="final-box">
+                        <div style="font-size: 13pt; font-weight: bold;">صافي التحصيل (كاش):</div>
+                        <div class="final-val">${netProfit.toFixed(2)} <span style="font-size: 14px;">ج.م</span></div>
+                    </div>
+
+                    <div class="footer">
+                        نظام إدارة المطاعم الذكي - تم الطباعة بواسطة: ${JSON.parse(localStorage.getItem('currentUser'))?.username || 'مدير النظام'}
+                    </div>
+                </body></html>`;
+
+            try {
+                sessionStorage.setItem('printRoutingAction', JSON.stringify({ file: 'close_day.html', action: 'printDayReport', ts: Date.now() }));
+            } catch(e) {}
+
+            if (window.PrintRouter && typeof window.PrintRouter.print === 'function') {
+                window.PrintRouter.print(printContent, { file: 'close_day.html', action: 'printDayReport', title: 'تقرير إغلاق اليوم' });
+                return;
+            }
+
+            iframe.contentDocument.write(printContent);
+            iframe.contentDocument.close();
+            setTimeout(() => { iframe.contentWindow.print(); document.body.removeChild(iframe); }, 500);
+        }
+
+        window.addEventListener('db-updated', () => loadSummary());
+    </script>
+    <style>
+        body.theme-light3d2025,
+        body.theme-classic {
+            --premium-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.82);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            background: #f1f5f9;
+        }
+
+        body.theme-light3d2025 .container,
+        body.theme-classic .container {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.1);
+        }
+
+        body.theme-light3d2025 .stats-panel,
+        body.theme-classic .stats-panel {
+            background: #fff;
+            border-color: rgba(0, 0, 0, 0.05);
+        }
+
+        body.theme-light3d2025 .stat-label,
+        body.theme-classic .stat-label {
+            color: #64748b;
+        }
+
+        body.theme-light3d2025 .stat-label[style*="#fff"],
+        body.theme-classic .stat-label[style*="#fff"] {
+            color: #1e293b !important;
+        }
+
+        body.theme-light3d2025 .success-overlay,
+        body.theme-classic .success-overlay {
+            background: #fff;
+        }
+
+        body.theme-light3d2025 h2[style*="COLOR :#FFF"],
+        body.theme-classic h2[style*="COLOR :#FFF"] {
+            color: #1e293b !important;
+        }
+    </style>
+</body>
+
+</html>

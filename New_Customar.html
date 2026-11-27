@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل عميل جديد (مع بحث)</title>
+    <link rel="stylesheet" href="icons.css">
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="activation.js"></script>
+    <script src="license.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="protection.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #00f2fe;
+            --accent-secondary: #4facfe;
+            --success-color: #00e676;
+            --warning-color: #ff9100;
+            --danger-color: #ff1744;
+            --text-main: #ffffff;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            --inner-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+
+        #backBtn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            /* 👈 شمال الشاشة */
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: none;
+            background-color: #1e88e5;
+            cursor: pointer;
+            z-index: 9999;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #backBtn svg {
+            width: 26px;
+            height: 26px;
+            fill: white;
+        }
+
+        #backBtn:hover {
+            background-color: #1565c0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text-main);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .registration-container {
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            box-shadow: var(--card-shadow);
+            width: 90%;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .registration-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        header h2 {
+            font-size: 1.9rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 10px;
+            margin-bottom: 15px;
+            box-shadow: var(--inner-shadow);
+            transition: 0.3s;
+        }
+
+        .search-panel:focus-within {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--accent-primary);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+            color: var(--accent-secondary);
+            font-size: 1rem;
+            padding-right: 5px;
+        }
+
+
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"] {
+            width: 95%;
+            padding: 15px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            color: white;
+            font-size: 1.8rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        select {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            appearance: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+
+        .submit-btn {
+            padding: 20px;
+            border-radius: 20px;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        #saveUpdateBtn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        #saveAndOrderBtn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .exit-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+        }
+
+
+        .view-all-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px auto;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+            font-size: 1rem;
+        }
+
+        .view-all-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .view-all-btn i {
+            font-size: 1.2rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(2px);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 1px dashed var(--glass-border);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            border-radius: 30px;
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--inner-shadow);
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-10px);
+            border-color: var(--accent-primary);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+ 
+        .stat-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .stat-active .stat-value {
+            color: var(--success-color);
+        }
+
+        .stat-inactive .stat-value {
+            color: var(--danger-color);
+        }
+
+        .stat-total .stat-value {
+            color: var(--accent-primary);
+        }
+
+        #searchBtn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 15px;
+            padding: 0 30px;
+            font-weight: 800;
+        }
+
+        small {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+    </style>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+
+    <div class="registration-container">
+        <header>
+            <h2>تسجيل عميل جديد (مع البحث)</h2>
+
+        </header>
+        <div class="search-panel">
+            <div class="form-group">
+                <div style="display: flex; gap: 10px;">
+                    <input type="tel" id="search-phone" placeholder="أدخل رقم الهاتف للبحث" style="flex-grow: 1;">
+                    <button type="button" id="searchBtn"
+                        style="padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;"><i
+                            class="fas fa-search"></i>
+                        بحث</button>
+                </div>
+                <small id="search-status"
+                    style="display: block; margin-top: 5px; font-weight: bold; color: #007bff;"></small>
+            </div>
+        </div>
+        <form class="client-form" id="clientRegisterForm">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="client-name">الاسم الكامل للعميل</label>
+                    <input type="text" id="client-name" name="client_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone-number">رقم الهاتف (للتأكيد/للتعديل)</label>
+                    <input type="tel" id="phone-number" name="phone_number" required>
+                </div>
+
+
+
+                <div class="form-group">
+                    <label for="area-select">اختيار المنطقة</label>
+                    <select id="area-select" onchange="updateFeeFromArea()">
+                        <option value="">-- اختر المنطقة --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="delivery-fee">تكلفة التوصيل</label>
+                <input type="number" id="delivery-fee" name="delivery_fee" placeholder="0" value="0" min="0" step="any"
+                    readonly style="opacity: 0.7; cursor: not-allowed; background: rgba(0,0,0,0.3); ">
+            </div>
+
+
+            <div class="form-group">
+                <label for="address">العنوان الرئيسي (الشارع والمنطقة)</label>
+                <input type="text" id="address" name="address" required>
+            </div>
+
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="building-number">رقم/اسم العمارة</label>
+                    <input type="text" id="building-number" name="building_number">
+                </div>
+                <div class="form-group">
+                    <label for="floor-number">رقم الدور</label>
+                    <input type="text" id="floor-number" name="floor_number">
+                </div>
+                <div class="form-group">
+                    <label for="apartment-number">رقم الشقة</label>
+                    <input type="text" id="apartment-number" name="apartment_number">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="client-note">ملاحظة عن العميل (تظهر عند البحث)</label>
+                <input type="text" id="client-note" name="client_note"
+                    placeholder="مثال: العميل يفضل الاتصال قبل الوصول">
+            </div>
+
+            <button type="submit" class="submit-btn" id="saveUpdateBtn"><i class="fas fa-save"></i> حفظ بيانات
+                العميل</button>
+
+            <button type="button" class="submit-btn" id="saveAndOrderBtn" style="display: none;"
+                onclick="saveAndStartOrder()">
+                <i class="fas fa-magic"></i> حفظ وبدء طلب توصيل فوري
+            </button>
+
+            <div class="form-row">
+               
+                <button type="button" class="submit-btn exit-btn" style="background: rgba(255,255,255,0.05);"
+                    onclick="resetForm()">تفريغ الحقول</button>
+
+
+            </div>
+        </form>
+
+        <!-- Stats Grid Section -->
+
+    </div>
+
+   
+    <script>
+
+        let isUpdateMode = false;
+        let originalPhoneNumber = '';
+
+        const form = document.getElementById('clientRegisterForm');
+        const searchPhoneInput = document.getElementById('search-phone');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchStatus = document.getElementById('search-status');
+        const saveUpdateBtn = document.getElementById('saveUpdateBtn');
+        const saveAndOrderBtn = document.getElementById('saveAndOrderBtn');
+
+        const clientNameInput = document.getElementById('client-name');
+        const phoneInput = document.getElementById('phone-number');
+        const deliveryFeeInput = document.getElementById('delivery-fee');
+        const addressInput = document.getElementById('address');
+        const buildingInput = document.getElementById('building-number');
+        const floorInput = document.getElementById('floor-number');
+        const apartmentInput = document.getElementById('apartment-number');
+        const noteInput = document.getElementById('client-note');
+
+        // دالة البحث عن العميل
+        function searchClient() {
+            const searchPhoneNumber = searchPhoneInput.value.trim();
+
+            if (!searchPhoneNumber) {
+                searchStatus.textContent = 'الرجاء إدخال رقم هاتف صالح للبحث.';
+                searchStatus.style.color = '#dc3545';
+                return;
+            }
+
+            const clientsList = JSON.parse(localStorage.getItem('clients')) || [];
+            const foundClient = clientsList.find(client => cleanPhoneNumber(client.phone) === cleanPhoneNumber(searchPhoneNumber));
+
+            form.reset();
+            phoneInput.value = searchPhoneNumber;
+
+            if (foundClient) {
+                isUpdateMode = true;
+                originalPhoneNumber = foundClient.phone;
+
+                clientNameInput.value = foundClient.name || '';
+                deliveryFeeInput.value = foundClient.deliveryFee || '0';
+                addressInput.value = foundClient.address || '';
+                buildingInput.value = foundClient.building || '';
+                floorInput.value = foundClient.floor || '';
+                apartmentInput.value = foundClient.apartment || '';
+                noteInput.value = foundClient.note || '';
+
+                saveUpdateBtn.innerHTML = `<i class="fas fa-sync-alt"></i> تحديث بيانات العميل: ${foundClient.name}`;
+                saveUpdateBtn.classList.add('update');
+                searchStatus.innerHTML = `<i class="fas fa-check-circle"></i> تم العثور على العميل: ${foundClient.name}. يمكنك التعديل والحفظ.`;
+                searchStatus.style.color = '#28a745';
+                saveAndOrderBtn.style.display = 'none';
+
+            } else {
+                isUpdateMode = false;
+                originalPhoneNumber = '';
+
+                saveUpdateBtn.innerHTML = '<i class="fas fa-save"></i> حفظ عميل جديد';
+                saveUpdateBtn.classList.remove('update');
+                searchStatus.innerHTML = `<i class="fas fa-exclamation-triangle"></i> لم يتم العثور على عميل بهذا الرقم. يمكنك تسجيل بيانات العميل الجديد الآن.`;
+                searchStatus.style.color = '#ffc107';
+                saveAndOrderBtn.style.display = 'block';
+            }
+        }
+
+        // دالة الحفظ والتعديل
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const phoneToSave = phoneInput.value.trim();
+
+            if (!phoneToSave) {
+                showPremiumAlert("يرجى إدخال رقم الهاتف أولاً في خانة البحث.", "error");
+                return;
+            }
+
+            const clientData = {
+                name: clientNameInput.value.trim(),
+                phone: phoneToSave,
+                deliveryFee: deliveryFeeInput.value.trim() || '0',
+                address: addressInput.value.trim(),
+                building: buildingInput.value.trim(),
+                floor: floorInput.value.trim(),
+                apartment: apartmentInput.value.trim(),
+                note: noteInput.value.trim(),
+                timestamp: new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' })
+            };
+
+            let clientsList = JSON.parse(localStorage.getItem('clients')) || [];
+
+            if (isUpdateMode) {
+                const index = clientsList.findIndex(client => client.phone.toString().trim() === originalPhoneNumber.toString().trim());
+
+                if (index !== -1) {
+                    clientsList[index] = clientData;
+                    localStorage.setItem('clients', JSON.stringify(clientsList));
+
+                    // 1. Update Related Invoices
+                    try {
+                        const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+                        let updatedInvoicesCount = 0;
+                        invoices.forEach(inv => {
+                            if (inv.saleType === 'توصيل' && (inv.clientPhone === clientData.phone || inv.clientPhone === originalPhoneNumber)) {
+                                inv.clientName = clientData.name;
+                                inv.clientAddress = clientData.address;
+                                inv.clientPhone = clientData.phone; // Update phone too if changed
+                                if (inv.client) {
+                                    inv.client = { ...inv.client, ...clientData };
+                                }
+                                updatedInvoicesCount++;
+                            }
+                        });
+                        if (updatedInvoicesCount > 0) {
+                            localStorage.setItem('invoices', JSON.stringify(invoices));
+                            if (window.DB) await DB.push('invoices', invoices);
+                        }
+                    } catch (e) { console.error("Error updating invoices:", e); }
+
+                    // 2. Push to Database (Clients)
+                    if (window.DB) {
+                        try {
+                            await DB.push('clients', clientsList);
+                            console.log("✅ Client updated on server successfully.");
+                        } catch (err) {
+                            console.error("❌ Database Update Failed:", err);
+                        }
+                    }
+
+                    showPremiumAlert(`✅ تم تحديث بيانات العميل وتحديث الطلبات النشطة بنجاح!`, "success");
+
+                    // التوجيه للطلب تلقائياً
+                    setTimeout(() => {
+                        const clientDataString = encodeURIComponent(JSON.stringify(clientData));
+                        window.location.href = `Index1.html?client=${clientDataString}`;
+                    }, 1500);
+                }
+            } else {
+                const isDuplicate = clientsList.some(client => client.phone.toString().trim() === clientData.phone.toString().trim());
+
+                if (isDuplicate) {
+                    showPremiumAlert(`❌ رقم الهاتف ${clientData.phone} مسجل بالفعل!`, "error");
+                    return;
+                }
+
+                clientsList.push(clientData);
+                localStorage.setItem('clients', JSON.stringify(clientsList));
+
+                // PUSH TO DATABASE
+                if (window.DB) {
+                    try {
+                        await DB.push('clients', clientsList);
+                        console.log("✅ Client pushed to server successfully.");
+                    } catch (err) {
+                        console.error("❌ Database Push Failed:", err);
+                    }
+                }
+
+                showPremiumAlert(`🎉 تم تسجيل العميل: "${clientData.name}" بنجاح! جاري الانتقال للطلب...`, "success");
+
+                // التوجيه للطلب تلقائياً
+                setTimeout(() => {
+                    const clientDataString = encodeURIComponent(JSON.stringify(clientData));
+                    window.location.href = `Index1.html?client=${clientDataString}`;
+                }, 1500);
+            }
+        });
+
+        // حفظ وبدء طلب توصيل
+        async function saveAndStartOrder() {
+            const phoneToSave = phoneInput.value.trim();
+
+            if (!phoneToSave || !clientNameInput.value.trim()) {
+                alert("يرجى إدخال رقم الهاتف والاسم على الأقل");
+                return;
+            }
+
+            const clientData = {
+                name: clientNameInput.value.trim(),
+                phone: phoneToSave,
+                deliveryFee: deliveryFeeInput.value.trim() || '0',
+                address: addressInput.value.trim(),
+                building: buildingInput.value.trim(),
+                floor: floorInput.value.trim(),
+                apartment: apartmentInput.value.trim(),
+                note: noteInput.value.trim(),
+                timestamp: new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' })
+            };
+
+            let clientsList = JSON.parse(localStorage.getItem('clients')) || [];
+
+            const isDuplicate = clientsList.some(client => client.phone === clientData.phone);
+            if (isDuplicate) {
+                alert(`❌ رقم الهاتف ${clientData.phone} مسجل بالفعل!`);
+                return;
+            }
+
+            clientsList.push(clientData);
+            localStorage.setItem('clients', JSON.stringify(clientsList));
+
+            // PUSH TO DATABASE
+            if (window.DB) await DB.push('clients', clientsList).catch(err => console.error("Database Save Failed:", err));
+
+            const clientDataString = encodeURIComponent(JSON.stringify(clientData));
+            window.location.href = `Index1.html?client=${clientDataString}`;
+        }
+
+        // إعادة تعيين النموذج
+        function resetForm() {
+            form.reset();
+            searchPhoneInput.value = '';
+            noteInput.value = ''; // Clear note as well
+            saveUpdateBtn.textContent = '💾 حفظ عميل جديد';
+            saveUpdateBtn.classList.remove('update');
+            searchStatus.textContent = 'ابدأ بالبحث أو سجل بيانات العميل الجديد.';
+            saveAndOrderBtn.style.display = 'none';
+        }
+
+        function arabicToEnglishNumbers(str) {
+            if (!str) return '';
+            const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            return str.replace(/[٠-٩]/g, w => english[arabic.indexOf(w)]);
+        }
+
+        function parseSecureDate(dateString) {
+            if (!dateString) return null;
+            try {
+                let cleanStr = arabicToEnglishNumbers(dateString.toString());
+                const nums = cleanStr.match(/\d+/g);
+                if (nums && nums.length >= 3) {
+                    let d, m, y;
+                    if (parseInt(nums[0]) > 1000) { y = parseInt(nums[0]); m = parseInt(nums[1]) - 1; d = parseInt(nums[2]); }
+                    else if (parseInt(nums[2]) > 1000) { y = parseInt(nums[2]); m = parseInt(nums[1]) - 1; d = parseInt(nums[0]); }
+                    else { d = parseInt(nums[0]); m = parseInt(nums[1]) - 1; y = 2000 + parseInt(nums[2]); }
+                    return new Date(y, m, d);
+                }
+                const fallback = new Date(cleanStr);
+                return isNaN(fallback.getTime()) ? null : fallback;
+            } catch (e) { return null; }
+        }
+
+        function cleanPhoneNumber(phone) {
+            if (!phone) return "";
+            return arabicToEnglishNumbers(phone.toString()).replace(/\D/g, "");
+        }
+
+
+        function loadAreas() {
+            const areaPricing = JSON.parse(localStorage.getItem('area_pricing')) || [];
+            const select = document.getElementById('area-select');
+
+            // Clear existing options except the first one
+            const firstOption = select.options[0];
+            select.innerHTML = '';
+            select.appendChild(firstOption);
+
+            areaPricing.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area.price;
+                option.textContent = `${area.name} (${area.price} ج.م)`;
+                option.setAttribute('data-name', area.name);
+                select.appendChild(option);
+            });
+        }
+
+        function updateFeeFromArea() {
+            const select = document.getElementById('area-select');
+            const feeInput = document.getElementById('delivery-fee');
+            const addressInput = document.getElementById('address');
+
+            if (select.value) {
+                feeInput.value = select.value;
+                const areaName = select.options[select.selectedIndex].getAttribute('data-name');
+                if (!addressInput.value.trim() || addressInput.value.includes(' - ')) {
+                     addressInput.focus();
+                }
+            }
+        }
+
+        // ربط الأحداث
+        searchBtn.addEventListener('click', searchClient);
+
+        searchPhoneInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchClient();
+            }
+        });
+
+        // تشغيل الإحصائيات عند التحميل
+        // (Moved to the end of the file in the main DOMContentLoaded listener)
+    </script>
+
+    <script src="permissions.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        
+        window.fillClientFromTable = async function (phone) {
+            const modals = document.querySelectorAll('.premium-modal-overlay');
+            modals.forEach(m => m.remove());
+
+            const clients = JSON.parse(localStorage.getItem('clients')) || [];
+            const client = clients.find(c => cleanPhoneNumber(c.phone) === cleanPhoneNumber(phone));
+
+            if (!client) {
+                showPremiumAlert("لم يتم العثور على بيانات العميل", "error");
+                return;
+            }
+
+            const actionContent = `
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 10px;">
+                        ${client.name}
+                    </div>
+                    <div style="font-size: 1rem; color: #94a3b8; margin-bottom: 30px;">
+                        <i class="fas fa-phone" style="margin-left: 8px;"></i>${client.phone}
+                    </div>
+                    <p style="color: rgba(255,255,255,0.7); margin-bottom: 35px; font-size: 1.1rem; font-weight: 600;">
+                        ماذا تريد أن تفعل مع هذا العميل؟
+                    </p>
+                    <div style="display: grid; gap: 15px;">
+                        <button id="updateClientBtn" 
+                            style="padding: 18px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; border-radius: 15px; font-weight: 900; font-size: 1.1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);">
+                            <i class="fas fa-edit" style="margin-left: 10px;"></i>تحديث بيانات العميل
+                        </button>
+                        <button id="createOrderBtn" 
+                            style="padding: 18px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 15px; font-weight: 900; font-size: 1.1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);">
+                            <i class="fas fa-shopping-cart" style="margin-left: 10px;"></i>إنشاء طلب جديد
+                        </button>
+                        <button id="cancelActionBtn" 
+                            style="padding: 15px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s;">
+                            <i class="fas fa-times" style="margin-left: 8px;"></i>إلغاء
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const actionModal = createModal('🎯 اختر الإجراء', actionContent, true);
+            document.body.appendChild(actionModal);
+
+            document.getElementById('updateClientBtn').onclick = () => {
+                actionModal.remove();
+                searchPhoneInput.value = phone;
+                searchClient();
+                showPremiumAlert("تم تحميل بيانات العميل للتحديث", "success");
+            };
+
+            document.getElementById('createOrderBtn').onclick = () => {
+                actionModal.remove();
+                const clientDataString = encodeURIComponent(JSON.stringify(client));
+                window.location.href = `Index1.html?client=${clientDataString}`;
+            };
+
+            document.getElementById('cancelActionBtn').onclick = () => {
+                actionModal.remove();
+            };
+        };
+
+        window.filterClientTable = function (query) {
+            const rows = document.querySelectorAll('#clientTableBody tr');
+            const q = query.toLowerCase();
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        };
+        function initPhoneFromUrl() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                let phoneFromUrl = urlParams.get('phone') || sessionStorage.getItem('pending_new_client_phone');
+                if (phoneFromUrl) {
+                    phoneFromUrl = phoneFromUrl.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+                    const sInput = document.getElementById('search-phone');
+                    const pInput = document.getElementById('phone-number');
+                    if (sInput) sInput.value = phoneFromUrl;
+                    if (pInput) pInput.value = phoneFromUrl;
+
+                    if (typeof searchClient === 'function' && sInput && sInput.value) {
+                        searchClient();
+                    }
+                    if (pInput) pInput.value = phoneFromUrl;
+
+                    sessionStorage.removeItem('pending_new_client_phone');
+
+                    setTimeout(() => {
+                        const finalPhone = document.getElementById('phone-number');
+                        const nameInput = document.getElementById('client-name');
+                        if (finalPhone) finalPhone.value = phoneFromUrl;
+                        if (nameInput && typeof isUpdateMode !== 'undefined' && !isUpdateMode) nameInput.focus();
+                    }, 200);
+                }
+            } catch (e) {
+                console.error("Error initializing phone from URL:", e);
+            }
+        }
+
+        // Run immediately when script loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initPhoneFromUrl);
+        } else {
+            initPhoneFromUrl();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('customers');
+            }
+            if (window.DB) {
+                await DB.migrateInitial();
+                await DB.pull();
+            }
+
+            // Initial UI loads after sync
+            loadAreas();
+            updateClientStats();
+            initPhoneFromUrl();
+        });
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing customer page data...");
+            if (typeof updateClientStats === 'function') updateClientStats();
+            if (typeof loadAreas === 'function') loadAreas();
+        });
+    </script>
+</body>
+
+</html>

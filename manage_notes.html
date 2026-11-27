@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الملاحظات السريعة | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .theme-classic,
+        .theme-light3d2025 {
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        body.theme-classic,
+        body.theme-light3d2025 {
+            background: var(--main-bg);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .input-form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            flex: 2;
+            min-width: 250px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .price-toggle-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--glass-border);
+            padding: 8px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .price-toggle-box:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .price-toggle-box input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-warning);
+            cursor: pointer;
+        }
+
+        .price-input-wrapper {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .price-input-wrapper.active {
+            display: inline-flex;
+        }
+
+        .price-input {
+            width: 130px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--accent-warning);
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.3s;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .btn-cancel {
+            background: rgba(148, 163, 184, 0.2);
+            color: #cbd5e1;
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        /* تخطيط الملاحظات في عمودين متجاورين */
+        .notes-columns-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .column-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 15px;
+            min-height: 250px;
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .column-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .note-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            padding: 12px 14px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.25s;
+            animation: slideIn 0.3s ease-out;
+            gap: 8px;
+        }
+
+        .note-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .note-content-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .note-text {
+            font-size: 1.05rem;
+            font-weight: 800;
+            word-break: break-word;
+        }
+
+        .price-tag {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+            white-space: nowrap;
+        }
+
+        .move-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .move-btn {
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            width: 28px;
+            height: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            transition: 0.2s;
+        }
+
+        .move-btn:hover:not(:disabled) {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .move-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.3s;
+            text-decoration: none;
+            color: white;
+            font-size: 1.6rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.12);
+            background: var(--accent-secondary);
+        }
+
+        .empty-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 35px 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 850px) {
+            .notes-columns-grid {
+                grid-template-columns: 1fr;
+            }
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .price-input-wrapper {
+                justify-content: flex-start;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fa-solid fa-pen-nib"></i> إدارة الملاحظات السريعة</h1>
+        </header>
+
+        <!-- كارت إضافة وتعديل الملاحظة -->
+        <section class="glass-card">
+            <h3 id="formTitle" style="margin-bottom:15px; color:var(--accent-primary); font-size:1.2rem;">
+                <i class="fa-solid fa-plus-circle"></i> إضافة ملاحظة جديدة
+            </h3>
+            <div class="input-form-container">
+                <div class="input-row">
+                    <input type="text" id="noteInput" class="input-field" placeholder="أدخل نص الملاحظة (مثلاً: بدون بصل، إضافة جبنة...)">
+                    
+                    <!-- خانة تحديد هل الملاحظة بسعر إضافي -->
+                    <label class="price-toggle-box" title="حدد إذا كانت الملاحظة تزيد من سعر الصنف">
+                        <input type="checkbox" id="hasPriceCheckbox" onchange="togglePriceField()">
+                        <span style="font-weight:700;"><i class="fa-solid fa-tag"></i> ملاحظة بسعر إضافي</span>
+                    </label>
+
+                    <!-- حقل إدخال السعر عند التحديد -->
+                    <div id="priceInputWrapper" class="price-input-wrapper">
+                        <input type="number" id="notePriceInput" class="price-input" placeholder="السعر" min="0" step="0.5">
+                        <span style="font-weight:bold; color:#fbbf24;">ج.م</span>
+                    </div>
+
+                    <button onclick="saveNoteAction()" class="btn btn-add" id="submitBtn">
+                        <i class="fa-solid fa-check"></i> <span id="submitBtnText">إضافة</span>
+                    </button>
+                    <button onclick="cancelEdit()" class="btn btn-cancel" id="cancelBtn" style="display:none;">
+                        <i class="fa-solid fa-xmark"></i> إلغاء
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- قائمة الملاحظات في عمودين متجاورين -->
+        <div class="notes-columns-grid">
+            <!-- العمود الأول: ملاحظات بدون سعر -->
+            <div class="column-box">
+                <div class="column-header">
+                    <div class="column-title" style="color:#60a5fa;">
+                        <i class="fa-solid fa-comment-dots"></i> ملاحظات عادية (بدون سعر)
+                    </div>
+                    <span class="column-badge" id="freeNotesCount">0</span>
+                </div>
+                <div id="freeNotesList"></div>
+            </div>
+
+            <!-- العمود الثاني: ملاحظات بسعر إضافي -->
+            <div class="column-box">
+                <div class="column-header">
+                    <div class="column-title" style="color:#fbbf24;">
+                        <i class="fa-solid fa-coins"></i> ملاحظات بسعر إضافي
+                    </div>
+                    <span class="column-badge" id="pricedNotesCount">0</span>
+                </div>
+                <div id="pricedNotesList"></div>
+            </div>
+        </div>
+    </div>
+
+   
+    <script>
+        // قراءة الملاحظات مع دعم البيانات القديمة (سواء نصوص أو كائنات)
+        let rawNotes = JSON.parse(localStorage.getItem('quick_notes')) || [];
+        let notes = normalizeNotes(rawNotes);
+        let editingId = null;
+
+        function normalizeNotes(arr) {
+            return (arr || []).map((item, index) => {
+                if (typeof item === 'string') {
+                    return {
+                        id: 'note_' + index + '_' + Date.now(),
+                        text: item.trim(),
+                        price: 0
+                    };
+                }
+                return {
+                    id: item.id || ('note_' + index + '_' + Date.now()),
+                    text: (item.text || item.name || '').trim(),
+                    price: parseFloat(item.price) || 0
+                };
+            }).filter(item => item.text.length > 0);
+        }
+
+        function togglePriceField() {
+            const hasPrice = document.getElementById('hasPriceCheckbox').checked;
+            const wrapper = document.getElementById('priceInputWrapper');
+            const priceInput = document.getElementById('notePriceInput');
+            if (hasPrice) {
+                wrapper.classList.add('active');
+                priceInput.focus();
+                if (!priceInput.value) priceInput.value = '';
+            } else {
+                wrapper.classList.remove('active');
+                priceInput.value = '';
+            }
+        }
+
+        function renderNotes() {
+            const freeList = document.getElementById('freeNotesList');
+            const pricedList = document.getElementById('pricedNotesList');
+            freeList.innerHTML = '';
+            pricedList.innerHTML = '';
+
+            const freeNotes = notes.filter(n => (parseFloat(n.price) || 0) <= 0);
+            const pricedNotes = notes.filter(n => (parseFloat(n.price) || 0) > 0);
+
+            document.getElementById('freeNotesCount').textContent = freeNotes.length;
+            document.getElementById('pricedNotesCount').textContent = pricedNotes.length;
+
+            // عرض الملاحظات بدون سعر
+            if (freeNotes.length === 0) {
+                freeList.innerHTML = '<div class="empty-placeholder">لا توجد ملاحظات عادية مسجلة.</div>';
+            } else {
+                freeNotes.forEach((note, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'note-item';
+                    div.innerHTML = `
+                        <div class="note-content-area">
+                            <div class="move-controls">
+                                <button onclick="moveNoteInGroup('${note.id}', -1, false)" class="move-btn" ${index === 0 ? 'disabled' : ''} title="تحريك لأعلى"><i class="fa-solid fa-chevron-up"></i></button>
+                                <button onclick="moveNoteInGroup('${note.id}', 1, false)" class="move-btn" ${index === freeNotes.length - 1 ? 'disabled' : ''} title="تحريك لأسفل"><i class="fa-solid fa-chevron-down"></i></button>
+                            </div>
+                            <span class="note-text">${escapeHtml(note.text)}</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="editNote('${note.id}')" class="btn btn-edit btn-sm" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteNote('${note.id}')" class="btn btn-danger btn-sm" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    `;
+                    freeList.appendChild(div);
+                });
+            }
+
+            // عرض الملاحظات بسعر إضافي
+            if (pricedNotes.length === 0) {
+                pricedList.innerHTML = '<div class="empty-placeholder">لا توجد ملاحظات بسعر مسجلة.</div>';
+            } else {
+                pricedNotes.forEach((note, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'note-item';
+                    div.innerHTML = `
+                        <div class="note-content-area">
+                            <div class="move-controls">
+                                <button onclick="moveNoteInGroup('${note.id}', -1, true)" class="move-btn" ${index === 0 ? 'disabled' : ''} title="تحريك لأعلى"><i class="fa-solid fa-chevron-up"></i></button>
+                                <button onclick="moveNoteInGroup('${note.id}', 1, true)" class="move-btn" ${index === pricedNotes.length - 1 ? 'disabled' : ''} title="تحريك لأسفل"><i class="fa-solid fa-chevron-down"></i></button>
+                            </div>
+                            <span class="note-text">${escapeHtml(note.text)}</span>
+                            <span class="price-tag">+${Number(note.price).toFixed(2)} ج.م</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="editNote('${note.id}')" class="btn btn-edit btn-sm" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteNote('${note.id}')" class="btn btn-danger btn-sm" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    `;
+                    pricedList.appendChild(div);
+                });
+            }
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function moveNoteInGroup(noteId, direction, isPriced) {
+            const group = notes.filter(n => isPriced ? (parseFloat(n.price) || 0) > 0 : (parseFloat(n.price) || 0) <= 0);
+            const otherGroup = notes.filter(n => isPriced ? (parseFloat(n.price) || 0) <= 0 : (parseFloat(n.price) || 0) > 0);
+            const index = group.findIndex(n => n.id === noteId);
+            if (index < 0) return;
+
+            const targetIndex = index + direction;
+            if (targetIndex >= 0 && targetIndex < group.length) {
+                const temp = group[index];
+                group[index] = group[targetIndex];
+                group[targetIndex] = temp;
+                notes = isPriced ? [...otherGroup, ...group] : [...group, ...otherGroup];
+                saveNotes();
+                renderNotes();
+            }
+        }
+
+        async function saveNoteAction() {
+            const textInput = document.getElementById('noteInput');
+            const hasPriceCheckbox = document.getElementById('hasPriceCheckbox');
+            const priceInput = document.getElementById('notePriceInput');
+
+            const text = textInput.value.trim();
+            if (!text) {
+                return showNotification('يرجى إدخال نص الملاحظة', 'warning');
+            }
+
+            let price = 0;
+            if (hasPriceCheckbox.checked) {
+                price = parseFloat(priceInput.value) || 0;
+                if (price <= 0) {
+                    return showNotification('يرجى إدخال قيمة السعر الإضافي بشكل صحيح', 'warning');
+                }
+            }
+
+            if (editingId) {
+                const item = notes.find(n => n.id === editingId);
+                if (item) {
+                    item.text = text;
+                    item.price = price;
+                }
+                cancelEdit();
+                showNotification('تم تحديث الملاحظة بنجاح', 'success');
+            } else {
+                notes.push({
+                    id: 'note_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    text: text,
+                    price: price
+                });
+                textInput.value = '';
+                hasPriceCheckbox.checked = false;
+                togglePriceField();
+                showNotification('تمت إضافة الملاحظة بنجاح', 'success');
+            }
+
+            await saveNotes();
+            renderNotes();
+            textInput.focus();
+        }
+
+        function editNote(id) {
+            const item = notes.find(n => n.id === id);
+            if (!item) return;
+
+            editingId = id;
+            document.getElementById('noteInput').value = item.text;
+            const hasPrice = (parseFloat(item.price) || 0) > 0;
+            document.getElementById('hasPriceCheckbox').checked = hasPrice;
+            document.getElementById('notePriceInput').value = hasPrice ? item.price : '';
+            togglePriceField();
+
+            document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-pen"></i> تعديل الملاحظة';
+            document.getElementById('submitBtn').className = 'btn btn-edit';
+            document.getElementById('submitBtnText').textContent = 'حفظ التعديل';
+            document.getElementById('cancelBtn').style.display = 'inline-flex';
+            document.getElementById('noteInput').focus();
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('noteInput').value = '';
+            document.getElementById('hasPriceCheckbox').checked = false;
+            document.getElementById('notePriceInput').value = '';
+            togglePriceField();
+
+            document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-plus-circle"></i> إضافة ملاحظة جديدة';
+            document.getElementById('submitBtn').className = 'btn btn-add';
+            document.getElementById('submitBtnText').textContent = 'إضافة';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        async function deleteNote(id) {
+            const confirmed = (typeof showPremiumConfirm === 'function') 
+                ? await showPremiumConfirm('هل أنت متأكد من حذف هذه الملاحظة؟')
+                : confirm('هل أنت متأكد من حذف هذه الملاحظة؟');
+
+            if (confirmed) {
+                if (editingId === id) cancelEdit();
+                notes = notes.filter(n => n.id !== id);
+                await saveNotes();
+                renderNotes();
+                showNotification('تم حذف الملاحظة', 'info');
+            }
+        }
+
+        async function saveNotes() {
+            localStorage.setItem('quick_notes', JSON.stringify(notes));
+            if (window.DB) {
+                await DB.push('quick_notes', notes).catch(err => console.error("Database Save Failed:", err));
+            }
+        }
+
+        function showNotification(msg, type = 'info') {
+            if (typeof window.showPremiumAlert === 'function') {
+                window.showPremiumAlert(msg, type);
+            } else {
+                alert(msg);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('manage_notes');
+            }
+            if (window.DB) {
+                await DB.migrateInitial();
+                await DB.pull();
+                const fresh = JSON.parse(localStorage.getItem('quick_notes')) || [];
+                notes = normalizeNotes(fresh);
+            }
+            renderNotes();
+        });
+
+        window.addEventListener('db-updated', () => {
+            const fresh = JSON.parse(localStorage.getItem('quick_notes')) || [];
+            notes = normalizeNotes(fresh);
+            renderNotes();
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>

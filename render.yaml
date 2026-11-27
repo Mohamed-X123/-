@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: restaurantpos-license
+    runtime: node
+    plan: starter
+    rootDir: license-server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: restaurantpos-license-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: LICENSE_HOST
+        value: 0.0.0.0
+      - key: LICENSE_ADMIN_TOKEN
+        generateValue: true
+      - key: LICENSE_DB_PATH
+        value: /var/data/licenses.json

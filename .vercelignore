@@ -1,0 +1,18 @@
+# Never deploy local databases, backups, installers, or bundled browser runtimes.
+*.db
+*.db-shm
+*.db-wal
+alldata.json
+Maber/
+control/backups/
+control/system_data_backup_*.json
+Browser/
+chrome_profile/
+dist/
+RestaurantPOS_Server.exe
+RestaurantPOS_Server_NEW.exe
+ngrok.exe
+cpp_server/
+license-server/data/
+.env
+.env.*

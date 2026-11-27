@@ -1,0 +1,9 @@
+============================================
+ Restaurant POS - C++ Server
+ Base dir : E:\restorant1
+ DB       : E:\restorant1\pos_database.db
+ Port     : 3001
+============================================
+[DB] Database initialized OK
+[SERVER] Listening on http://localhost:3001
+[SERVER] Open browser at: http://localhost:3001/index.html

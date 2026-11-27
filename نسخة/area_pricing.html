@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>    <script src="permissions.js"></script>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            --main-gradient: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+        }
+
+        /* Light Theme Overrides */
+        body.theme-light3d2025,
+        body.theme-classic {
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --main-gradient: radial-gradient(circle at top left, #f5f7fa, #c3cfe2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--main-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            direction: rtl;
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header {
+            padding: 50px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .header .icon {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.4));
+        }
+ 
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .add-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 40px;
+            transform: perspective(1000px) rotateX(0deg);
+            transition: 0.4s;
+        }
+
+        .add-section:hover {
+            transform: perspective(1000px) rotateX(2deg);
+            border-color: var(--accent-primary);
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-group label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-right: 5px;
+        }
+
+        .form-group input {
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-add {
+            padding: 16px 35px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            font-weight: 900;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.4s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-container i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-primary);
+            font-size: 1.3rem;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 18px 55px 18px 25px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .table-wrap {
+            border-radius: 25px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 22px;
+            color: var(--accent-primary);
+            font-weight: 900;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .price-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-weight: 900;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: 0.3s;
+        }
+
+        .btn-edit {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-add {
+                width: 100%;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <div class="container">
+        <div class="header">
+            <div class="icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <h1>تسعير مناطق التوصيل</h1>
+            <p>إدارة تكاليف الشحن حسب الموقع الجغرافي</p>
+        </div>
+
+        <div class="content">
+            <div class="add-section">
+                <div class="grid-inputs">
+                    <div class="form-group">
+                        <label>اسم المنطقة</label>
+                        <input type="text" id="areaName" placeholder="مثل: المعادي، الهرم...">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر التوصيل</label>
+                        <input type="number" id="areaPrice" placeholder="0.00">
+                    </div>
+                    <button class="btn-add" onclick="addArea()"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن منطقة..." oninput="renderAreas()">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="padding-right:30px;">المنطقة</th>
+                            <th style="text-align:center;">السعر</th>
+                            <th style="text-align:center;">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="areasBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+  
+
+    <script src="script.js"></script>
+    <script>
+        let areas = JSON.parse(localStorage.getItem('area_pricing')) || [];
+
+        async function addArea() {
+            const name = document.getElementById('areaName').value.trim();
+            const price = document.getElementById('areaPrice').value.trim();
+
+            if (!name || !price) {
+                showPremiumAlert("يرجى إدخال اسم المنطقة وسعر التوصيل!");
+                return;
+            }
+
+            // Check for duplicate area names
+            if (areas.some(a => a.name.toLowerCase() === name.toLowerCase())) {
+                showPremiumAlert("هذه المنطقة موجودة بالفعل!");
+                return;
+            }
+
+            const newArea = { id: Date.now(), name: name, price: parseFloat(price) };
+            areas.push(newArea);
+            
+            // Save to localStorage first
+            localStorage.setItem('area_pricing', JSON.stringify(areas));
+            
+            // Try to save to database
+            let dbSuccess = true;
+            if (window.DB) {
+                try {
+                    const result = await DB.push('area_pricing', areas);
+                    if (!result) {
+                        dbSuccess = false;
+                        console.warn("Database save failed, but localStorage save succeeded");
+                    }
+                } catch (e) {
+                    console.error("Database Save Failed:", e);
+                    dbSuccess = false;
+                }
+            }
+
+            // Always render the data since localStorage save succeeded
+            renderAreas();
+
+            // Clear inputs
+            document.getElementById('areaName').value = '';
+            document.getElementById('areaPrice').value = '';
+
+            // Show appropriate message
+            if (dbSuccess) {
+                showPremiumAlert("تمت إضافة المنطقة بنجاح", "success");
+            } else {
+                showPremiumAlert("تمت إضافة المنطقة بنجاح (محلياً)", "success");
+            }
+        }
+
+        async function editArea(id) {
+            const area = areas.find(a => a.id === id);
+            if (!area) return;
+
+            const modalContent = `
+                <div style="text-align: right; direction: rtl;">
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block; margin-bottom:8px; font-weight:bold; color:#cbd5e1;">📍 اسم المنطقة</label>
+                        <input type="text" id="editName" value="${area.name}" style="width:100%; padding:15px; border-radius:15px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); color:white; outline:none; font-size:1.1rem;">
+                    </div>
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block; margin-bottom:8px; font-weight:bold; color:#cbd5e1;">💰 سعر التوصيل</label>
+                        <input type="number" id="editPrice" value="${area.price}" style="width:100%; padding:15px; border-radius:15px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); color:white; outline:none; font-size:1.1rem;">
+                    </div>
+                    <div style="display:flex; gap:15px; margin-top:35px;">
+                        <button id="saveEditBtn" style="flex:1; padding:15px; background:linear-gradient(135deg, #6366f1, #a855f7); color:white; border:none; border-radius:15px; font-weight:900; cursor:pointer;">حفظ</button>
+                        <button id="cancelEditBtn" style="flex:1; padding:15px; background:rgba(255,255,255,0.1); color:white; border:none; border-radius:15px; font-weight:900; cursor:pointer;">إلغاء</button>
+                    </div>
+                </div>
+            `;
+
+            const modal = createModal('✏️ تعديل المنطقة', modalContent, true);
+            document.body.appendChild(modal);
+
+            document.getElementById('saveEditBtn').onclick = async () => {
+                const newName = document.getElementById('editName').value.trim();
+                const newPrice = document.getElementById('editPrice').value.trim();
+
+                if (newName && newPrice) {
+                    // Check for duplicate area names (excluding current area)
+                    if (areas.some(a => a.id !== id && a.name.toLowerCase() === newName.toLowerCase())) {
+                        showPremiumAlert("هذه المنطقة موجودة بالفعل!", "error");
+                        return;
+                    }
+
+                    const originalName = area.name;
+                    const originalPrice = area.price;
+
+                    area.name = newName;
+                    area.price = parseFloat(newPrice);
+
+                    // Save to localStorage first
+                    localStorage.setItem('area_pricing', JSON.stringify(areas));
+                    
+                    // Try to save to database
+                    let dbSuccess = true;
+                    if (window.DB) {
+                        try {
+                            const result = await DB.push('area_pricing', areas);
+                            if (!result) {
+                                dbSuccess = false;
+                                console.warn("Database save failed, but localStorage save succeeded");
+                            }
+                        } catch (e) {
+                            console.error("Database Save Failed:", e);
+                            dbSuccess = false;
+                        }
+                    }
+
+                    // Always render since localStorage save succeeded
+                    renderAreas();
+                    modal.remove();
+
+                    // Show appropriate message
+                    if (dbSuccess) {
+                        showPremiumAlert("تم التحديث بنجاح", "success");
+                    } else {
+                        showPremiumAlert("تم التحديث بنجاح (محلياً)", "success");
+                    }
+                }
+            };
+            document.getElementById('cancelEditBtn').onclick = () => modal.remove();
+        }
+
+        async function deleteArea(id) {
+            const confirmed = await showPremiumConfirm("هل أنت متأكد من حذف هذه المنطقة نهائياً؟");
+            if (confirmed) {
+                const originalAreas = [...areas];
+                areas = areas.filter(a => a.id !== id);
+                
+                // Save to localStorage first
+                localStorage.setItem('area_pricing', JSON.stringify(areas));
+                
+                // Try to save to database
+                let dbSuccess = true;
+                if (window.DB) {
+                    try {
+                        const result = await DB.push('area_pricing', areas);
+                        if (!result) {
+                            dbSuccess = false;
+                            console.warn("Database save failed, but localStorage save succeeded");
+                        }
+                    } catch (e) {
+                        console.error("Database Save Failed:", e);
+                        dbSuccess = false;
+                    }
+                }
+
+                // Always render since localStorage save succeeded
+                renderAreas();
+
+                // Show appropriate message
+                if (dbSuccess) {
+                    showPremiumAlert("تم الحذف بنجاح", "success");
+                } else {
+                    showPremiumAlert("تم الحذف بنجاح (محلياً)", "success");
+                }
+            }
+        }
+
+        function renderAreas() {
+            const body = document.getElementById('areasBody');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            body.innerHTML = '';
+
+            const filtered = areas.filter(a => a.name.toLowerCase().includes(search));
+
+            filtered.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding-right:30px;"><i class="fa-solid fa-location-dot" style="margin-left:12px; color:var(--accent-primary); opacity:0.7;"></i>${a.name}</td>
+                    <td style="text-align:center;"><span class="price-badge">${a.price.toFixed(2)} ج.م</span></td>
+                    <td style="text-align:center;">
+                        <div class="actions">
+                            <button class="btn-icon btn-edit" onclick="editArea(${a.id})" title="تعديل"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button class="btn-icon btn-delete" onclick="deleteArea(${a.id})" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('area_pricing');
+            }
+            if (window.DB) {
+                await DB.migrateInitial();
+                await DB.pull();
+                areas = JSON.parse(localStorage.getItem('area_pricing')) || [];
+            }
+            renderAreas();
+        });
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing area pricing data...");
+            areas = JSON.parse(localStorage.getItem('area_pricing')) || [];
+            renderAreas();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+{
+    "cmake.sourceDirectory": "E:/restorant1/cpp_server",
+    "cmake.useCMakePresets": "always",
+    "chat.disableAIFeatures": false
+}

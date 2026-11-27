@@ -1,0 +1,355 @@
+/* 
+   تنسيق واجهة إدارة المخازن والجرد - مطابِق تماماً لصورة العرض بنسبة 100%
+*/
+
+@import url('lib/google-fonts/cairo.css');
+
+:root {
+    --accent-primary: #6366f1;
+    --accent-secondary: #a855f7;
+    --accent-danger: #ef4444;
+    --accent-success: #10b981;
+    --accent-warning: #f59e0b;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+    min-height: 100vh;
+    color: var(--text-main);
+    direction: rtl;
+    padding: 15px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    animation: fadeIn 0.8s ease-out;
+    border-radius: 25px;
+    width: 100%;
+}
+
+/* --- الهيدر الرئيسي --- */
+.header-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid var(--glass-border);
+    border-radius: 40px;
+    text-align: center;
+    margin-bottom: 15px;
+    box-shadow: var(--card-shadow);
+    position: relative;
+    padding: 12px;
+}
+
+.header-glass h1 {
+    font-size: 1.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-glass .status-indicator {
+    position: absolute;
+    top: 50%;
+    left: 25px;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 5px 15px;
+    border-radius: 50px;
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent-success);
+    box-shadow: 0 0 15px var(--accent-success);
+}
+
+.disconnected .dot {
+    background: var(--accent-danger);
+    box-shadow: 0 0 15px var(--accent-danger);
+}
+
+/* --- كروت الإحصائيات الدائرية الجانبية --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.premium-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 90px; /* الحواف البيضاوية كما بالصورة */
+    padding: 12px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.4s;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-primary);
+}
+
+.card-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.card-info h3 {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-weight: 800;
+}
+
+.card-info .val {
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin-top: 2px;
+}
+
+.card-icon {
+    font-size: 1.3rem;
+    color: var(--accent-primary);
+}
+
+/* --- شريط التحكم المنسق بالكامل جنبًا إلى جنب --- */
+.controls-row {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    padding: 10px 20px;
+    margin-bottom: 15px;
+}
+
+/* إجبار الحاوية على توزيع العناصر أفقيًا في سطر واحد على الكمبيوتر واللاب توب */
+.controls-row > div {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important; /* يمنع نزول العناصر نهائياً */
+    gap: 15px !important;
+}
+
+/* إرجاع مجموعة أزرار التبديل (المنتجات، الفروع، الأقسام) لوضعها الطبيعي */
+.controls-row div[style*="display:flex"] {
+    display: flex !important;
+    gap: 10px !important;
+}
+
+/* حل مشكلة حقل البحث وإلغاء الإزاحة القديمة */
+.search-group {
+    flex: 2; /* يمتد ليملأ المنتصف بشكل متناسق */
+    position: relative !important;
+    right: 0 !important; /* إلغاء الـ 90px القديمة التي كانت تسبب التداخل */
+    margin: 0 10px;
+}
+
+.search-group i {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent-primary);
+    font-size: 1.1rem;
+}
+
+.search-group input {
+    width: 100%;
+    padding: 10px 40px 10px 15px;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-weight: bold;
+    outline: none;
+    transition: 0.3s;
+    font-size: 0.95rem;
+}
+
+/* فلاتر الحالات وأزرار الطباعة والربط */
+.tab-group {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 2px;
+    border-radius: 18px;
+    display: flex;
+    gap: 5px;
+}
+
+.tab {
+    border-radius: 14px;
+    cursor: pointer;
+    padding: 6px 16px;
+    transition: 0.3s;
+    color: var(--text-muted);
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.tab.active {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+}
+
+.btn-premium {
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+    transition: 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+    background: var(--accent-primary);
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+}
+
+.btn-premium:hover {
+    transform: scale(1.03);
+}
+
+/* --- الجدول المطور المطابق للصورة --- */
+.table-glass-wrap {
+    background: var(--glass-bg);
+    backdrop-filter: blur(25px);
+    border: 1px solid var(--glass-border);
+    border-radius: 25px;
+    overflow: hidden;
+    margin-bottom: 30px;
+    box-shadow: var(--card-shadow);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+th {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 12px 15px;
+    color: white;
+    font-weight: 900;
+    font-size: 1rem;
+    border-bottom: 2px solid var(--glass-border);
+}
+
+td {
+    padding: 14px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* تنسيقات المدخلات داخل الجدول وحالات المخزون */
+.qty-input-small {
+    width: 75px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: white;
+    text-align: center;
+    font-weight: 900;
+    outline: none;
+}
+
+.badge {
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.badge-success { background: rgba(16, 185, 129, 0.15); color: var(--accent-success); }
+.badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--accent-warning); }
+.badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--accent-danger); }
+
+/* زر العودة */
+.back-btn {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    width: 50px;
+    height: 50px;
+    background: var(--accent-primary);
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    z-index: 1000;
+    transition: 0.3s;
+    text-decoration: none;
+    color: white;
+    font-size: 1.4rem;
+}
+
+/* --- شاشات الموبايل (لتنسيق العرض دون المساس بالكمبيوتر واللاب توب) --- */
+@media (max-width: 991px) {
+    .controls-row > div {
+        flex-wrap: wrap !important; /* يسمح بالالتفاف المنظم في الموبايل فقط */
+        justify-content: center !important;
+    }
+    .search-group {
+        flex: none !important;
+        width: 100% !important;
+        margin: 5px 0 !important;
+    }
+    .table-glass-wrap {
+        overflow-x: auto; /* إضافة تمرير أفقي للجدول في الموبايل لحماية التصميم */
+    }
+    table {
+        min-width: 800px;
+    }
+}
+
+/* كود الطباعة */
+@media print {
+    /* يبقى كود الـ print الأصلي كما هو دون أي تغيير لضمان طباعة الـ 80 مم الفورية */
+}

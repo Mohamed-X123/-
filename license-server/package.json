@@ -1,0 +1,12 @@
+{
+  "name": "restaurantpos-license-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Central license status service for RestaurantPOS Windows clients",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

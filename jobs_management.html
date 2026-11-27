@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الوظائف | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="protection.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            
+            padding: 40px 20px;
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            border-radius: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .nbnb{
+            color: #11b1d5;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+             backdrop-filter: blur(20px);
+            padding: 25px 35px;
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 900;
+            background: linear-gradient(to left, #319ca0, #11b1d5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+            font-size: 1.1rem;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .job-card {
+             backdrop-filter: blur(15px);
+            border: 1px solid var(--text-muted);
+            border-radius: 24px;
+            padding: 10px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            
+        }
+
+        .job-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-8px);
+            background: rgba(45, 55, 72, 0.8);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .job-card .icon-box {
+            width: 20px;
+            height: 30px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--accent-primary);
+            margin-bottom: 20px;
+        }
+
+        .job-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+             font-weight: 800;
+        }
+
+        .job-info {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-edit {
+            background: rgba(9, 133, 216, 0.967);
+             border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-edit:hover {
+            background: var(--accent-primary);
+            color: #fff;
+            border-color: var(--accent-primary);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        #emptyState {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-muted);
+            background: var(--glass-bg);
+            border-radius: 32px;
+            grid-column: 1 / -1;
+            border: 1px dashed var(--glass-border);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            inset: 0;
+                overflow: auto;
+
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 32px;
+            padding: 40px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            animation: modalSlide 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--accent-primary);
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .btn-submit {
+            flex: 2;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(19, 177, 216, 0.842);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 40%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+              display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+        }
+ 
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-user-tie"></i> إدارة الوظائف</h1>
+            <button class="btn-add" onclick="openModal()">
+                <i class="fa-solid fa-plus"></i> إضافة وظيفة
+            </button>
+        </div>
+
+        <div class="jobs-grid" id="jobsGrid">
+            <!-- Jobs will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">إضافة وظيفة جديدة</h2>
+            <form id="jobForm">
+                <input type="hidden" id="jobId">
+                <div class="form-group">
+                    <label>اسم الوظيفة</label>
+                    <input type="text" id="jobName" placeholder="مثال: كاشير، شيف، عمال..." required maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label>الراتب الافتراضي (اختياري)</label>
+                    <input type="number" id="jobSalary" placeholder="0.00" step="1">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-submit">حفظ الوظيفة</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+
+    <script src="script.js"></script>
+    <script>
+        let jobs = [];
+        let editingId = null;
+
+        async function init() {
+            jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            renderJobs();
+
+            if (window.DB) {
+                await DB.pull();
+                jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+                renderJobs();
+            }
+        }
+
+        function renderJobs() {
+            const grid = document.getElementById('jobsGrid');
+            grid.innerHTML = '';
+
+            if (jobs.length === 0) {
+                grid.innerHTML = `
+                    <div id="emptyState">
+                        <i class="fa-solid fa-briefcase" style="font-size: 4rem; margin-bottom: 20px; display: block; opacity: 0.5;"></i>
+                        <p style="font-size: 1.2rem; font-weight: bold;">لا توجد وظائف مسجلة حالياً.</p>
+                        <p style="margin-top: 10px;">اضغط على زر "إضافة وظيفة" للبدء.</p>
+                    </div>`;
+                return;
+            }
+
+            jobs.forEach(job => {
+                const card = document.createElement('div');
+                card.className = `job-card`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="icon-box"><i class="fa-solid fa-briefcase"></i></div>
+                        <h3>${job.name}</h3>
+                        <div class="job-info">
+                            <span class="nbnb">الراتب: ${job.salary || 0} ج.م</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-action btn-edit" onclick="editJob('${job.id}')">
+                            <i class="fa-solid fa-pen"></i> تعديل
+                        </button>
+                        <button class="btn-action btn-delete" onclick="deleteJob('${job.id}')">
+                            <i class="fa-solid fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(jobId = null) {
+            editingId = jobId;
+            const modal = document.getElementById('jobModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('jobForm');
+
+            if (jobId) {
+                const job = jobs.find(j => j.id.toString() === jobId.toString());
+                title.textContent = 'تعديل الوظيفة';
+                document.getElementById('jobName').value = job.name;
+                document.getElementById('jobSalary').value = job.salary || '';
+                document.getElementById('jobId').value = job.id;
+            } else {
+                title.textContent = 'إضافة وظيفة جديدة';
+                form.reset();
+                document.getElementById('jobId').value = '';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('jobModal').style.display = 'none';
+        }
+
+        async function saveJob(e) {
+            e.preventDefault();
+
+            const jobData = {
+                id: editingId || Date.now().toString(),
+                name: document.getElementById('jobName').value,
+                salary: parseFloat(document.getElementById('jobSalary').value) || 0
+            };
+
+            if (editingId) {
+                const index = jobs.findIndex(j => j.id.toString() === editingId.toString());
+                jobs[index] = jobData;
+            } else {
+                // Check if name already exists
+                if (jobs.some(j => j.name === jobData.name)) {
+                    showPremiumAlert('⚠️ اسم هذه الوظيفة مسجل بالفعل!', 'error');
+                    return;
+                }
+                jobs.push(jobData);
+            }
+
+            localStorage.setItem('jobs', JSON.stringify(jobs));
+            if (window.DB) {
+                await DB.push('jobs', jobs);
+            }
+
+            closeModal();
+            renderJobs();
+
+            showPremiumAlert('✅ تم حفظ الوظيفة بنجاح', 'success');
+        }
+
+        async function deleteJob(id) {
+            const confirmed = await showPremiumConfirm('حذف الوظيفة', 'هل أنت متأكد من حذف هذه الوظيفة نهائياً؟');
+            if (confirmed) {
+                jobs = jobs.filter(j => j.id.toString() !== id.toString());
+                localStorage.setItem('jobs', JSON.stringify(jobs));
+                if (window.DB) {
+                    await DB.push('jobs', jobs);
+                }
+                renderJobs();
+                showPremiumAlert('✅ تم حذف الوظيفة بنجاح', 'success');
+            }
+        }
+
+        function editJob(id) {
+            openModal(id);
+        }
+
+        document.getElementById('jobForm').addEventListener('submit', saveJob);
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('jobModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('jobs');
+            }
+            init();
+        });
+
+        window.addEventListener('db-updated', () => {
+            jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            renderJobs();
+        });
+    </script>
+</body>
+
+</html>

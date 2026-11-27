@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة العمال والموظفين | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #10b981;
+            --accent-secondary: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+      body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            
+            padding: 20px 10px;
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            border-radius: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+       .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+             backdrop-filter: blur(20px);
+            padding: 7px 10px;
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            display: flex;
+              font-weight: 900;
+            background: linear-gradient(to left, #319ca0, #11b1d5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+             transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            font-size: 1.1rem;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .workers-grid {
+       
+         display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 5px;
+        }
+
+        .worker-card {
+           backdrop-filter: blur(15px);
+            border: 1px solid var(--text-muted);
+            border-radius: 24px;
+             width: 300px;
+            padding: 10px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .worker-card:hover {
+             transform: translateY(-8px);
+             box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+       
+        .worker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          
+        }
+
+        .worker-avatar {
+            width: 13px;
+            height: 13px;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+        }
+
+        .worker-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .worker-job {
+           
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            font-weight: 500;
+        }
+
+        .worker-details {
+             display: flex;
+            flex-direction: column;
+            gap: 8px;
+             
+            border-radius: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+             
+        }
+
+         
+ 
+
+        .card-actions {
+            display: flex;
+          
+            
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border-radius: 12px;
+            border: none;
+            width: 19px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-edit {
+            background: rgba(9, 133, 216, 0.967);
+             border: 1px solid rgba(255, 255, 255, 0.1);
+             height: 15px;
+        }
+
+        .btn-edit:hover {
+            background: var(--accent-primary);
+            color: #fff;
+            border-color: var(--accent-primary);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            height: 15px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            overflow: auto;
+
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+             align-items: center;
+            justify-content: center;
+            
+            
+        }
+   .modal-content {
+            background-color: var(--container-bg, #ffffff);
+          
+            border-radius: 20px;
+            padding: 10px;
+           
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: slideUp 0.4s ease-out;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary, #333);
+        }
+
+        @keyframes modalSlide { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal h2 { text-align: center; margin-bottom: 10px; color: var(--accent-primary); }
+
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block;  font-weight: 200; font-size: 13px; }
+        .form-group input, .form-group select {
+            width: 250px;
+            padding: 4px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            color: white;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent-primary); }
+
+        .modal-footer { display: flex; gap: 15px; margin-top: 30px; }
+
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 40%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+              display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+        }
+        #emptyState {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 5px;
+             background: var(--glass-bg);
+            border-radius: 32px;
+            opacity: 0.7;
+        }
+/* الكود الشامل والشديد لاستهداف نافذة التنبيه ونصوصها بالكامل */
+
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-people-group"></i> إدارة شؤون العمال</h1>
+            <button class="btn-add" onclick="openModal()">
+                <i class="fa-solid fa-plus"></i> إضافة عامل جديد
+            </button>
+        </div>
+
+        <div class="workers-grid" id="workersGrid">
+            <!-- Workers will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="workerModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">إضافة عامل جديد</h2>
+            <form id="workerForm">
+                <input type="hidden" id="workerId">
+                <div class="form-group">
+                    <label>اسم العامل</label>
+                    <input type="text" id="workerName" placeholder="أدخل الاسم الرباعي" required>
+                </div>
+                <div class="form-group">
+                    <label>الرقم القومي (14 رقم)</label>
+                    <input type="text" id="workerNationalId" placeholder="290xxxxxxxxxxx" required maxlength="14" pattern="\d{14}">
+                </div>
+                <div class="form-group">
+                    <label>العنوان</label>
+                    <input type="text" id="workerAddress" placeholder="أدخل العنوان بالتفصيل" required>
+                </div>
+                <div class="form-group">
+                    <label>المسمى الوظيفي</label>
+                    <select id="workerJobTitle" required>
+                        <option value="">اختر الوظيفة...</option>
+                        <!-- Jobs will be loaded here -->
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-action" style="background: var(--accent-primary); color: white; flex: 2;  ">حفظ البيانات</button>
+                    <button type="button" class="btn-action" style="background: rgba(255,255,255,0.05);  " onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+  
+
+    <script src="script.js"></script>
+    <script>
+        let workers = [];
+        let jobs = [];
+        let editingId = null;
+
+        async function init() {
+            workers = JSON.parse(localStorage.getItem('workers')) || [];
+            jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            
+            populateJobDropdown();
+            renderWorkers();
+
+            if (window.DB) {
+                await DB.pull();
+                workers = JSON.parse(localStorage.getItem('workers')) || [];
+                jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+                populateJobDropdown();
+                renderWorkers();
+            }
+        }
+
+        function populateJobDropdown() {
+            const select = document.getElementById('workerJobTitle');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">اختر الوظيفة...</option>';
+            jobs.forEach(job => {
+                const opt = document.createElement('option');
+                opt.value = job.name;
+                opt.textContent = job.name;
+                select.appendChild(opt);
+            });
+            select.value = currentVal;
+        }
+
+        function renderWorkers() {
+            const grid = document.getElementById('workersGrid');
+            grid.innerHTML = '';
+
+            if (workers.length === 0) {
+                grid.innerHTML = `<div id="emptyState">
+                    <i class="fa-solid fa-user-slash" style="font-size: 3rem;  margin-bottom: 15px; display: block;"></i>
+                    <p>لا يوجد عمال مسجلين حالياً</p>
+                </div>`;
+                return;
+            }
+
+            workers.forEach(w => {
+                const card = document.createElement('div');
+                card.className = 'worker-card';
+                card.innerHTML = `
+                    <div class="worker-header">
+                        <div class="worker-avatar"><i class="fa-solid fa-user"></i></div>
+                       
+                            <div class="worker-name">${w.name}</div>
+                            <div class="worker-job">${w.jobTitle || 'بدون مسمى'}</div>
+                        
+
+                    </div>
+                    <div class="worker-details">
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fa-solid fa-id-card"></i> الرقم القومي:</span>
+                            <span class="detail-value">${w.nationalId}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fa-solid fa-location-dot"></i> العنوان:</span>
+                            <span class="detail-value">${w.address}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-action btn-edit" onclick="editWorker('${w.id}')"><i class="fa-solid fa-pen"></i> تعديل</button>
+                        <button class="btn-action btn-delete" onclick="deleteWorker('${w.id}')"><i class="fa-solid fa-trash"></i> حذف</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(id = null) {
+            editingId = id;
+            const modal = document.getElementById('workerModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('workerForm');
+
+            if (id) {
+                const worker = workers.find(w => w.id.toString() === id.toString());
+                title.textContent = 'تعديل بيانات العامل';
+                document.getElementById('workerName').value = worker.name;
+                document.getElementById('workerNationalId').value = worker.nationalId;
+                document.getElementById('workerAddress').value = worker.address;
+                document.getElementById('workerJobTitle').value = worker.jobTitle;
+                document.getElementById('workerId').value = worker.id;
+            } else {
+                title.textContent = 'إضافة عامل جديد';
+                form.reset();
+                document.getElementById('workerId').value = '';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('workerModal').style.display = 'none';
+        }
+
+        async function saveWorker(e) {
+            e.preventDefault();
+
+            const workerData = {
+                id: editingId || Date.now().toString(),
+                name: document.getElementById('workerName').value,
+                nationalId: document.getElementById('workerNationalId').value,
+                address: document.getElementById('workerAddress').value,
+                jobTitle: document.getElementById('workerJobTitle').value
+            };
+
+            // Basic validation
+            if (workerData.nationalId.length !== 14) {
+                showPremiumAlert('⚠️ الرقم القومي يجب أن يكون 14 رقم', 'error');
+                return;
+            }
+
+            if (editingId) {
+                const index = workers.findIndex(w => w.id.toString() === editingId.toString());
+                workers[index] = workerData;
+            } else {
+                if (workers.some(w => w.nationalId === workerData.nationalId)) {
+                    showPremiumAlert('⚠️ هذا الرقم القومي مسجل بالفعل لعامل آخر!', 'error');
+                    return;
+                }
+                workers.push(workerData);
+            }
+
+            localStorage.setItem('workers', JSON.stringify(workers));
+            if (window.DB) await DB.push('workers', workers);
+
+            closeModal();
+            renderWorkers();
+            showPremiumAlert('✅ تم حفظ البيانات بنجاح', 'success');
+        }
+
+        async function deleteWorker(id) {
+            const confirmed = await showPremiumConfirm('حذف بيانات العامل', 'هل أنت متأكد من حذف هذا العامل نهائياً من القائمة؟');
+            if (confirmed) {
+                workers = workers.filter(w => w.id.toString() !== id.toString());
+                localStorage.setItem('workers', JSON.stringify(workers));
+                if (window.DB) await DB.push('workers', workers);
+                renderWorkers();
+                showPremiumAlert('✅ تم الحذف بنجاح', 'success');
+            }
+        }
+
+        function editWorker(id) {
+            openModal(id);
+        }
+
+        document.getElementById('workerForm').addEventListener('submit', saveWorker);
+
+        window.onclick = function(e) {
+            if (e.target === document.getElementById('workerModal')) closeModal();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') initPagePermission('workers');
+            init();
+        });
+
+        window.addEventListener('db-updated', () => {
+            workers = JSON.parse(localStorage.getItem('workers')) || [];
+            jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            populateJobDropdown();
+            renderWorkers();
+        });
+    </script>
+</body>
+
+</html>

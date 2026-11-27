@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المنتجات والأصناف | نظام كاشير برو</title>
+    <link rel="stylesheet" href="icons.css">
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="bridge.js"></script>
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initPagePermission('products', () => {
+                console.log('✅ تم منح الصلاحية للوصول إلى صفحة المنتجات');
+            });
+        });
+    </script>
+    <style>
+        /* ===== Cairo Font & Reset ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* ===== Dark Mode Theme (الوضع الليلي الافتراضي - ألوان مريحة وهادئة) ===== */
+        :root {
+            --primary: #3b82f6;
+            --primary-soft: rgba(59, 130, 246, 0.12);
+            --primary-hover: #2563eb;
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.12);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.12);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.12);
+
+            --bg-body: #0d1117;
+            --bg-surface: #161b22;
+            --bg-card: #1f242c;
+            --bg-hover: #272e39;
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --text-label: #a0aec0;
+            --border-glass: #30363d;
+            --border: #30363d;
+            --border-focus: #3b82f6;
+            --input-bg: #0d1117;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.2);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== Light Mode Theme (الوضع النهاري - ناعم وهادئ) ===== */
+        body.light-mode,
+        body.theme-classic,
+        body.theme-light3d2025 {
+            --bg-body: #f3f5f8;
+            --bg-surface: #ffffff;
+            --bg-card: #ffffff;
+            --bg-hover: #f1f4f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --text-label: #475569;
+            --border-glass: #e2e8f0;
+            --border: #e2e8f0;
+            --border-focus: #3b82f6;
+            --input-bg: #f8fafc;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 18px 24px;
+        }
+
+        /* ===== Header Styling ===== */
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-soft);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* ===== Layout Grid ===== */
+        .management-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ===== Panels ===== */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header i {
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+
+        .panel-header h3 {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        /* ===== Form Controls ===== */
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label,
+        .form-groupp label,
+        .field-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-label);
+            margin-bottom: 5px;
+        }
+
+        .form-groupp {
+            display: flex;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            width: 100%;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        select option {
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .color-picker-wrap {
+            width: 50px;
+            height: 38px;
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        input[type="color"] {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 150%;
+            height: 150%;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px dashed var(--border);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .form-section {
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .item-list {
+            margin-top: 12px;
+            max-height: 230px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .item-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .item-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .filter-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-soft);
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            margin: 8px 0;
+            font-size: 0.82rem;
+            color: var(--primary);
+            border-right: 3px solid var(--primary);
+        }
+
+        #ap_productList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .prod-row,
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+            color: var(--text-main);
+        }
+
+        .prod-row, .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .prod-row button.btn-ghost, .product-card button.btn-ghost {
+            padding: 4px 8px;
+            font-size: 0.8em;
+        }
+
+        #ap_recipeSumary {
+            padding: 10px 12px;
+            background: var(--bg-hover);
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .price-row {
+            background: var(--bg-hover);
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 100px 1fr 80px auto;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .custom-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            background: var(--bg-hover);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .custom-checkbox:hover {
+            border-color: var(--primary);
+        }
+
+        .custom-checkbox input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1100px) {
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+    
+        /* ===== تقسيمة شاشة المنتجات الحديثة والمريحة ===== */
+        .modern-product-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+
+        .form-block {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .block-title {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-field label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-label);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-with-color {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-save {
+            height: 48px;
+            font-size: 1rem;
+            font-weight: 800;
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+        }
+
+        /* كارت الصنف في نتائج البحث */
+        .product-card,
+        .prod-row {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .product-card:hover,
+        .prod-row:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        @media (max-width: 900px) {
+            .form-grid-3,
+            .form-grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+
+<body>
+    <div class="ambient-glow"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <h1>نظام إدارة المنتجات</h1>
+                    <p>إضافة وتعديل الأصناف، الأقسام والأسعار</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="management-grid">
+            <aside class="sidebar">
+                <section class="panel">
+                    <div class="panel-header">
+                        <i class="fas fa-folder-tree"></i>
+                        <h3>الأقسام الرئيسية</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <label>إضافة قسم جديد</label>
+                        <div class="input-group">
+                            <input id="ap_newCategoryName" placeholder="مثلاً: مشروبات">
+                            <div class="color-picker-wrap">
+                                <input id="ap_newCategoryColor"    placeholder="color"  >
+                            </div>
+                            <button id="ap_addCategoryBtn" class="btn btn-primary" title="إضافة">
+                                <i class="fas fa-plus">حفظ</i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 5px; border-top: 1px dashed var(--border-glass);">
+                        <label>بحث أو تعديل قسم موجود:</label>
+                        <select id="ap_categorySearchSelect" style="margin-top: 5px;"></select>
+                        <div id="categoryFilterStatus" class="filter-status" style="display:none;">
+                            <span><i class="fas fa-filter"></i> <b id="categoryFilterText"></b></span>
+                            <button id="clearCategoryFilter" class="btn btn-danger" style="padding: 2px 8px; font-size: 0.7em;">✕</button>
+                        </div>
+                    </div>
+
+                    <div id="ap_categoryList" class="item-list"></div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <i class="fas fa-code-branch"></i>
+                        <h3>الأقسام الفرعية (الفروع)</h3>
+                    </div>
+
+                    <div class="form-section" style="padding: 15px;">
+                        <label>إضافة فرع جديد</label>
+                        <select id="ap_subParentCategorySelect" style="margin-bottom: 10px;" onchange="updateSubParentBranchDropdown()"></select>
+                        <select id="ap_subParentBranchSelect" style="margin-bottom: 10px;">
+                            <option value="">-- فرع رئيسي --</option>
+                        </select>
+                        <div class="input-group">
+                            <input id="ap_newSubcategoryName" placeholder="اسم الفرع">
+                            <div class="color-picker-wrap"  >
+                                <input id="ap_newSubcategoryColor" placeholder="color" >
+                            </div>
+                            <button id="ap_addSubcategoryBtn" class="btn btn-primary" title="إضافة">
+                                <i class="fas fa-plus">حفظ</i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 5px; border-top: 1px dashed var(--border-glass);">
+                        <label>بحث أو تعديل فرع:</label>
+                        <select id="ap_subcategorySearchSelect" style="margin-top: 5px;"></select>
+                        <div id="subcategoryFilterStatus" class="filter-status" style="display:none;">
+                            <span><i class="fas fa-filter"></i> <b id="subcategoryFilterText"></b></span>
+                            <button id="clearSubcategoryFilter" class="btn btn-danger" style="padding: 2px 8px; font-size: 0.7em;">✕</button>
+                        </div>
+                    </div>
+
+                    <div id="ap_subcategoryList" class="item-list"></div>
+                </section>
+            </aside>
+
+            <section class="panel" style="flex: 1;">
+                <div class="panel-header">
+                    <i class="fas fa-shopping-basket"></i>
+                    <h3>إدارة قائمة المنتجات</h3>
+                </div>
+
+                <div class="form-section modern-product-form">
+                    <!-- 1. التصنيف والأقسام -->
+                    <div class="form-block">
+                        <div class="block-title"><i class="fas fa-layer-group"></i> تصنيف الصنف</div>
+                        <div class="form-grid-3">
+                            <div class="form-field">
+                                <label><i class="fas fa-folder"></i> القسم الرئيسي</label>
+                                <select id="ap_productCategorySelect" onchange="updateSubcategoryDropdown()"></select>
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-code-branch"></i> الفرع</label>
+                                <select id="ap_productSubcategorySelect" onchange="updateSubSubcategoryDropdown()">
+                                    <option value="">-- بدون فرع --</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-sitemap"></i> فرع الفرع</label>
+                                <select id="ap_productSubSubcategorySelect">
+                                    <option value="">-- بدون --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. بيانات الصنف الأساسية والمخزون -->
+                    <div class="form-block">
+                        <div class="block-title"><i class="fas fa-tag"></i> البيانات الأساسية والمخزون</div>
+                        <div class="form-grid-4">
+                            <div class="form-field" style="grid-column: span 2;">
+                                <label><i class="fas fa-signature"></i> اسم المنتج</label>
+                                <div class="input-with-color">
+                                    <input id="ap_newProductName" placeholder="اسم المنتج..." style="font-weight:700;">
+                                    <div class="color-picker-wrap" title="لون الزر">
+                                        <input id="ap_newProductColor" placeholder="color">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-boxes-stacked"></i> رصيد البداية</label>
+                                <input id="ap_initialStock" placeholder="0" type="number" step="0.001">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-bell"></i> حد التنبيه</label>
+                                <input id="ap_lowStockWarn" type="number" step="0.001" placeholder="5">
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label class="custom-checkbox" style="display:inline-flex; padding:6px 14px; border-radius:8px;">
+                                <input id="ap_isRawMaterial" type="checkbox">
+                                <span style="font-weight:800; color:var(--success);"><i class="fas fa-leaf"></i> هذا الصنف مادة أولية / خامة (Raw Material)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3. المكونات والخصم من الخام (Recipe) -->
+                    <div class="form-block" id="ap_recipeSection">
+                        <div class="block-title" style="display:flex; justify-content:space-between; align-items:center;">
+                            <span><i class="fas fa-utensils"></i> مكونات المنتج والمواد الأولية (Recipe)</span>
+                            <button type="button" id="ap_openRecipeBtn" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;">
+                                <i class="fas fa-sliders"></i> إدارة المكونات
+                            </button>
+                        </div>
+                        <div id="ap_recipeSumary">
+                            <i class="fas fa-info-circle" style="color:var(--primary); margin-left:6px;"></i> لا توجد مكونات مرتبطة (يتم الخصم من رصيد المنتج نفسه فقط).
+                        </div>
+                    </div>
+
+                    <!-- 5. قائمة الأسعار والأصناف الفرعية -->
+                    <div class="form-block">
+                        <div class="block-title"><i class="fas fa-money-bill-wave"></i> الأسعار والأحجام / الأنواع</div>
+                        <div id="ap_priceContainer"></div>
+                        <div style="margin-top: 10px;">
+                            <button type="button" id="ap_addPriceBtn" class="btn btn-secondary" style="width:100%; border:1px dashed var(--border);">
+                                <i class="fas fa-plus"></i> إضافة خيار سعر / حجم إضافي
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 6. طابعات المطبخ والأوردر -->
+                    <div class="form-block">
+                        <div class="block-title"><i class="fas fa-print"></i> طابعات التشغيل والأقسام (اختياري)</div>
+                        <div id="ap_printerLocationsContainer" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+                    </div>
+
+                    <!-- زر الحفظ النهائي -->
+                    <button type="button" id="ap_addProductBtn" class="btn btn-primary btn-save">
+                        <i class="fas fa-check-circle"></i> حفظ المنتج الجديد في النظام
+                    </button>
+                </div>
+
+                <div class="header-actions">
+                    <div class="form-group" style="margin-bottom: 0; position: relative; width: 100%;">
+                        <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                        <input id="searchInput" placeholder="ابحث عن منتج بالاسم..." style="padding-left: 45px;">
+                    </div>
+                </div>
+
+                <div id="ap_listPlaceholder" style="display: none; text-align: center; padding: 35px 20px; opacity: 0.6; border: 2px dashed var(--border); border-radius: var(--radius-md); margin-top: 20px;">
+                    <i class="fas fa-search" style="font-size: 3rem; display: block; margin-bottom: 12px; color: var(--primary);"></i>
+                    <p style="font-size: 1rem; font-weight: 700;">لا توجد منتجات مطابقة للبحث</p>
+                </div>
+                <div id="ap_productList"></div>
+            </section>
+        </main>
+    </div>
+
+    
+
+    <script>
+        // ==========================================
+        // 1. تطبيق ومزامنة وضع الثيم (نهاري / ليلي)
+        // ==========================================
+        // ==========================================
+        // 2. تطبيق ومزامنة وضع الثيم (نهاري / ليلي)
+        // ==========================================
+        function applyTheme() {
+            const theme = localStorage.getItem('theme') || localStorage.getItem('mode') || 'dark';
+            const isLight = theme === 'light' || theme === 'classic' || theme === 'light3d2025' || localStorage.getItem('light-mode') === 'true';
+            document.body.classList.toggle('light-mode', isLight);
+            document.body.classList.toggle('theme-classic', theme === 'classic');
+            document.body.classList.toggle('theme-light3d2025', theme === 'light3d2025');
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            renderPrinterLocations();
+        });
+
+        function renderPrinterLocations(selectedPrinters = []) {
+            const container = document.getElementById('ap_printerLocationsContainer');
+            if (!container) return;
+
+            let printerLocations = [];
+            try {
+                const stored = localStorage.getItem('printerLocations');
+                if (stored) {
+                    printerLocations = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error("خطأ في قراءة برنترات الطباعة من localStorage", e);
+            }
+
+            if (!Array.isArray(printerLocations) || printerLocations.length === 0) {
+                printerLocations = ["المطبخ", "المشروبات", "الكاشير"];
+            }
+
+            const escapeHtml = (value) => String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            container.innerHTML = printerLocations.map(loc => {
+                const isLocationObject = loc && typeof loc === 'object';
+                const locationId = isLocationObject ? (loc.id || loc.alias || loc.printer) : loc;
+                const locationName = isLocationObject ? (loc.alias || loc.printer || loc.id) : loc;
+                const isChecked = selectedPrinters.includes(locationId) ||
+                    (isLocationObject && (selectedPrinters.includes(loc.alias) || selectedPrinters.includes(loc.printer)))
+                    ? 'checked' : '';
+                return `
+                    <label class="custom-checkbox" style="padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; margin: 0; background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass);">
+                        <input type="checkbox" class="ap-printer-checkbox" value="${escapeHtml(locationId)}" ${isChecked} style="width: 16px; height: 16px; cursor: pointer;">
+                        <span style="font-weight: 700;"><i class="fas fa-print" style="margin-left: 5px; color: var(--primary);"></i> ${escapeHtml(locationName)}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        
+    </script>
+    <script src="add.js?v=hide-product-images-20261118"></script>
+    <script src="script.js?v=hide-product-images-20261118"></script>
+</body>
+
+</html>

@@ -1,0 +1,47 @@
+/* بسيط واحترافي — متوافق مع RTL */
+:root{
+  --bg:#f6f8fb;
+  --card:#ffffff;
+  --accent:#4d3ddd;
+  --accent-2:#11998e;
+  --danger:#eb3349;
+  --muted:#6b7280;
+}
+
+*{box-sizing:border-box;font-family:Tahoma, Arial, sans-serif}
+body{margin:0;background:var(--bg);color:#222;direction:rtl}
+.topbar{padding:18px 22px;border-bottom:1px solid #e6e9ef;background:#fff}
+.topbar h1{margin:0;font-size:20px;color:var(--accent)}
+.topbar .muted{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+.layout{display:grid;grid-template-columns:260px 1fr 360px;gap:18px;padding:18px}
+.col .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(12,18,40,0.06);margin-bottom:12px}
+.card h3{margin:0 0 10px 0;color:var(--accent)}
+.card h4{margin:0 0 8px 0;color:#333;font-size:15px}
+
+.list{list-style:none;padding:0;margin:0 0 12px 0;max-height:360px;overflow:auto}
+.list li{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;border:1px solid #f0f0f3;margin-bottom:8px}
+.list li .name{font-weight:600}
+.list li .meta{font-size:13px;color:var(--muted)}
+
+.form-inline{display:flex;gap:8px;margin-top:10px}
+.form-inline input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin:6px 0;background:#fbfcff}
+
+.btn{padding:9px 12px;border-radius:8px;border:none;cursor:pointer}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;font-weight:700}
+.btn.danger{background:linear-gradient(90deg,var(--danger),#f45c43);color:#fff;font-weight:700}
+.btn.filter{background:#fff;border:1px solid #eee;color:#333;padding:6px 10px;border-radius:6px}
+.btn.filter.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+.grid{display:flex;flex-wrap:wrap;gap:8px;max-height:520px;overflow:auto;padding:6px}
+.product-card{min-width:140px;max-width:100%;background:linear-gradient(180deg,#fff,#fafbff);padding:10px;border-radius:8px;border:1px solid #eef1ff;box-shadow:0 8px 20px rgba(77,61,221,0.06)}
+.product-card .title{font-weight:700}
+.product-card .price{color:var(--accent-2);font-weight:700;margin-top:6px}
+.product-actions{display:flex;gap:8px;margin-top:10px}
+.small{font-size:13px}
+
+.footer{padding:12px 18px;text-align:center;color:var(--muted);background:transparent;border-top:0}
+@media (max-width:1000px){.layout{grid-template-columns:1fr;}}

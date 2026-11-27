@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>اختبار وتشخيص الأداء</title>
+<link rel="stylesheet" href="lib/google-fonts/cairo.css">
+<script src="auth-check.js"></script>
+<script src="permissions.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#111c31;--line:#263552;--text:#eef4ff;--muted:#9fb0cc;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--blue:#38bdf8}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#08111f,#172554);font-family:Cairo,Tahoma,sans-serif;color:var(--text);min-height:100vh}.wrap{max-width:1180px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.back,button{font:inherit;border:0;border-radius:10px;cursor:pointer}.back{background:#253553;color:#fff;padding:10px 16px;text-decoration:none}.title h1{margin:0;font-size:26px}.title p{color:var(--muted);margin:5px 0 0}.notice{border:1px solid #31517c;background:#10213d;color:#cfe5ff;padding:14px 16px;border-radius:12px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:rgba(17,28,49,.94);border:1px solid var(--line);border-radius:14px;padding:16px}.label{color:var(--muted);font-size:13px}.value{font-size:25px;font-weight:800;margin-top:7px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.wide{grid-column:span 2}.section{margin-top:18px}.section h2{font-size:18px;margin:0 0 10px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.control{display:grid;gap:5px}.control label{color:var(--muted);font-size:13px}select,button{padding:10px 13px}select{background:#0d1729;border:1px solid var(--line);color:#fff;border-radius:10px}.run{background:#0284c7;color:white;font-weight:800}.run:disabled{opacity:.55;cursor:not-allowed}.stop{background:#7f1d1d;color:#fff}.progress{height:12px;background:#0a1324;border-radius:999px;overflow:hidden;margin:18px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .15s}.status{color:var(--muted);min-height:24px}.result{border-right:5px solid var(--blue);background:#0c1930;border-radius:10px;padding:15px;line-height:1.8}.result.good{border-color:var(--good)}.result.warn{border-color:var(--warn)}.result.bad{border-color:var(--bad)}.hidden{display:none}.small{font-size:13px;color:var(--muted)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.wide{grid-column:span 2}}@media(max-width:480px){.grid{grid-template-columns:1fr}.wide{grid-column:span 1}.top{align-items:flex-start;flex-direction:column}}
+</style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js"></script>
+</head>
+<body>
+<main class="wrap">
+ <div class="top"><div class="title"><h1>🩺 اختبار وتشخيص أداء النظام</h1><p>تحديد مصدر البطء قبل أن يؤثر على الشغل.</p></div><a class="back" href="admin_dashboard.html">رجوع للوحة التحكم</a></div>
+ <div class="notice">هذا الاختبار لا ينشئ فواتير حقيقية، ولا يعدّل المخزون، ولا يرسل طباعة. هو فقط يحاكي معالجة أوردرات داخل الواجهة ويقيس استجابة السيرفر.</div>
+ <div class="grid">
+  <div class="card"><div class="label">حالة السيرفر وقاعدة البيانات</div><div id="server" class="value">جارٍ الفحص…</div><div id="serverSub" class="sub">—</div></div>
+  <div class="card"><div class="label">ذاكرة الجهاز المتاحة</div><div id="memory" class="value">—</div><div id="memorySub" class="sub">—</div></div>
+  <div class="card"><div class="label">ذاكرة Electron</div><div id="appMemory" class="value">—</div><div id="appMemorySub" class="sub">—</div></div>
+  <div class="card"><div class="label">تأخر الواجهة</div><div id="lag" class="value">—</div><div id="lagSub" class="sub">كلما قلّ كان أفضل</div></div>
+ </div>
+ <section class="section card">
+  <h2>اختبار ضغط الأوردرات</h2>
+  <div class="controls"><div class="control"><label>عدد الأوردرات التجريبية</label><select id="orders"><option value="200">200 أوردر — خفيف</option><option value="1000" selected>1,000 أوردر — متوسط</option><option value="5000">5,000 أوردر — قوي</option><option value="10000">10,000 أوردر — ثقيل</option></select></div><div class="control"><label>عدد الأصناف في الأوردر</label><select id="items"><option value="3">3 أصناف</option><option value="6" selected>6 أصناف</option><option value="12">12 صنفًا</option></select></div><button id="run" class="run">ابدأ اختبار الضغط</button><button id="stop" class="stop hidden">إيقاف الاختبار</button></div>
+  <div class="progress"><div id="bar" class="bar"></div></div><div id="status" class="status">اختبر أولًا للحصول على نتيجة.</div>
+ </section>
+ <section class="section card"><h2>النتيجة والتفسير</h2><div id="result" class="result">سيظهر هنا تشخيص واضح بعد الاختبار.</div><p class="small">ملاحظة: الشاشة تميّز بين بطء الواجهة (الكود)، ضغط RAM، وبطء السيرفر/قاعدة البيانات. لا يمكنها قياس عطل مادي مثل حرارة المعالج أو القرص بدقة؛ تلك تحتاج مراقبة ويندوز.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let running=false,lastLag=0,lagTimer;
+const mb=kb=>`${(kb/1024).toFixed(0)} MB`;const gb=kb=>`${(kb/1024/1024).toFixed(1)} GB`;
+function setResult(text,level=''){const el=$('result');el.className='result '+level;el.innerHTML=text}
+function measureLag(){const expected=performance.now()+250;setTimeout(()=>{lastLag=Math.max(0,performance.now()-expected);$('lag').textContent=`${lastLag.toFixed(0)} ms`;$('lag').style.color=lastLag>250?'#ef4444':lastLag>80?'#f59e0b':'#22c55e'},250)}
+async function serverCheck(){const start=performance.now();try{const r=await fetch('/api/health',{cache:'no-store'});const data=await r.json();const ms=performance.now()-start;if(!r.ok||!data.ok)throw Error();$('server').textContent='سليم';$('server').style.color='#22c55e';$('serverSub').textContent=`استجابة ${ms.toFixed(0)} ms | قاعدة البيانات متاحة`;return ms}catch(e){$('server').textContent='غير متاح';$('server').style.color='#ef4444';$('serverSub').textContent='تحقق من السيرفر أو قاعدة البيانات';return Infinity}}
+async function refreshMetrics(){measureLag();const serverMs=await serverCheck();if(window.ElectronBridge?.getSystemHealth){const h=await window.ElectronBridge.getSystemHealth();if(h){const used=h.totalMemoryKB-h.freeMemoryKB;const usedPct=Math.round(used/h.totalMemoryKB*100);$('memory').textContent=`${gb(h.freeMemoryKB)} متاح`;$('memorySub').textContent=`المستخدم ${usedPct}% من ${gb(h.totalMemoryKB)} | ${h.cpuCores} أنوية`;$('appMemory').textContent=mb(h.appWorkingSetKB);$('appMemorySub').textContent=`Electron CPU: ${h.appCpuPercent.toFixed(1)}%`;return {serverMs,memUsed:usedPct,appMem:h.appWorkingSetKB}}}$('memory').textContent='غير متاح';$('memorySub').textContent='افتح الشاشة من Electron';return {serverMs,memUsed:null,appMem:null}}
+function mockOrder(i,count){const items=[];for(let j=0;j<count;j++)items.push({name:`صنف ${j+1}`,qty:(i+j)%4+1,price:15+j*4,note:j%3?'':'بدون إضافات'});const total=items.reduce((s,x)=>s+x.qty*x.price,0);return {number:i+1,type:i%3===0?'توصيل':'صالة',items,total,createdAt:Date.now()}}
+async function runTest(){
+ if(running)return;
+ running=true;$('run').disabled=true;$('stop').classList.remove('hidden');
+ const count=+$('orders').value,itemCount=+$('items').value;
+ $('status').textContent='يتم إنشاء ومعالجة الأوردرات التجريبية…';
+ let maxLag=0,htmlBytes=0,started=performance.now();
+ const chunkSize=count<=1000?count:500;
+ for(let i=0;i<count&&running;i+=chunkSize){
+  const end=Math.min(i+chunkSize,count);
+  for(let n=i;n<end;n++){const order=mockOrder(n,itemCount);htmlBytes+=JSON.stringify(order).length;htmlBytes+=order.items.map(x=>`<tr><td>${x.name}</td><td>${x.qty}</td><td>${x.price}</td></tr>`).join('').length}
+  maxLag=Math.max(maxLag,lastLag);$('bar').style.width=`${Math.round(end/count*100)}%`;$('status').textContent=`تمت محاكاة ${end.toLocaleString('ar-EG')} من ${count.toLocaleString('ar-EG')} أوردر…`;
+  if(end<count) await new Promise(requestAnimationFrame);
+ }
+ const duration=performance.now()-started,stopped=!running;
+ running=false;$('run').disabled=false;$('stop').classList.add('hidden');$('bar').style.width=stopped?'0':'100%';
+ if(stopped){$('status').textContent='تم إيقاف الاختبار.';return}
+ const perOrder=duration/count;let level='good',message='✅ أداء الواجهة جيد: تم تنفيذ اختبار الضغط بصورة طبيعية.';
+ if(maxLag>180||perOrder>5){level='warn';message='🟠 الواجهة تأخرت أثناء المحاكاة: هذا يشير إلى حمل من كود الواجهة أو عدد العناصر المعروضة.'}
+ setResult(`${message}<br><b>تفاصيل الاختبار:</b> ${count.toLocaleString('ar-EG')} أوردر × ${itemCount} أصناف في ${(duration/1000).toFixed(2)} ثانية (${perOrder.toFixed(2)} ms لكل أوردر). أكبر تأخر للواجهة: ${maxLag.toFixed(0)} ms. حجم البيانات المعالجة: ${(htmlBytes/1024/1024).toFixed(2)} MB.`,level);
+ $('status').textContent='اكتمل الاختبار.';
+}
+$('run').onclick=runTest;$('stop').onclick=()=>{running=false};document.addEventListener('DOMContentLoaded',()=>{if(typeof initPagePermission==='function')initPagePermission('system_diagnostics');measureLag();serverCheck();lagTimer=setInterval(()=>{measureLag();serverCheck()},5000)});window.addEventListener('beforeunload',()=>clearInterval(lagTimer));
+</script>
+</body></html>
