@@ -22,7 +22,7 @@ function sendJson(response, status, data) {
     response.end(JSON.stringify(data));
 }
 
-async function upstreamRequest(route, method = 'GET', body = null) {
+async function upstreamRequest(route, method = 'GET', body = null, port = UPSTREAM_PORT) {
     const options = {
         method,
         headers: body === null ? {} : { 'Content-Type': 'application/json' },
@@ -30,19 +30,30 @@ async function upstreamRequest(route, method = 'GET', body = null) {
     };
     if (body !== null) options.body = body;
 
-    const response = await fetch(`http://${UPSTREAM_HOST}:${UPSTREAM_PORT}${route}`, options);
+    const response = await fetch(`http://${UPSTREAM_HOST}:${port}${route}`, options);
     return {
         status: response.status,
         body: await response.text()
     };
 }
 
-async function upstreamJson(route) {
-    const result = await upstreamRequest(route);
+async function upstreamJson(route, port = UPSTREAM_PORT) {
+    const result = await upstreamRequest(route, 'GET', null, port);
     if (result.status < 200 || result.status >= 300) {
         throw new Error(`Upstream returned HTTP ${result.status}`);
     }
     return JSON.parse(result.body);
+}
+
+function branchPort(branchId) {
+    if (!/^[1-9]\d*$/.test(String(branchId || ''))) {
+        throw new Error('Selected branch is unavailable');
+    }
+    const port = 3100 + Number(branchId);
+    if (!Number.isSafeInteger(port) || port > 65535) {
+        throw new Error('Selected branch is unavailable');
+    }
+    return port;
 }
 
 function parseSetting(response) {
@@ -87,37 +98,43 @@ function publicProduct(product, metadata, branchProduct = null) {
 }
 
 async function getPublicMenuData(selectedBranchId = '') {
-    const [products, categories, savedProducts, hallsApp, hallsDirect, tablesApp, tablesDirect, stoppedSetting, hallRows, customerPageSetting, dealSetting, branchRows] = await Promise.all([
-        upstreamJson('/api/products'),
-        upstreamJson('/api/categories'),
-        upstreamJson('/api/settings/appdata%3Aproducts'),
-        upstreamJson('/api/settings/appdata%3Arestaurant_halls').catch(() => ({ value: '[]' })),
-        upstreamJson('/api/settings/restaurant_halls').catch(() => ({ value: '[]' })),
-        upstreamJson('/api/settings/appdata%3Aall_hall_tables').catch(() => ({ value: '[]' })),
-        upstreamJson('/api/settings/all_hall_tables').catch(() => ({ value: '[]' })),
-        upstreamJson('/api/settings/stopped_products').catch(() => ({ value: '[]' })),
-        upstreamJson('/api/hall_tables').catch(() => []),
-        upstreamJson('/api/settings/customerPageSettings').catch(() => ({ value: '{}' })),
-        upstreamJson('/api/settings/appdata%3Adeals').catch(() => ({ value: '[]' })),
-        upstreamJson('/api/branches?active_only=1')
+    const branchRows = await upstreamJson('/api/branches?active_only=1');
+    if (!Array.isArray(branchRows)) throw new Error('Branch API returned an invalid response');
+    const selectedBranch = selectedBranchId
+        ? branchRows.find(branch => String(branch.id) === String(selectedBranchId))
+        : null;
+    if (selectedBranchId && !selectedBranch) throw new Error('Selected branch is unavailable');
+
+    const dataPort = selectedBranch ? branchPort(selectedBranch.id) : UPSTREAM_PORT;
+    const [products, categories, savedProducts, hallsApp, hallsDirect, tablesApp, tablesDirect, stoppedSetting, hallRows, customerPageSetting, dealSetting, branchProducts, areas] = await Promise.all([
+        upstreamJson('/api/products', dataPort),
+        upstreamJson('/api/categories', dataPort),
+        upstreamJson('/api/settings/appdata%3Aproducts', dataPort),
+        upstreamJson('/api/settings/appdata%3Arestaurant_halls', dataPort).catch(() => ({ value: '[]' })),
+        upstreamJson('/api/settings/restaurant_halls', dataPort).catch(() => ({ value: '[]' })),
+        upstreamJson('/api/settings/appdata%3Aall_hall_tables', dataPort).catch(() => ({ value: '[]' })),
+        upstreamJson('/api/settings/all_hall_tables', dataPort).catch(() => ({ value: '[]' })),
+        upstreamJson('/api/settings/stopped_products', dataPort).catch(() => ({ value: '[]' })),
+        upstreamJson('/api/hall_tables', dataPort).catch(() => []),
+        upstreamJson('/api/settings/customerPageSettings', dataPort).catch(() => ({ value: '{}' })),
+        upstreamJson('/api/settings/appdata%3Adeals', dataPort).catch(() => ({ value: '[]' })),
+        selectedBranch
+            ? upstreamJson(`/api/branches/${encodeURIComponent(selectedBranch.id)}/products`, dataPort)
+            : Promise.resolve([]),
+        selectedBranch
+            ? upstreamJson(`/api/area_pricing?branch_id=${encodeURIComponent(selectedBranch.id)}&active_only=1`, dataPort)
+            : Promise.resolve([])
     ]);
 
     const saved = parseSetting(savedProducts);
     const deals = parseSetting(dealSetting);
-    if (!Array.isArray(branchRows)) throw new Error('Branch API returned an invalid response');
-    const branches = await Promise.all(branchRows.map(async branch => ({
+    const branches = branchRows.map(branch => ({
         id: String(branch.id),
         name: String(branch.name || ''),
         is_active: Number(branch.is_active) === 1,
-        areas: await upstreamJson(`/api/area_pricing?branch_id=${encodeURIComponent(branch.id)}&active_only=1`)
-    })));
-    const selectedBranch = selectedBranchId
-        ? branches.find(branch => branch.id === String(selectedBranchId))
-        : null;
-    if (selectedBranchId && !selectedBranch) throw new Error('Selected branch is unavailable');
-    const branchProducts = selectedBranch
-        ? await upstreamJson(`/api/branches/${encodeURIComponent(selectedBranch.id)}/products`)
-        : [];
+        areas: selectedBranch && String(branch.id) === String(selectedBranch.id) && Array.isArray(areas)
+            ? areas : []
+    }));
     if (selectedBranch && !Array.isArray(branchProducts)) {
         throw new Error('Branch products API returned an invalid response');
     }
@@ -183,7 +200,7 @@ async function getPublicMenuData(selectedBranchId = '') {
             color: String(category && category.color || '#667eea'),
             textColor: String(category && category.textColor || '#ffffff')
         })).filter(category => category.name) : [],
-        areas: selectedBranch ? selectedBranch.areas : [],
+        areas: selectedBranch ? areas : [],
         branches,
         halls: (() => {
             const normalized = (savedHallsApp.length ? savedHallsApp : savedHallsDirect).map(hall => {
@@ -218,10 +235,10 @@ async function getPublicMenuData(selectedBranchId = '') {
             occupied: !!(table.occupied === true || table.occupied === 1 || table.occupied === '1')
         })),
         customerPage,
-        deals: deals.filter(deal => deal && deal.status !== 'disabled' &&
+        deals: selectedBranch ? deals.filter(deal => deal && deal.status !== 'disabled' &&
             (deal.expiryType !== 'temporary' || !deal.expiryDate ||
                 (Number.isFinite(new Date(deal.expiryDate).getTime()) &&
-                    new Date(deal.expiryDate).getTime() >= Date.now())))
+                    new Date(deal.expiryDate).getTime() >= Date.now()))) : []
     };
 }
 
@@ -375,7 +392,18 @@ const server = http.createServer(async (request, response) => {
 
     if (request.method === 'GET' && pathname === '/api/public/deals') {
         try {
-            const setting = await upstreamJson('/api/settings/appdata%3Adeals');
+            const selectedBranchId = url.searchParams.get('branch_id') || '';
+            if (!selectedBranchId) {
+                sendJson(response, 200, []);
+                return;
+            }
+            const branchRows = await upstreamJson('/api/branches?active_only=1');
+            if (!Array.isArray(branchRows) ||
+                !branchRows.some(branch => String(branch.id) === selectedBranchId)) {
+                sendJson(response, 404, { error: 'Selected branch is unavailable' });
+                return;
+            }
+            const setting = await upstreamJson('/api/settings/appdata%3Adeals', branchPort(selectedBranchId));
             const deals = parseSetting(setting).filter(deal => deal && deal.status !== 'disabled' &&
                 (deal.expiryType !== 'temporary' || !deal.expiryDate ||
                     (Number.isFinite(new Date(deal.expiryDate).getTime()) &&
@@ -440,7 +468,17 @@ const server = http.createServer(async (request, response) => {
                 return;
             }
 
-            const stoppedSetting = await upstreamJson('/api/settings/stopped_products').catch(() => ({ value: '[]' }));
+            const branchRows = await upstreamJson('/api/branches?active_only=1');
+            const branch = Array.isArray(branchRows)
+                ? branchRows.find(row => String(row.id) === String(order.branch_id))
+                : null;
+            if (!branch) {
+                sendJson(response, 400, { error: 'Selected branch is unavailable' });
+                return;
+            }
+            const dataPort = branchPort(branch.id);
+            const stoppedSetting = await upstreamJson('/api/settings/stopped_products', dataPort)
+                .catch(() => ({ value: '[]' }));
             let stoppedProducts = [];
             try {
                 stoppedProducts = JSON.parse(stoppedSetting.value || '[]');
@@ -455,7 +493,7 @@ const server = http.createServer(async (request, response) => {
                 return;
             }
 
-            const result = await upstreamRequest('/api/online_orders', 'POST', rawBody);
+            const result = await upstreamRequest('/api/online_orders', 'POST', rawBody, dataPort);
             if (result.status < 200 || result.status >= 300) {
                 console.error(`Restaurant server rejected an online order: HTTP ${result.status}`);
             }
