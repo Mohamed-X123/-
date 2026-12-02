@@ -1112,6 +1112,26 @@
                             style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem; direction:ltr;">
                         <small style="display:block;margin-top:6px;color:var(--text-muted);">سيتم إرفاق هذا الرابط تلقائيًا برسالة واتساب لكل عميل.</small>
                     </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>مواعيد فتح منيو العملاء وإغلاقه تلقائيًا</label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+                            <div>
+                                <label style="font-size:0.85rem;color:var(--text-muted);">وقت الفتح</label>
+                                <input type="time" id="customerMenuOpenTime" value="10:00"
+                                    style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.05);color:white;outline:none;font-size:1rem;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.85rem;color:var(--text-muted);">وقت الإغلاق</label>
+                                <input type="time" id="customerMenuCloseTime" value="23:59"
+                                    style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.05);color:white;outline:none;font-size:1rem;">
+                            </div>
+                            <button type="button" id="customerMenuManualCloseBtn" onclick="toggleCustomerMenuManualClose()"
+                                style="min-height:46px;padding:0 18px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ef4444;color:white;white-space:nowrap;">
+                                🔒 إغلاق الآن
+                            </button>
+                        </div>
+                        <small style="display:block;margin-top:8px;color:var(--text-muted);">التغيير يُطبق لحظيًا على منيو العملاء، ويمكن فتح المنيو فورًا بزر الإغلاق نفسه.</small>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1187,8 +1207,11 @@
                     } catch (e) { }
                 })();
             }
-            loadAllSettings();
-            fetchAvailablePrinters();
+            (async () => {
+                await syncCustomerMenuScheduleFromServer();
+                loadAllSettings();
+                fetchAvailablePrinters();
+            })();
 
             document.getElementById('shopLogoInput').onchange = (e) => {
                 const file = e.target.files[0];
@@ -1217,8 +1240,47 @@
 
         window.addEventListener('db-updated', () => {
             console.log("♻️ Auto-refreshing printer settings...");
-            loadAllSettings();
+            syncCustomerMenuScheduleFromServer().then(() => loadAllSettings());
         });
+
+        async function syncCustomerMenuScheduleFromServer() {
+            try {
+                const origin = window.POS_API_ORIGIN || 'http://localhost:3001';
+                const [openResponse, closeResponse, manualResponse] = await Promise.all([
+                    fetch(`${origin}/api/settings/customerMenuOpenTime`, { cache: 'no-store' }),
+                    fetch(`${origin}/api/settings/customerMenuCloseTime`, { cache: 'no-store' }),
+                    fetch(`${origin}/api/settings/customerMenuManualClosed`, { cache: 'no-store' })
+                ]);
+
+                const readSetting = async (response, fallback) => {
+                    if (!response || !response.ok) return fallback;
+                    const data = await response.json();
+                    if (!data || data.value === null || data.value === undefined || data.value === '__deleted__') return fallback;
+                    let value = data.value;
+                    if (typeof value === 'string') {
+                        const trimmed = value.trim();
+                        if (/^"/.test(trimmed)) {
+                            try { value = JSON.parse(trimmed); } catch (error) {}
+                        }
+                    }
+                    return String(value || '').trim() || fallback;
+                };
+
+                const openTime = await readSetting(openResponse, '10:00');
+                const closeTime = await readSetting(closeResponse, '23:59');
+                const manualClosed = await readSetting(manualResponse, 'false') === 'true';
+                const openInput = document.getElementById('customerMenuOpenTime');
+                const closeInput = document.getElementById('customerMenuCloseTime');
+                if (openInput) openInput.value = openTime;
+                if (closeInput) closeInput.value = closeTime;
+                localStorage.setItem('customerMenuOpenTime', openTime);
+                localStorage.setItem('customerMenuCloseTime', closeTime);
+                localStorage.setItem('customerMenuManualClosed', manualClosed ? 'true' : 'false');
+                updateCustomerMenuCloseButton();
+            } catch (error) {
+                console.warn('تعذر مزامنة مواعيد منيو العملاء مع الخادم:', error);
+            }
+        }
 
         async function fetchAvailablePrinters() {
             // Legacy function kept for compatibility
@@ -1729,6 +1791,9 @@
             document.getElementById('shopSlogan').value = localStorage.getItem('shopSlogan') || 'احلي مشويات في مصر';
             document.getElementById('thankYouMsg').value = localStorage.getItem('thankYouMsg') || 'شكراً لزيارتكم';
             document.getElementById('customerWelcomeMessage').value = localStorage.getItem('customerWelcomeMessage') || 'أهلًا بك في مطعمنا! يسعدنا طلبك من المنيو الإلكتروني:';
+            document.getElementById('customerMenuOpenTime').value = localStorage.getItem('customerMenuOpenTime') || '10:00';
+            document.getElementById('customerMenuCloseTime').value = localStorage.getItem('customerMenuCloseTime') || '23:59';
+            updateCustomerMenuCloseButton();
             const defaultMenuUrl = window.location.protocol === 'file:'
                 ? 'http://localhost:3001/customer_menu.html'
                 : new URL('customer_menu.html', window.location.href).toString();
@@ -1756,12 +1821,16 @@
             const thankYou = (document.getElementById('thankYouMsg').value || '').trim();
             const welcomeMessage = (document.getElementById('customerWelcomeMessage').value || '').trim();
             const menuUrl = (document.getElementById('customerMenuUrl').value || '').trim();
+            const openTime = (document.getElementById('customerMenuOpenTime').value || '').trim();
+            const closeTime = (document.getElementById('customerMenuCloseTime').value || '').trim();
 
             localStorage.setItem('shopName', shopName);
             localStorage.setItem('shopSlogan', slogan);
             localStorage.setItem('thankYouMsg', thankYou);
             localStorage.setItem('customerWelcomeMessage', welcomeMessage);
             localStorage.setItem('customerMenuUrl', menuUrl);
+            localStorage.setItem('customerMenuOpenTime', openTime);
+            localStorage.setItem('customerMenuCloseTime', closeTime);
 
             // حفظ التحديثات في نموذج الفواتير الموحد invoiceTemplateSettings أيضاً
             try {
@@ -1794,18 +1863,56 @@
                         DB.request('/settings', 'POST', { key: 'thankYouMsg', value: thankYou }),
                         DB.request('/settings', 'POST', { key: 'customerWelcomeMessage', value: welcomeMessage }),
                         DB.request('/settings', 'POST', { key: 'customerMenuUrl', value: menuUrl }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuOpenTime', value: openTime }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuCloseTime', value: closeTime }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuManualClosed', value: localStorage.getItem('customerMenuManualClosed') === 'true' ? 'true' : 'false' }),
                         DB.request('/settings', 'POST', { key: 'invoiceTemplateSettings', value: localStorage.getItem('invoiceTemplateSettings') || '{}' })
                     ];
                     if (window.tempLogo) {
                         reqs.push(DB.request('/settings', 'POST', { key: 'shopLogo', value: window.tempLogo }));
                     }
-                    await Promise.all(reqs);
+                    const results = await Promise.all(reqs);
+                    const failed = results.some(result => !result || result.success !== true);
+                    if (failed) {
+                        showPremiumAlert('⚠️ تم تغيير الوقت على هذا الجهاز، لكن الخادم لم يؤكد حفظه بالكامل. اضغط حفظ الإعدادات مرة أخرى.', 'warning');
+                        return;
+                    }
                 } catch (e) {
                     console.error("Settings Sync Failed:", e);
+                    showPremiumAlert('⚠️ تعذر مزامنة وقت المنيو مع الخادم. يرجى المحاولة مرة أخرى.', 'warning');
+                    return;
                 }
             }
 
-            showPremiumAlert('✅ تم حفظ كافة الإعدادات بنجاح وسيتم تطبيقها على الفواتير الجديدة.', 'success');
+            showPremiumAlert('✅ تم حفظ كافة الإعدادات بنجاح وسيتم تطبيقها على المنيو والفواتير الجديدة.', 'success');
+        }
+
+        function updateCustomerMenuCloseButton() {
+            const button = document.getElementById('customerMenuManualCloseBtn');
+            if (!button) return;
+            const isClosed = localStorage.getItem('customerMenuManualClosed') === 'true';
+            button.textContent = isClosed ? '🔓 فتح المنيو الآن' : '🔒 إغلاق الآن';
+            button.style.background = isClosed ? '#10b981' : '#ef4444';
+        }
+
+        async function toggleCustomerMenuManualClose() {
+            const isClosed = localStorage.getItem('customerMenuManualClosed') === 'true';
+            const nextClosed = !isClosed;
+            localStorage.setItem('customerMenuManualClosed', nextClosed ? 'true' : 'false');
+            updateCustomerMenuCloseButton();
+            if (window.DB) {
+                try {
+                    await DB.request('/settings', 'POST', {
+                        key: 'customerMenuManualClosed',
+                        value: nextClosed ? 'true' : 'false'
+                    });
+                } catch (error) {
+                    console.error('تعذر مزامنة حالة إغلاق المنيو:', error);
+                }
+            }
+            showPremiumAlert(nextClosed
+                ? '🔒 تم إغلاق منيو العملاء الآن.'
+                : '🔓 تم فتح منيو العملاء الآن.', nextClosed ? 'warning' : 'success');
         }
     </script>
 </body>

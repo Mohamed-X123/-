@@ -738,12 +738,13 @@
         }
 
         // ربط الأحداث
-        searchBtn.addEventListener('click', searchClient);
+        const searchCustomerRecord = searchClient;
+        searchBtn.addEventListener('click', searchCustomerRecord);
 
-        searchPhoneInput.addEventListener('keypress', function (e) {
+        searchPhoneInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                searchClient();
+                searchCustomerRecord();
             }
         });
 
@@ -836,8 +837,9 @@
                     if (sInput) sInput.value = phoneFromUrl;
                     if (pInput) pInput.value = phoneFromUrl;
 
-                    if (typeof searchClient === 'function' && sInput && sInput.value) {
-                        searchClient();
+                    const searchOnEnter = urlParams.get('searchOnEnter') === '1';
+                    if (!searchOnEnter && typeof searchCustomerRecord === 'function' && sInput && sInput.value) {
+                        searchCustomerRecord();
                     }
                     if (pInput) pInput.value = phoneFromUrl;
 
@@ -847,7 +849,8 @@
                         const finalPhone = document.getElementById('phone-number');
                         const nameInput = document.getElementById('client-name');
                         if (finalPhone) finalPhone.value = phoneFromUrl;
-                        if (nameInput && typeof isUpdateMode !== 'undefined' && !isUpdateMode) nameInput.focus();
+                        if (searchOnEnter && sInput) sInput.focus();
+                        else if (nameInput && typeof isUpdateMode !== 'undefined' && !isUpdateMode) nameInput.focus();
                     }, 200);
                 }
             } catch (e) {
@@ -873,7 +876,7 @@
 
             // Initial UI loads after sync
             loadAreas();
-            updateClientStats();
+            if (typeof updateClientStats === 'function') updateClientStats();
             initPhoneFromUrl();
         });
 

@@ -1,10 +1,8 @@
 /**
  * ========================================================
  * نظام القائمة الجانبية السريعة للتنقل (Navigation Drawer)
- * عرض 150 بكسل بطول الشاشة
- * - في شاشة Index1: تظهر من اليمين، وتُفتح وتُغلق من الزر العائم على الهاتف
- * - في باقي شاشات السيستم: تظهر من اليمين بزر 3 شرط عائم
- * - زر شاشة الإدارة يظهر باسم "مزيد"
+ * عرض 150 بكسل بطول الشاشة - مع شريط علوي 50 بكسل وزر تسجيل خروج
+ * التحكم في عناصر النافذة دون التأثير على الزر العائم في الشاشات
  * ========================================================
  */
 
@@ -14,238 +12,39 @@
 
     // استخراج اسم الصفحة الحالية
     const currentPath = window.location.pathname.toLowerCase();
-    const isIndex1 = currentPath.endsWith('index1.html') || currentPath.includes('index1.') || currentPath.includes('index12.') || currentPath.includes('index13.');
+    const isIndex1 = currentPath.endsWith('index1.html') || currentPath.includes('index1.');
 
-    if (typeof window.guardInvoiceEditNavigation !== 'function') {
-        window.guardInvoiceEditNavigation = function () {
-            if (!localStorage.getItem('editingInvoiceNumber')) return true;
+    /**
+     * تحكم مباشر: أضف هنا أي id لأزرار تريد إخفاءها من النافذة الجانبية فقط
+     * مثال: ['purchase', 'driver_reports']
+     */
+    const DRAWER_HIDDEN_IDS = [];
 
-            const message = 'يجب الضغط على «تحديث الفاتورة» قبل مغادرة شاشة تعديل الفاتورة.';
-            if (typeof window.showPremiumAlert === 'function') {
-                window.showPremiumAlert(message, 'warning');
-            } else {
-                window.alert(message);
-            }
-            return false;
-        };
+    /**
+     * إخفاء زر الخروج العلوي داخل النافذة فقط (اجعلها true لإخفائه)
+     */
+    const HIDE_DRAWER_LOGOUT = false;
+
+    // قراءة عناصر القائمة المخفية من إعداد مستقل عن أزرار الصفحات.
+    function getHiddenModules() {
+        try {
+            const raw = localStorage.getItem('drawer_hidden_modules');
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            console.error('تعذر قراءة إعدادات القائمة الجانبية:', e);
+            return [];
+        }
     }
 
-    function monitorIncomingOrderSound() {
-        if (currentPath.endsWith('cashier_orders.html')) return;
+    // التحقق هل الزر يجب إخفاؤه داخل النافذة الجانبية أم لا
+    function isItemHiddenInDrawer(item, hiddenModules) {
+        if (!item) return false;
+        if (item.hiddenInDrawer === true) return true;
+        if (DRAWER_HIDDEN_IDS.includes(item.id)) return true;
 
-        const apiOrigin = window.POS_API_ORIGIN ||
-            (window.location.protocol === 'file:' ? 'http://localhost:3001' : window.location.origin);
-        const audio = new Audio(new URL('mp3.mp3', document.baseURI).href);
-        audio.loop = true;
-        audio.preload = 'auto';
-
-        let initialized = false;
-        let pendingOrderIds = new Set();
-        let audioUnavailable = false;
-        let playbackBlocked = false;
-        let audioUnlocked = false;
-        let isRefreshing = false;
-        let lastFetchWarningAt = 0;
-        let soundEnabled = localStorage.getItem('incomingOrderSoundEnabled') !== 'false';
-
-        audio.addEventListener('error', function () {
-            if (audioUnavailable) return;
-            audioUnavailable = true;
-            console.warn('ملف جرس الطلبات mp3.mp3 غير موجود أو تعذر تحميله.');
-        });
-
-        function readLocalPendingOrders() {
-            const localOrders = [];
-            ['offline_online_orders'].forEach(function (key) {
-                try {
-                    const orders = JSON.parse(localStorage.getItem(key) || '[]');
-                    if (!Array.isArray(orders)) return;
-                    orders.forEach(function (order) {
-                        if (order && order.status !== 'accepted' && order.status !== 'rejected') {
-                            localOrders.push(order);
-                        }
-                    });
-                } catch (error) {
-                    console.warn(`تعذر قراءة الطلبات المحلية من ${key}:`, error);
-                }
-            });
-            return localOrders;
-        }
-
-        function getOrderId(order) {
-            const id = order && (order.id ?? order.order_number ?? order.orderNumber ?? order.number);
-            return id === undefined || id === null || id === '' ? null : String(id);
-        }
-
-        async function refreshPendingOrders() {
-            if (isRefreshing) return;
-            isRefreshing = true;
-            let serverOrders = [];
-            let serverSoundPreference = null;
-            const controller = new AbortController();
-            const timeoutId = setTimeout(function () { controller.abort(); }, 3000);
-            try {
-                const [ordersResponse, preferenceResponse] = await Promise.all([
-                    fetch(`${apiOrigin}/api/online_orders?status=pending`, { signal: controller.signal })
-                        .catch(function (error) { return { error: error }; }),
-                    fetch(`${apiOrigin}/api/settings/incomingOrderSoundEnabled`, { signal: controller.signal })
-                        .catch(function (error) { return { error: error }; })
-                ]);
-
-                if (ordersResponse.error) throw ordersResponse.error;
-                if (!ordersResponse.ok) throw new Error(`طلبات الواردة: HTTP ${ordersResponse.status}`);
-                const result = await ordersResponse.json();
-                serverOrders = Array.isArray(result) ? result : [];
-                lastFetchWarningAt = 0;
-
-                if (preferenceResponse.error) throw preferenceResponse.error;
-                if (preferenceResponse.ok) {
-                    const preference = await preferenceResponse.json();
-                    if (preference && (preference.value === 'true' || preference.value === 'false')) {
-                        serverSoundPreference = preference.value === 'true';
-                    }
-                } else {
-                    throw new Error(`إعداد الصوت: HTTP ${preferenceResponse.status}`);
-                }
-            } catch (error) {
-                if (Date.now() - lastFetchWarningAt > 30000) {
-                    console.warn('تعذر تحديث الطلبات الواردة للتنبيه:', error);
-                    lastFetchWarningAt = Date.now();
-                }
-            } finally {
-                clearTimeout(timeoutId);
-                isRefreshing = false;
-            }
-
-            const orders = [...serverOrders, ...readLocalPendingOrders()];
-            const nextPendingIds = new Set(orders.map(getOrderId).filter(Boolean));
-            const hasNewOrder = initialized &&
-                [...nextPendingIds].some(function (id) { return !pendingOrderIds.has(id); });
-            pendingOrderIds = nextPendingIds;
-
-            if (serverSoundPreference !== null) {
-                soundEnabled = serverSoundPreference;
-                localStorage.setItem('incomingOrderSoundEnabled', String(soundEnabled));
-            } else {
-                soundEnabled = localStorage.getItem('incomingOrderSoundEnabled') !== 'false';
-            }
-            audio.muted = !soundEnabled;
-            if (pendingOrderIds.size > 0 && soundEnabled && !audioUnavailable) {
-                if (!playbackBlocked && (!initialized || hasNewOrder || audio.paused)) {
-                    audio.muted = false;
-                    audio.currentTime = 0;
-                    audio.play().then(function () {
-                        audioUnlocked = true;
-                        playbackBlocked = false;
-                    }).catch(function (error) {
-                        playbackBlocked = true;
-                        console.warn('تعذر تشغيل ملف جرس الطلبات mp3.mp3:', error);
-                    });
-                }
-            } else {
-                audio.pause();
-                audio.currentTime = 0;
-            }
-            initialized = true;
-        }
-
-        function unlockAudioFromGesture() {
-            playbackBlocked = false;
-            if (audioUnlocked) {
-                if (pendingOrderIds.size > 0 && soundEnabled && audio.paused) {
-                    audio.muted = false;
-                    audio.currentTime = 0;
-                    audio.play().then(function () {
-                        playbackBlocked = false;
-                    }).catch(function (error) {
-                        playbackBlocked = true;
-                        console.warn('تعذر تشغيل ملف جرس الطلبات mp3.mp3:', error);
-                    });
-                }
-                return;
-            }
-
-            audio.muted = true;
-            audio.currentTime = 0;
-            audio.play().then(function () {
-                audioUnlocked = true;
-                if (pendingOrderIds.size > 0 && soundEnabled) {
-                    audio.muted = false;
-                } else {
-                    audio.pause();
-                    audio.currentTime = 0;
-                    audio.muted = !soundEnabled;
-                }
-            }).catch(function (error) {
-                audio.muted = !soundEnabled;
-                if (pendingOrderIds.size > 0 && soundEnabled) {
-                    playbackBlocked = true;
-                    console.warn('تعذر تهيئة ملف جرس الطلبات mp3.mp3:', error);
-                }
-            });
-        }
-
-        document.addEventListener('pointerdown', function () {
-            unlockAudioFromGesture();
-        });
-        document.addEventListener('keydown', unlockAudioFromGesture);
-
-        window.addEventListener('storage', function (event) {
-            if (['offline_online_orders', 'offline_online_order_ping'].includes(event.key)) {
-                refreshPendingOrders();
-            } else if (event.key === 'incomingOrderSoundEnabled' && event.newValue === 'false') {
-                soundEnabled = false;
-                audio.muted = true;
-                audio.pause();
-                audio.currentTime = 0;
-            } else if (event.key === 'incomingOrderSoundEnabled' && event.newValue === 'true') {
-                soundEnabled = true;
-                audio.muted = false;
-                refreshPendingOrders();
-            }
-        });
-        window.addEventListener('focus', refreshPendingOrders);
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) refreshPendingOrders();
-        });
-
-        setInterval(refreshPendingOrders, 2500);
-        refreshPendingOrders();
+        return hiddenModules.includes(item.id);
     }
-
-    monitorIncomingOrderSound();
-
-    if (!isIndex1) {
-        window.addEventListener('beforeunload', function (event) {
-            const editingNumber = localStorage.getItem('editingInvoiceNumber');
-            if (sessionStorage.getItem('isNavigatingInternal') === 'true' ||
-                !editingNumber ||
-                sessionStorage.getItem('invoiceEditHallSelection') === editingNumber ||
-                sessionStorage.getItem('invoiceEditSelectedTableFor') === editingNumber) return;
-
-            event.preventDefault();
-            event.returnValue = '';
-        });
-    }
-
-    document.addEventListener('click', function (event) {
-        if (!(event.target instanceof Element)) return;
-
-        const navigationControl = event.target.closest('a, .nav-drawer-item');
-        if (!navigationControl || typeof window.guardInvoiceEditNavigation !== 'function') return;
-
-        const target = navigationControl.classList.contains('nav-drawer-item')
-            ? navigationControl.dataset.navUrl
-            : navigationControl.getAttribute('href');
-        const targetPath = (target || '').split('?')[0].toLowerCase();
-        const currentPage = currentPath.split('/').pop();
-        if (targetPath && targetPath.split('/').pop() === currentPage) return;
-
-        if (!window.guardInvoiceEditNavigation()) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }
-    }, true);
 
     // تحميل ملف التنسيقات nav-drawer.css وأيقونات FontAwesome تلقائياً
     function injectStylesheets() {
@@ -266,8 +65,15 @@
     }
 
     // أزرار شاشات السيستم المأخوذة من شاشة index
+    // يمكنك إضافة (hiddenInDrawer: true) لأي عنصر لإخفائه من النافذة الجانبية
     const NAV_ITEMS = [
-       
+        {
+            id: 'home',
+            name: 'الرئيسية',
+            icon: 'fa-solid fa-house',
+            url: 'index.html',
+            match: ['index.html']
+        },
         {
             id: 'takeaway',
             name: 'تيك اواي',
@@ -305,7 +111,25 @@
             url: 'staff_selection.html',
             match: ['staff_selection.html']
         },
-       
+        {
+            id: 'delivery',
+            name: 'توصيل',
+            icon: 'fa-solid fa-phone',
+            url: 'delevary.html',
+            match: [],
+            action: function () {
+                const deliveryModal = document.getElementById('deliveryModal');
+                if (deliveryModal && typeof window.openDeliveryWindow === 'function') {
+                    window.openDeliveryWindow();
+                    return;
+                }
+
+                toggleNavDrawer(false);
+                localStorage.removeItem('selected_table');
+                localStorage.setItem('openDeliveryAfterNavigation', 'true');
+                window.location.href = 'Index1.html';
+            }
+        },
         {
             id: 'online_orders',
             name: 'الطلبات الواردة',
@@ -334,8 +158,20 @@
             url: 'expenses.html',
             match: ['expenses.html']
         },
-       
-       
+        {
+            id: 'close_day',
+            name: 'اغلاق اليوم',
+            icon: 'fa-solid fa-lock',
+            url: 'close_day.html',
+            match: ['close_day.html']
+        },
+        {
+            id: 'add_client',
+            name: 'اضافة عميل',
+            icon: 'fa-solid fa-user-plus',
+            url: 'New_Customar.html',
+            match: ['new_customar.html']
+        },
         {
             id: 'driver_reports',
             name: 'تقارير السائقين',
@@ -343,10 +179,37 @@
             url: 'driver_report.html',
             match: ['driver_report.html']
         },
-       
+        {
+            id: 'purchase',
+            name: 'المشتريات',
+            icon: 'fa-solid fa-truck-loading',
+            url: 'purchase_orders.html',
+            match: ['purchase_orders.html']
+        },
+        {
+            id: 'shift_handover',
+            name: 'تسليم الوردية',
+            icon: 'fa-solid fa-file-invoice',
+            url: 'shift_handover.html',
+            match: ['shift_handover.html']
+        },
+        {
+            id: 'sales_stats',
+            name: 'احصائيات المبيعات',
+            icon: 'fa-solid fa-chart-line',
+            url: 'sales_stats.html',
+            match: ['sales_stats.html']
+        },
+        {
+            id: 'items_status',
+            name: 'تفعيل/توقف',
+            icon: 'fa-solid fa-toggle-on',
+            url: 'items_status.html',
+            match: ['items_status.html']
+        },
         {
             id: 'admin_dashboard',
-            name: 'مزيد', // شاشة الإدارة مطلوبة باسم "مزيد"
+            name: 'مزيد',
             icon: 'fa-solid fa-sliders',
             url: 'admin_dashboard.html',
             match: ['admin_dashboard.html'],
@@ -355,7 +218,7 @@
                 window.location.href = 'admin_dashboard.html';
             }
         },
-       {
+         {
             id: 'logout',
             name: 'تسجيل خروج',
             icon: 'fa-solid fa-right-from-bracket',
@@ -419,41 +282,38 @@
     function buildDrawerDOM() {
         if (document.getElementById('navDrawerContainer')) return;
 
-        // 1. التعتيم (Backdrop) - إذا كنت تريد إخفاء التعتيم لكي تبقى الشاشة تفاعلية، أزل كلاس active أو استغنِ عن الـ backdrop
+        const hiddenModules = getHiddenModules();
+
+        // 1. التعتيم (Backdrop)
         const backdrop = document.createElement('div');
         backdrop.id = 'navDrawerBackdrop';
-        backdrop.className = 'nav-drawer-backdrop'; // لا نضيف active هنا لكي تبقى الشاشة خلفها قابلة للنقر والعمل
+        backdrop.className = 'nav-drawer-backdrop';
         document.body.appendChild(backdrop);
 
-        // 2. حاوية الكارت (Drawer Container) - مفتوحة وثابتة دائماً
-        if (isIndex1) {
-            document.body.classList.add('is-sales-screen');
-        } else {
-            document.body.classList.add('has-nav-drawer-layout');
-        }
+        // 2. حاوية الكارت (Drawer Container)
         document.body.classList.add('has-nav-drawer-open');
         const drawer = document.createElement('aside');
         drawer.id = 'navDrawerContainer';
         drawer.className = 'nav-drawer-container nav-drawer-right open';
-        if (window.matchMedia('(max-width: 768px)').matches) {
-            drawer.classList.remove('open');
-        }
 
-        // ... باقي الأكواد الخاصة بالأزرار والعناصر ...
-        // الترويسة
+        // الترويسة (شريط علوي بارتفاع 50 بكسل وزر تسجيل خروج)
         const header = document.createElement('div');
-       
         
+
         drawer.appendChild(header);
 
-        // أزرار التنقل
+        // أزرار التنقل داخل النافذة الجانبية
         const body = document.createElement('div');
         body.className = 'nav-drawer-body';
 
         NAV_ITEMS.forEach(item => {
+            if (isItemHiddenInDrawer(item, hiddenModules)) {
+                return;
+            }
+
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'nav-drawer-item' + (item.isMore ? ' item-more' : '') + (item.isMoree ? ' item-moree' : '');
+            btn.className = 'nav-drawer-item' + (item.isMore ? ' item-more' : '');
             if (item.url) {
                 btn.dataset.navUrl = item.url;
             }
@@ -470,13 +330,6 @@
 
             btn.onclick = function (e) {
                 e.preventDefault();
-                const targetPath = (item.url || '').split('?')[0].toLowerCase();
-                const currentPage = currentPath.split('/').pop();
-                const staysOnCurrentPage = targetPath && targetPath.split('/').pop() === currentPage;
-                if (!staysOnCurrentPage && typeof window.guardInvoiceEditNavigation === 'function' &&
-                    !window.guardInvoiceEditNavigation()) {
-                    return;
-                }
                 if (typeof item.action === 'function') {
                     item.action();
                 } else if (item.url) {
@@ -489,29 +342,21 @@
 
         drawer.appendChild(body);
         document.body.appendChild(drawer);
-        backdrop.addEventListener('click', function () {
-            window.toggleNavDrawer(false);
-        });
 
-        // 3. إضافة زر الـ 3 شرط العائم للتحكم في القائمة
-        if (!document.getElementById('navDrawerFloatingBtn')) {
+        // 3. زر الـ 3 شرط العائم على اليمين (في غير شاشة Index1) - يظل ظاهراً دائماً
+        if (!isIndex1 && !document.getElementById('navDrawerFloatingBtn')) {
             const floatBtn = document.createElement('button');
             floatBtn.id = 'navDrawerFloatingBtn';
             floatBtn.type = 'button';
             floatBtn.className = 'nav-drawer-floating-btn';
             floatBtn.title = 'قائمة التنقل السريع';
-            floatBtn.setAttribute('aria-label', 'إظهار قائمة الصفحات');
-            floatBtn.setAttribute('aria-controls', 'navDrawerContainer');
-            floatBtn.setAttribute('aria-expanded', drawer.classList.contains('open') ? 'true' : 'false');
             floatBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
-            // استعادة موضع الزر إذا تم تحريكه سابقاً
             const savedTop = localStorage.getItem('nav_drawer_btn_top');
             if (savedTop) {
                 floatBtn.style.top = savedTop + 'px';
             }
 
-            // ميزة السحب الخفيف (Drag) للزر العائم حتى لا يحجب أي عنصر
             let isDragging = false;
             let startY = 0;
             let initialTop = 0;
@@ -564,6 +409,14 @@
         }
     }
 
+    window.rebuildDrawer = function () {
+        const drawer = document.getElementById('navDrawerContainer');
+        const backdrop = document.getElementById('navDrawerBackdrop');
+        if (drawer) drawer.remove();
+        if (backdrop) backdrop.remove();
+        buildDrawerDOM();
+    };
+
     // دالة الفتح والإغلاق
     window.toggleNavDrawer = function (forceState) {
         const drawer = document.getElementById('navDrawerContainer');
@@ -575,53 +428,36 @@
 
         if (shouldOpen) {
             drawer.classList.add('open');
-            if (backdrop) backdrop.classList.add('active');
-            if (!isIndex1) {
-                document.body.classList.add('has-nav-drawer-layout');
-            }
+            backdrop.classList.add('active');
         } else {
             drawer.classList.remove('open');
-            if (backdrop) backdrop.classList.remove('active');
-            if (!isIndex1) {
-                document.body.classList.remove('has-nav-drawer-layout');
-            }
-        }
-
-        const toggleButton = document.getElementById('navDrawerFloatingBtn');
-        if (toggleButton) {
-            toggleButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
-            if (window.matchMedia('(max-width: 768px)').matches) {
-                toggleButton.setAttribute('aria-label', shouldOpen ? 'إخفاء قائمة الصفحات' : 'إظهار قائمة الصفحات');
-                toggleButton.title = shouldOpen ? 'إخفاء قائمة الصفحات' : 'إظهار قائمة الصفحات';
-                const icon = toggleButton.querySelector('i');
-                if (icon) icon.className = shouldOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
-            }
+            backdrop.classList.remove('active');
         }
     };
 
-    let wasMobileViewport = window.matchMedia('(max-width: 768px)').matches;
-    window.addEventListener('resize', function () {
-        const isMobileViewport = window.matchMedia('(max-width: 768px)').matches;
-        if (isMobileViewport === wasMobileViewport) return;
-        wasMobileViewport = isMobileViewport;
-
-        const drawer = document.getElementById('navDrawerContainer');
-        const backdrop = document.getElementById('navDrawerBackdrop');
-        if (!drawer) return;
-
-        const shouldOpen = !isMobileViewport;
-        window.toggleNavDrawer(shouldOpen);
-        if (backdrop) backdrop.classList.remove('active');
-    });
-
-    // إغلاق بمفتاح Escape
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             toggleNavDrawer(false);
         }
     });
 
-    // تشغيل عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', function () {
+        if (localStorage.getItem('openDeliveryAfterNavigation') !== 'true') return;
+        const deliveryModal = document.getElementById('deliveryModal');
+        if (!deliveryModal) return;
+
+        if (typeof window.openDeliveryWindow === 'function') {
+            localStorage.removeItem('openDeliveryAfterNavigation');
+            window.openDeliveryWindow();
+            return;
+        }
+
+        if (!isIndex1) return;
+        localStorage.removeItem('openDeliveryAfterNavigation');
+        console.error('تعذر فتح نافذة التوصيل: دالة البحث عن العميل غير متاحة.');
+        window.alert('تعذر فتح نافذة التوصيل. أعد تحميل شاشة البيع وحاول مرة أخرى.');
+    });
+
     function init() {
         injectStylesheets();
         buildDrawerDOM();

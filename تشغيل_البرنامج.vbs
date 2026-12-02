@@ -1,1 +1,13 @@
-MsgBox "Launch is not allowed from this file. Use RestaurantPOS_Server_NEW.exe on the developer PC or Install_RestaurantPOS.bat on a branch PC.", 16, "Restaurant POS"
+Option Explicit
+
+Dim shell, fileSystem, launcherPath
+Set shell = CreateObject("WScript.Shell")
+Set fileSystem = CreateObject("Scripting.FileSystemObject")
+launcherPath = fileSystem.BuildPath(fileSystem.GetParentFolderName(WScript.ScriptFullName), "Run_RestaurantPOS.bat")
+
+If Not fileSystem.FileExists(launcherPath) Then
+    MsgBox "لم يتم العثور على Run_RestaurantPOS.bat بجوار ملف التشغيل.", vbCritical, "Restaurant POS"
+    WScript.Quit 1
+End If
+
+shell.Run """" & launcherPath & """", 0, False

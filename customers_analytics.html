@@ -299,9 +299,9 @@
         </div>
 
         <div class="stats-summary">
-            <div class="stat-card" id="completionCustomersCard" role="button" tabindex="0" onclick="setCustomerFilter('completion')" onkeydown="if(event.key==='Enter') setCustomerFilter('completion')">
+            <div class="stat-card" id="allCustomersCard" role="button" tabindex="0" onclick="setCustomerFilter('all')" onkeydown="if(event.key==='Enter') setCustomerFilter('all')">
                 <i class="fa-solid fa-user-pen"></i>
-                <span class="stat-value" id="completionCustomersCount">0</span>
+                <span class="stat-value" id="allCustomersCount">0</span>
                 <span class="stat-label">إجمالي العملاء</span>
             </div>
             <div class="stat-card" id="weeklyCustomersCard" role="button" tabindex="0" onclick="setCustomerFilter('weekly')" onkeydown="if(event.key==='Enter') setCustomerFilter('weekly')">
@@ -312,7 +312,7 @@
             <div class="stat-card" id="inactiveCustomersCard" role="button" tabindex="0" onclick="setCustomerFilter('inactive')" onkeydown="if(event.key==='Enter') setCustomerFilter('inactive')">
                 <i class="fa-solid fa-user-clock"></i>
                 <span class="stat-value" id="inactiveCustomersCount">0</span>
-                <span class="stat-label">عملاء لم يطلبوا منذ أسبوع</span>
+                <span class="stat-label">عملاء لم يطلبوا هذا الأسبوع</span>
             </div>
 
         </div>
@@ -395,43 +395,66 @@
             document.getElementById('loadingOverlay').style.display = 'none';
         }
 
-        function parseInvoiceDate(dateStr) {
-            if (!dateStr) return new Date(0);
-            if (dateStr instanceof Date) return dateStr;
-            if (typeof dateStr === 'string' && dateStr.includes('T')) return new Date(dateStr);
+        function normalizeCustomerPhone(phone) {
+            let digits = String(phone || '').replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+            digits = digits.replace(/\D/g, '');
+            if (digits.startsWith('0020')) digits = '0' + digits.slice(4);
+            else if (digits.startsWith('20') && digits.length >= 12) digits = '0' + digits.slice(2);
+            return digits;
+        }
 
-            const arabicDigits = { 'Ù ': '0', 'Ù¡': '1', 'Ù¢': '2', 'Ù£': '3', 'Ù¤': '4', 'Ù¥': '5', 'Ù¦': '6', 'Ù§': '7', 'Ù¨': '8', 'Ù©': '9' };
-            let normalized = dateStr.toString().replace(/[Ù -Ù©]/g, d => arabicDigits[d]);
-
-            const isPM = normalized.includes('Ù…');
-            normalized = normalized.replace(/[Ù…ØµØ¨]/g, '').trim();
-
-            // Handle different date formats
-            const parts = normalized.split(/[\/\s:]/);
-            if (parts.length >= 3) {
-                let day = parseInt(parts[0]);
-                let month = parseInt(parts[1]) - 1;
-                let year = parseInt(parts[2]);
-                let hour = parts[3] ? parseInt(parts[3]) : 0;
-                let min = parts[4] ? parseInt(parts[4]) : 0;
-                let sec = parts[5] ? parseInt(parts[5]) : 0;
-
-                // Handle format like "2026/4/2 12:52:17 Ù…"
-                if (parts[0].length === 4 && parts[1].length <= 2 && parts[2].length <= 2) {
-                    year = parseInt(parts[0]);
-                    month = parseInt(parts[1]) - 1;
-                    day = parseInt(parts[2]);
-                    hour = parts[3] ? parseInt(parts[3]) : 0;
-                    min = parts[4] ? parseInt(parts[4]) : 0;
-                    sec = parts[5] ? parseInt(parts[5]) : 0;
-                }
-
-                if (isPM && hour < 12) hour += 12;
-                if (!isPM && hour === 12) hour = 0;
-
-                return new Date(year, month, day, hour, min, sec);
+        function parseInvoiceDate(dateValue) {
+            if (dateValue instanceof Date) {
+                return Number.isNaN(dateValue.getTime()) ? null : dateValue;
             }
-            return new Date(dateStr);
+            if (typeof dateValue === 'number') {
+                const date = new Date(dateValue);
+                return Number.isNaN(date.getTime()) ? null : date;
+            }
+            if (!dateValue) return null;
+
+            const rawValue = String(dateValue).trim();
+            const isoDate = new Date(rawValue);
+            if (!Number.isNaN(isoDate.getTime()) && /[-T]/.test(rawValue)) return isoDate;
+
+            const normalized = rawValue
+                .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+                .replace(/[\u200e\u200f\u202a-\u202e]/g, '')
+                .replace(/،/g, ' ')
+                .trim();
+            const isPM = /م|pm/i.test(normalized);
+            const isAM = /ص|am/i.test(normalized);
+            const numbers = normalized.match(/\d+/g);
+            if (!numbers || numbers.length < 3) return null;
+
+            const first = numbers.slice(0, 3).map(Number);
+            let year;
+            let month;
+            let day;
+            if (String(numbers[0]).length === 4) {
+                [year, month, day] = first;
+            } else {
+                [day, month, year] = first;
+            }
+            if (year < 100) year += year < 50 ? 2000 : 1900;
+
+            let hour = Number(numbers[3] || 0);
+            const minute = Number(numbers[4] || 0);
+            const second = Number(numbers[5] || 0);
+            if (isPM && hour < 12) hour += 12;
+            if (isAM && hour === 12) hour = 0;
+
+            const date = new Date(year, month - 1, day, hour, minute, second);
+            if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+            return date;
+        }
+
+        function getCurrentWeekStart() {
+            const start = new Date();
+            const daysSinceSaturday = (start.getDay() + 1) % 7;
+            start.setDate(start.getDate() - daysSinceSaturday);
+            start.setHours(0, 0, 0, 0);
+            return start;
         }
 
         function analyzeData() {
@@ -439,15 +462,12 @@
             const overallProductFreq = {};
 
             allInvoices.forEach(inv => {
-                // Determine client identification (Phone is usually unique)
                 const phone = inv.clientPhone || (inv.client && inv.client.phone) || '';
-                if (!phone) return;
+                const phoneKey = normalizeCustomerPhone(phone);
+                if (!phoneKey) return;
 
-                if (!customerStats[phone]) {
-                    customerStats[phone] = {
-                        name: inv.clientName || (inv.client && inv.client.name) || 'Ø¹Ù…ÙŠÙ„ Ù…Ø¬Ù‡ÙˆÙ„',
-                        phone: phone,
-                        address: inv.clientAddress || (inv.client && inv.client.address) || 'Ø¨Ø¯ÙˆÙ† Ø¹Ù†ÙˆØ§Ù†',
+                if (!customerStats[phoneKey]) {
+                    customerStats[phoneKey] = {
                         orderCount: 0,
                         lastOrderDate: null,
                         lastOrderTimestamp: null,
@@ -455,51 +475,41 @@
                     };
                 }
 
-                customerStats[phone].orderCount++;
+                customerStats[phoneKey].orderCount++;
 
-                // Parse date properly
-                const orderDate = parseInvoiceDate(inv.timestamp || inv.date || inv.archiveDate);
-
-                // Track last order date (both formatted and timestamp)
-                if (!customerStats[phone].lastOrderTimestamp || orderDate > customerStats[phone].lastOrderTimestamp) {
-                    customerStats[phone].lastOrderTimestamp = orderDate;
-                    customerStats[phone].lastOrderDate = orderDate.toLocaleString('ar-EG');
+                const orderDate = parseInvoiceDate(
+                    inv.timestamp || inv.date || inv.archiveDate || inv.createdAt || inv.created_at || inv.invoiceDate
+                );
+                if (orderDate && (!customerStats[phoneKey].lastOrderTimestamp || orderDate > customerStats[phoneKey].lastOrderTimestamp)) {
+                    customerStats[phoneKey].lastOrderTimestamp = orderDate;
+                    customerStats[phoneKey].lastOrderDate = orderDate.toLocaleString('ar-EG');
                 }
 
-                // Track products for this customer
                 if (inv.items && Array.isArray(inv.items)) {
                     inv.items.forEach(item => {
-                        const productName = item.name;
-                        customerStats[phone].products[productName] = (customerStats[phone].products[productName] || 0) + (item.qty || 1);
+                        const productName = item.name || item.itemName || '';
+                        if (!productName) return;
+                        customerStats[phoneKey].products[productName] = (customerStats[phoneKey].products[productName] || 0) + (Number(item.qty) || 1);
                         overallProductFreq[productName] = (overallProductFreq[productName] || 0) + (item.qty || 1);
                     });
                 }
             });
 
-            // Summary Stats
-
-            // Calculate weekly and inactive customers
-            const oneWeekAgo = new Date();
-            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-            oneWeekAgo.setHours(0, 0, 0, 0);
-
-            let weeklyCustomersCount = 0;
-            const customersWithOrders = new Set();
-
-            // Count customers who ordered this week
-            for (const phone in customerStats) {
-                customersWithOrders.add(phone);
-                const lastOrderTimestamp = customerStats[phone].lastOrderTimestamp;
-                if (lastOrderTimestamp && lastOrderTimestamp >= oneWeekAgo) {
-                    weeklyCustomersCount++;
+            const weekStart = getCurrentWeekStart();
+            const weeklyCustomerPhones = new Set();
+            allClients.forEach(client => {
+                const phoneKey = normalizeCustomerPhone(client.phone);
+                const stats = customerStats[phoneKey];
+                if (stats && stats.lastOrderTimestamp && stats.lastOrderTimestamp >= weekStart) {
+                    weeklyCustomerPhones.add(phoneKey);
                 }
-            }
-
-            // Calculate inactive customers = total customers - weekly customers
-            const inactiveCustomersCount = allClients.length - weeklyCustomersCount;
+            });
+            const weeklyCustomersCount = weeklyCustomerPhones.size;
+            const inactiveCustomersCount = Math.max(0, allClients.length - weeklyCustomersCount);
 
             document.getElementById('weeklyCustomersCount').innerText = weeklyCustomersCount;
             document.getElementById('inactiveCustomersCount').innerText = inactiveCustomersCount;
+            document.getElementById('allCustomersCount').innerText = allClients.length;
 
             // Top Product Overall
             let topProdOverall = null;
@@ -513,10 +523,11 @@
 
             // Attach analyzed data to allClients for rendering
             allClients.forEach(client => {
-                const stats = customerStats[client.phone];
+                const stats = customerStats[normalizeCustomerPhone(client.phone)];
                 if (stats) {
                     client.orderCount = stats.orderCount;
                     client.lastOrderDate = stats.lastOrderDate;
+                    client.lastOrderTimestamp = stats.lastOrderTimestamp;
 
                     // Find favorite product
                     let favorite = '---';
@@ -536,14 +547,6 @@
                 }
             });
 
-            const completionCustomersCount = allClients.filter(client =>
-                (client.orderCount || 0) === 0 ||
-                !(client.address && client.address.trim()) ||
-                !(client.name && client.name.trim())
-            ).length;
-
-            document.getElementById('completionCustomersCount').innerText = completionCustomersCount;
-
             renderCustomerTable();
         }
 
@@ -562,9 +565,7 @@
             const tableBody = document.getElementById('customerAnalyticsTable');
             tableBody.innerHTML = '';
 
-            const oneWeekAgo = new Date();
-            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-            oneWeekAgo.setHours(0, 0, 0, 0);
+            const weekStart = getCurrentWeekStart();
 
             let filteredClients = allClients.filter(c =>
                 !searchTerm ||
@@ -572,16 +573,10 @@
                 (c.phone || '').includes(searchTerm)
             );
 
-            if (activeCustomerFilter === 'completion') {
-                filteredClients = filteredClients.filter(c =>
-                    (c.orderCount || 0) === 0 ||
-                    !(c.address && c.address.trim()) ||
-                    !(c.name && c.name.trim())
-                );
-            } else if (activeCustomerFilter === 'weekly') {
-                filteredClients = filteredClients.filter(c => c.lastOrderTimestamp && c.lastOrderTimestamp >= oneWeekAgo);
+            if (activeCustomerFilter === 'weekly') {
+                filteredClients = filteredClients.filter(c => c.lastOrderTimestamp && c.lastOrderTimestamp >= weekStart);
             } else if (activeCustomerFilter === 'inactive') {
-                filteredClients = filteredClients.filter(c => !c.lastOrderTimestamp || c.lastOrderTimestamp < oneWeekAgo);
+                filteredClients = filteredClients.filter(c => !c.lastOrderTimestamp || c.lastOrderTimestamp < weekStart);
             }
 
             if (!searchTerm && !activeCustomerFilter) {
@@ -595,16 +590,19 @@
             filteredClients.forEach(client => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${client.name}</td>
-                    <td><span class="badge badge-accent">${client.phone}</span></td>
-                    <td><span style="font-size: 0.9rem;  ">${client.lastOrderDate || '---'}</span></td>
+                    <td>${escapeHtmlAttribute(client.name || '---')}</td>
+                    <td><span class="badge badge-accent">${escapeHtmlAttribute(client.phone || '---')}</span></td>
+                    <td><span style="font-size: 0.9rem;">${escapeHtmlAttribute(client.lastOrderDate || '---')}</span></td>
                     <td style="text-align: center;"><span class="badge badge-success">${client.orderCount || 0}</span></td>
-                    <td class="favorite-product">${client.favoriteProduct}</td>
-                    <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${client.address}">${client.address || '---'}</td>
+                    <td class="favorite-product">${escapeHtmlAttribute(client.favoriteProduct || '---')}</td>
+                    <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtmlAttribute(client.address || '')}">${escapeHtmlAttribute(client.address || '---')}</td>
                     <td>
                         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
                             ${buildWhatsAppButtons(client)}
-                            <button onclick="deleteCustomer('${escapeHtmlAttribute(client.phone || '')}')" class="stat-card" style="  background: rgba(255, 23, 68, 0.15); border-color: rgba(255, 23, 68, 0.3); color: #ff1744; cursor: pointer; transition: 0.3s; margin: 0;">
+                            <button type="button" onclick="editCustomer('${escapeHtmlAttribute(client.phone || '')}')" class="stat-card" style="padding:8px 15px;background:rgba(59,130,246,0.16);border-color:rgba(59,130,246,0.35);color:#60a5fa;cursor:pointer;margin:0;">
+                                <i class="fa-solid fa-pen-to-square" style="font-size:1rem;color:#60a5fa;margin:0;"></i> تعديل
+                            </button>
+                            <button type="button" onclick="deleteCustomer('${escapeHtmlAttribute(client.phone || '')}')" class="stat-card" style="padding:8px 15px;background:rgba(255, 23, 68, 0.15);border-color:rgba(255, 23, 68, 0.3);color:#ff1744;cursor:pointer;margin:0;">
                                 <i class="fa-solid fa-trash-can" style="font-size: 1rem; color: #ff1744; margin: 0;"></i> حذف
                             </button>
                         </div>
@@ -620,6 +618,14 @@
 
         function escapeHtmlAttribute(value) {
             return String(value || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function editCustomer(phone) {
+            if (!phone) {
+                showPremiumAlert('لا يوجد رقم هاتف محفوظ لهذا العميل.', 'error');
+                return;
+            }
+            window.location.href = `New_Customar.html?phone=${encodeURIComponent(phone)}&searchOnEnter=1`;
         }
 
         function getCustomerPhoneNumbers(phoneValue) {

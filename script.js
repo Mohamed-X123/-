@@ -1121,11 +1121,24 @@ function saveInvoiceRecordLocally(invoice) {
 }
 
 function getInvoiceItemsToDeduct(invoice) {
-    let itemsToDeduct = invoice.items.map(item => ({
-        name: item.name,
-        qty: item.qty,
-        label: item.label
-    }));
+    const deals = getStoredDeals();
+    let itemsToDeduct = [];
+    invoice.items.forEach(item => {
+        if (item.isDeal || item.dealId) {
+            const deal = deals.find(d => d.id === item.dealId) || deals.find(d => d.name === item.name);
+            const components = deal && Array.isArray(deal.components) ? deal.components : [];
+            components.forEach(component => {
+                itemsToDeduct.push({
+                    name: component.productName,
+                    qty: (Number(item.qty) || 1) * (Number(component.quantity) || 1),
+                    label: ''
+                });
+            });
+            if (!components.length) itemsToDeduct.push({ name: item.name, qty: item.qty, label: item.label });
+        } else {
+            itemsToDeduct.push({ name: item.name, qty: item.qty, label: item.label });
+        }
+    });
 
     if (invoice.saleType === 'صالة' && window.initialHallOrderItems && window.initialHallOrderItems.length > 0) {
         const initialMap = new Map();
@@ -1185,7 +1198,9 @@ async function saveInvoice() {
             total: isStaffOrder ? 0 : total,
             note: note,
             itemDiscount: isStaffOrder ? 0 : itemDiscount,
-            priceAfterDiscount: isStaffOrder ? 0 : (effectivePrice * (1 - itemDiscount / 100))
+            priceAfterDiscount: isStaffOrder ? 0 : (effectivePrice * (1 - itemDiscount / 100)),
+            isDeal: row.getAttribute('data-is-deal') === 'true',
+            dealId: row.getAttribute('data-deal-id') || ''
         });
         subTotal += total;
     });
@@ -1569,10 +1584,22 @@ async function printInvoice(forceFull = false, excludeKitchen = false, options =
 
         const printReceipts = async () => {
             const suppliedKitchenItems = Array.isArray(options.kitchenItems) ? options.kitchenItems : null;
+            let hallKitchenItems = null;
+            if (!isEditMode && isHallOrder && typeof getHallOrderChanges === 'function') {
+                const hallChanges = getHallOrderChanges();
+                if (hallChanges && hallChanges.hasChanges) {
+                    // In a follow-up hall order, never convert existing/old rows into deletions.
+                    // Only newly added items or quantity increases belong on the kitchen follow-up ticket.
+                    hallKitchenItems = [
+                        ...hallChanges.added.map(item => ({ ...item, qty: parseFloat(item.quantity || item.qty) || 0, kitchenChangeType: 'إضافة' })),
+                        ...hallChanges.modified.filter(change => change.changeType === 'زيادة').map(change => ({ ...change, qty: (parseFloat(change.newQuantity) || 0) - (parseFloat(change.oldQuantity) || 0), kitchenChangeType: 'زيادة' }))
+                    ].filter(item => (parseFloat(item.qty) || 0) > 0);
+                }
+            }
             const editKitchenItems = isEditMode
                 ? calculateInvoiceEditChanges(invoiceToPrint.items)
                 : null;
-            const kitchenItems = isEditMode ? editKitchenItems : suppliedKitchenItems;
+            const kitchenItems = isEditMode ? editKitchenItems : (suppliedKitchenItems || hallKitchenItems);
             const shouldPrintKitchen = isEditMode
                 ? (kitchenItems && kitchenItems.length > 0)
                 : (kitchenItems
@@ -1594,10 +1621,23 @@ async function printInvoice(forceFull = false, excludeKitchen = false, options =
                 await printReceipt('cashier', () => printInvoiceContentAuto(invoiceToPrint));
             }
             if (shouldPrintKitchen) {
+                const activeTable = (() => {
+                    try { return JSON.parse(localStorage.getItem('selected_table') || '{}'); }
+                    catch (error) { return {}; }
+                })();
+                const hallFollowUp = !isEditMode && isHallOrder &&
+                    (activeTable.occupied === true || activeTable.occupied === 1 || activeTable.occupied === '1');
                 const kitchenInvoice = kitchenItems
                     ? {
-                        ...invoiceToPrint,
-                        saleType: isEditMode ? 'تعديل فاتورة' : invoiceToPrint.saleType,
+                                ...invoiceToPrint,
+                        saleType: isEditMode
+                            ? 'تعديل فاتورة'
+                            : (hallFollowUp
+                                ? `تابع صالة - طاولة ${activeTable.tableNumber || invoiceToPrint.tableNumber || ''}`
+                                : invoiceToPrint.saleType),
+                        tableNumber: activeTable.tableNumber || invoiceToPrint.tableNumber || '',
+                        location: activeTable.location || invoiceToPrint.location || '',
+                        isUpdate: hallFollowUp,
                         items: kitchenItems
                     }
                     : invoiceToPrint;
@@ -2607,8 +2647,8 @@ async function printInvoiceContent(invoice, options = {}) {
         try {
             cashierPrinter = await resolveBranchPrinter(branchId, 'invoice');
         } catch (error) {
-            console.error('[CashierPrint] تعذر تحديد طابعة فرع الفاتورة:', error);
-            return false;
+            console.warn('[CashierPrint] لا توجد طابعة فرع مخصصة للفواتير؛ سيتم استخدام طابعة الكاشير المضافة:', error);
+            cashierPrinter = resolveCashierPrinter() || await resolvePrinterFromServer('cash');
         }
     } else {
         cashierPrinter = resolveCashierPrinter() || await resolvePrinterFromServer('cash');
@@ -3636,8 +3676,7 @@ async function printKitchenInvoiceAuto(invoice, isReprint = false, options = {})
             for (const printerName of Object.keys(printerGroups)) delete printerGroups[printerName];
             printerGroups[branchKitchenPrinter] = invoice.items || [];
         } catch (error) {
-            console.error('[KitchenPrint] تعذر تحديد طابعة مطبخ الفرع:', error);
-            return false;
+            console.warn('[KitchenPrint] لا توجد طابعة مطبخ مخصصة للفرع؛ سيتم استخدام برنترات الأصناف والطابعة الافتراضية:', error);
         }
     }
 
@@ -3662,8 +3701,9 @@ async function printKitchenInvoiceAuto(invoice, isReprint = false, options = {})
             const isNegative = item.qty < 0;
             const displayQty = Math.abs(item.qty);
             const noteText = item.note ? `<span style="font-size: 10px; font-weight: bold;">(${item.note})</span>` : '';
-            const changeText = isNegative
-                ? `<span style="font-size: 10px; font-weight: 900;"></span>`
+            const changeType = item.kitchenChangeType || '';
+            const changeText = changeType
+                ? `<span style="font-size: 10px; font-weight: 900; color:#000;"> [${changeType}]</span>`
                 : '';
             return `
                 <tr>
@@ -3731,7 +3771,7 @@ async function printKitchenInvoiceAuto(invoice, isReprint = false, options = {})
         <body>
             <div class="invoice-page">
             ${isReprint ? `<div class="header-black" style=" background:#fff; color:#000; border: 2px solid #000;">- نسخة -</div>` : ''}
-                <div class="header-black">**${invoice.saleType}${invoice.isNewOrder ? ' جديد' : ''}${invoice.tableNumber ? ' - طاولة ' + invoice.tableNumber + (invoice.location ? ' [' + invoice.location + ']' : '') : ''}**</div>
+                <div class="header-black">**${invoice.saleType}${invoice.isNewOrder ? ' جديد' : ''}${invoice.tableNumber ? ' - طاولة ' + invoice.tableNumber + (invoice.location ? ' [' + invoice.location + ']' : '') : ''}${invoice.tableNumber && invoice.isUpdate ? ' - تابع الطاولة' : ''}**</div>
                 ${invoice.isStaffOrder ? `<div style="font-size: 16px; font-weight: 900; margin: 5px 0; border: 1px solid #000; padding: 3px;">👤 الموظف: ${invoice.staffName}</div>` : ''}
                 <div class="info-box">
                     <div class="info-row">
@@ -4775,6 +4815,18 @@ function getStoredSubcategories() {
     } catch (e) { return []; }
 }
 
+function getStoredDeals() {
+    try {
+        const raw = JSON.parse(localStorage.getItem('deals')) || [];
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(deal => deal && deal.status !== 'disabled').filter(deal => {
+            if (deal.expiryType !== 'temporary' || !deal.expiryDate) return true;
+            const expiry = new Date(deal.expiryDate).getTime();
+            return !Number.isFinite(expiry) || expiry >= Date.now();
+        });
+    } catch (e) { return []; }
+}
+
 function getStoredProducts() {
     try {
         const raw = JSON.parse(localStorage.getItem('products')) || [];
@@ -5540,6 +5592,9 @@ function renderCategoryContent(categoryName) {
     const allSubs = getStoredSubcategories();
     const categorySubs = allSubs.filter(s => s.parentCategory === categoryName && (!s.parentSubcategory || s.parentSubcategory === ''));
     const categoryDirectProducts = getStoredProducts().filter(p => p.category === categoryName && (!p.subcategory || p.subcategory === ''));
+    const categoryDeals = getStoredDeals().filter(deal => deal.category === categoryName && (!deal.subcategory || deal.subcategory === ''));
+
+    categoryDeals.forEach(deal => appendDealButtonToGrid(fragment, deal, () => renderCategoryContent(categoryName)));
 
     // 1. Render Subcategories first
     categorySubs.forEach(sub => {
@@ -5623,7 +5678,12 @@ function renderSubcategoryProducts(categoryName, subcategoryName) {
         grid.appendChild(btn);
     });
 
-    // 2. Show Products direct in this subcategory (where subSubcategory is empty)
+    // 2. Show Deals directly in this subcategory
+    getStoredDeals()
+        .filter(deal => deal.category === categoryName && deal.subcategory === subcategoryName)
+        .forEach(deal => appendDealButtonToGrid(grid, deal, () => renderSubcategoryProducts(categoryName, subcategoryName)));
+
+    // 3. Show Products direct in this subcategory (where subSubcategory is empty)
     const subProducts = getStoredProducts().filter(p => p.category === categoryName && p.subcategory === subcategoryName && (!p.subSubcategory || p.subSubcategory === ''));
     subProducts.forEach(p => {
         appendProductButtonToGrid(grid, p, () => renderSubcategoryProducts(categoryName, subcategoryName));
@@ -5635,10 +5695,75 @@ function renderSubSubcategoryProducts(categoryName, subcategoryName, subSubcateg
     if (!grid) return;
     grid.innerHTML = '';
 
+    getStoredDeals()
+        .filter(deal => deal.category === categoryName && deal.subcategory === subSubcategoryName)
+        .forEach(deal => appendDealButtonToGrid(grid, deal, () => renderSubSubcategoryProducts(categoryName, subcategoryName, subSubcategoryName)));
+
     const subSubProducts = getStoredProducts().filter(p => p.category === categoryName && p.subcategory === subcategoryName && p.subSubcategory === subSubcategoryName);
     subSubProducts.forEach(p => {
         appendProductButtonToGrid(grid, p, () => renderSubSubcategoryProducts(categoryName, subcategoryName, subSubcategoryName));
     });
+}
+
+function appendDealButtonToGrid(grid, deal, refreshFn) {
+    const btn = document.createElement('button');
+    btn.className = 'index-prod-btn';
+    btn.setAttribute('data-item', deal.name);
+    btn.setAttribute('data-item-name', deal.name);
+    btn.setAttribute('data-item-type', 'deal');
+    btn.setAttribute('data-deal-id', deal.id || '');
+    btn.style.position = 'relative';
+    btn.style.overflow = 'hidden';
+
+    setProductButtonContent(btn, {
+        name: `🎁 ${deal.name}`,
+        textColor: deal.textColor || '#ffffff',
+        fontSize: deal.fontSize
+    });
+
+    btn.style.background = deal.color || '#7c3aed';
+    btn.style.color = deal.textColor || '#ffffff';
+    btn.style.fontSize = `${deal.fontSize || 16}px`;
+    btn.onclick = function () { addDealRow(deal); };
+
+    attachLongPressItemHandler(btn, 'deal', deal, grid, refreshFn);
+    grid.appendChild(btn);
+}
+
+function addDealRow(deal) {
+    if (!deal || deal.status === 'disabled') return;
+
+    const quantity = selectedQuantity ? parseFloat(selectedQuantity) : 1;
+    const dealQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+    const components = Array.isArray(deal.components) ? deal.components : [];
+
+    for (const component of components) {
+        const componentQty = dealQuantity * (parseFloat(component.quantity) || 1);
+        if (!checkStockAvailability(component.productName, componentQty, '')) return;
+    }
+
+    const table = document.querySelector('#data-table tbody');
+    if (!table) return;
+
+    const price = Number(deal.price) || 0;
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-base-name', deal.name);
+    tr.setAttribute('data-item-label', 'عرض');
+    tr.setAttribute('data-original-price', price);
+    tr.setAttribute('data-item-discount', '0');
+    tr.setAttribute('data-is-deal', 'true');
+    tr.setAttribute('data-deal-id', deal.id || '');
+    tr.setAttribute('data-deal-components', JSON.stringify(components));
+    tr.innerHTML = `
+    <td style="text-align:left;"><input type="checkbox" class="select-item" style="width:41px; height:35px;"></td>
+    <td>${Number((price * dealQuantity).toFixed(2))}</td>
+    <td>${price}</td>
+    <td data-qty="${dealQuantity}">${formatQuantity(dealQuantity)}</td>
+    <td class="name-with-border">🎁 ${deal.name} - عرض</td>
+    `;
+    table.appendChild(tr);
+    clearQuantity();
+    updateTotals();
 }
 
 function appendProductButtonToGrid(grid, p, refreshFn) {

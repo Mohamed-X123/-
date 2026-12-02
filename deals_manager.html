@@ -837,6 +837,15 @@
                     <input type="number" step="0.5" min="0" id="dealPrice" class="form-input" placeholder="مثال: 180" required oninput="updateDealPreview()">
                 </div>
 
+                <!-- Deal Image (Required) -->
+                <div class="form-group">
+                    <label class="form-label" for="dealImageInput">صورة العرض <span style="color:var(--accent-red)">* (إجباري)</span></label>
+                    <input type="file" id="dealImageInput" class="form-input" accept="image/*" onchange="readDealImage(event)">
+                    <div id="dealImagePreviewWrap" style="display:none;margin-top:10px;width:180px;height:110px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0f172a">
+                        <img id="dealImagePreview" alt="معاينة صورة العرض" style="width:100%;height:100%;object-fit:cover;display:block">
+                    </div>
+                </div>
+
                 <!-- 4. Mandatory Category Selector -->
                 <div class="form-group">
                     <label class="form-label" for="dealCategorySelect">
@@ -1035,6 +1044,27 @@
         let existingDeals = [];
         let selectedComponents = new Map(); // productName -> { productName, quantity, originalPrice, category }
         let currentSelectedColor = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+        let currentDealImage = '';
+
+        function readDealImage(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                event.target.value = '';
+                showToast('يرجى اختيار ملف صورة صالحًا', true);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentDealImage = String(reader.result || '');
+                const wrap = document.getElementById('dealImagePreviewWrap');
+                const preview = document.getElementById('dealImagePreview');
+                if (preview) preview.src = currentDealImage;
+                if (wrap) wrap.style.display = 'block';
+            };
+            reader.onerror = () => showToast('تعذر قراءة صورة العرض', true);
+            reader.readAsDataURL(file);
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             loadInitialData();
@@ -1357,8 +1387,9 @@
             container.innerHTML = '';
 
             const filtered = allProducts.filter(p => {
-                if (!p.name) return false;
-                const matchName = p.name.toLowerCase().includes(searchVal);
+                if (!p || p.name == null) return false;
+                const productName = String(p.name).toLowerCase();
+                const matchName = productName.includes(searchVal);
                 const matchCat = !catFilter || p.category === catFilter;
                 return matchName && matchCat;
             });
@@ -1374,8 +1405,11 @@
             }
 
             filtered.forEach(product => {
-                const isSelected = selectedComponents.has(product.name);
-                const compData = selectedComponents.get(product.name);
+                const productName = String(product.name || '');
+                const productCategory = String(product.category || 'عام');
+                const productSubcategory = String(product.subcategory || '');
+                const isSelected = selectedComponents.has(productName);
+                const compData = selectedComponents.get(productName);
                 const qty = isSelected ? compData.quantity : 1;
 
                 let basePrice = 0;
@@ -1387,24 +1421,24 @@
 
                 const card = document.createElement('div');
                 card.className = `product-card ${isSelected ? 'selected' : ''}`;
-                card.id = `prod_card_${encodeURIComponent(product.name)}`;
+                card.id = `prod_card_${encodeURIComponent(productName)}`;
 
                 card.innerHTML = `
-                    <div class="product-card-top" onclick="toggleProductSelection('${escapeJs(product.name)}', ${basePrice}, '${escapeJs(product.category || '')}')">
+                    <div class="product-card-top" onclick="toggleProductSelection('${escapeJs(productName)}', ${basePrice}, '${escapeJs(productCategory)}')">
                         <div class="custom-checkbox">
                             ${isSelected ? '<i class="fa-solid fa-check"></i>' : ''}
                         </div>
                         <div class="product-card-info">
-                            <div class="product-card-name">${product.name}</div>
-                            <div class="product-card-cat">${product.category || 'عام'}${product.subcategory ? ' / ' + product.subcategory : ''}</div>
+                            <div class="product-card-name">${escapeHtml(productName)}</div>
+                            <div class="product-card-cat">${escapeHtml(productCategory)}${productSubcategory ? ' / ' + escapeHtml(productSubcategory) : ''}</div>
                             <div class="product-card-price">${basePrice.toFixed(2)} ج.م</div>
                         </div>
                     </div>
 
                     <div class="qty-controls" onclick="event.stopPropagation()">
-                        <button type="button" class="qty-btn" onclick="changeQty('${escapeJs(product.name)}', -1)">-</button>
-                        <input type="number" min="1" step="1" class="qty-input" value="${qty}" onchange="setQty('${escapeJs(product.name)}', this.value)">
-                        <button type="button" class="qty-btn" onclick="changeQty('${escapeJs(product.name)}', 1)">+</button>
+                        <button type="button" class="qty-btn" onclick="changeQty('${escapeJs(productName)}', -1)">-</button>
+                        <input type="number" min="1" step="1" class="qty-input" value="${qty}" onchange="setQty('${escapeJs(productName)}', this.value)">
+                        <button type="button" class="qty-btn" onclick="changeQty('${escapeJs(productName)}', 1)">+</button>
                     </div>
                 `;
 
@@ -1429,8 +1463,14 @@
             renderProductsGrid();
         }
 
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = String(str || '');
+            return div.innerHTML;
+        }
+
         function escapeJs(str) {
-            return (str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         }
 
         // 4. Selection & Quantity Handlers
@@ -1471,8 +1511,9 @@
             const catFilter = document.getElementById('productCategoryFilter').value;
 
             const filtered = allProducts.filter(p => {
-                if (!p.name) return false;
-                const matchName = p.name.toLowerCase().includes(searchVal);
+                if (!p || p.name == null) return false;
+                const productName = String(p.name).toLowerCase();
+                const matchName = productName.includes(searchVal);
                 const matchCat = !catFilter || p.category === catFilter;
                 return matchName && matchCat;
             });
@@ -1545,6 +1586,7 @@
         }
 
         function getDealImage(deal) {
+            if (typeof deal.image === 'string' && deal.image) return deal.image;
             for (const component of deal.components || []) {
                 const product = allProducts.find(item => item.name === component.productName);
                 if (product && product.image) return product.image;
@@ -1556,7 +1598,7 @@
             const name = (document.getElementById('dealName').value || '').trim() || 'اسم العرض';
             const price = parseFloat(document.getElementById('dealPrice').value) || 0;
             const preview = document.getElementById('liveDealBtn');
-            const image = getSelectedComponentImage();
+            const image = currentDealImage || getSelectedComponentImage();
 
             document.getElementById('previewTitle').textContent = name;
             document.getElementById('previewPrice').textContent = price.toFixed(2) + ' ج.م';
@@ -1585,6 +1627,12 @@
 
             if (isNaN(price) || price < 0) {
                 showToast('يرجى تحديد سعر بيع صحيح للعرض', true);
+                return;
+            }
+
+            if (!currentDealImage) {
+                showToast('يرجى إضافة صورة للعرض (إجباري)', true);
+                document.getElementById('dealImageInput').focus();
                 return;
             }
 
@@ -1682,6 +1730,7 @@
                         status: dealStatus,
                         expiryType: expiryType,
                         expiryDate: expiryDate,
+                        image: currentDealImage,
                         updatedAt: new Date().toISOString()
                     };
                 }
@@ -1699,6 +1748,7 @@
                     status: dealStatus,
                     expiryType: expiryType,
                     expiryDate: expiryDate,
+                    image: currentDealImage,
                     createdAt: new Date().toISOString()
                 };
                 deals.push(newDeal);
@@ -1708,7 +1758,11 @@
             localStorage.setItem('deals', JSON.stringify(deals));
             if (window.DB && typeof DB.push === 'function') {
                 const synced = await DB.push('deals', deals);
-                if (!synced) {
+                const appDataSaved = await DB.request('/settings', 'POST', {
+                    key: 'appdata:deals',
+                    value: JSON.stringify(deals)
+                });
+                if (!synced || !appDataSaved || appDataSaved.success !== true) {
                     showToast(`تم حفظ العرض "${name}" على هذا الجهاز، لكن تعذرت مزامنته مع قاعدة البيانات.`, true);
                 } else {
                     showToast(editingId
@@ -1741,6 +1795,11 @@
             document.getElementById('dealSubcategoryGroup').style.display = 'none';
             document.getElementById('dealStatusToggle').checked = true;
             handleStatusToggleChange();
+            currentDealImage = '';
+            const resetImageInput = document.getElementById('dealImageInput');
+            if (resetImageInput) resetImageInput.value = '';
+            const resetImageWrap = document.getElementById('dealImagePreviewWrap');
+            if (resetImageWrap) resetImageWrap.style.display = 'none';
 
             selectedComponents.clear();
             setColor('linear-gradient(135deg, #f59e0b 0%, #d97706 100%)');
@@ -1763,6 +1822,11 @@
 
             document.getElementById('dealName').value = deal.name;
             document.getElementById('dealPrice').value = deal.price;
+            currentDealImage = deal.image || '';
+            const editImageWrap = document.getElementById('dealImagePreviewWrap');
+            const editImagePreview = document.getElementById('dealImagePreview');
+            if (editImagePreview) editImagePreview.src = currentDealImage;
+            if (editImageWrap) editImageWrap.style.display = currentDealImage ? 'block' : 'none';
 
             // Set Status
             const isStatusActive = deal.status !== 'disabled';
@@ -1850,6 +1914,10 @@
             localStorage.setItem('deals', JSON.stringify(deals));
             if (window.DB && typeof DB.push === 'function') {
                 DB.push('deals', deals).catch(err => console.error(err));
+                DB.request('/settings', 'POST', {
+                    key: 'appdata:deals',
+                    value: JSON.stringify(deals)
+                }).catch(err => console.error(err));
             }
 
             window.dispatchEvent(new Event('db-updated'));
@@ -1882,6 +1950,10 @@
 
                 if (window.DB && typeof DB.push === 'function') {
                     DB.push('deals', deals).catch(err => console.error(err));
+                    DB.request('/settings', 'POST', {
+                        key: 'appdata:deals',
+                        value: JSON.stringify(deals)
+                    }).catch(err => console.error(err));
                 }
 
                 window.dispatchEvent(new Event('db-updated'));

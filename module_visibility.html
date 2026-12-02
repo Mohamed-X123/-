@@ -59,8 +59,6 @@
             }
         }
 
- 
-
         .header {
             text-align: center;
             margin-bottom: 40px;
@@ -193,8 +191,8 @@
 
         .btn-save {
             position: fixed;
-            bottom: 8px;
-            left:  38%;
+            bottom: 40px;
+            right: 40px;
             padding: 15px 40px;
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
             color: white;
@@ -276,23 +274,21 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
 </head>
 
 <body>
     <div class="container">
         <div class="header">
             <h1><i class="fa-solid fa-eye-slash"></i> تخصيص واجهة النظام</h1>
-            <p>قم بالتحكم في الشاشات التي تظهر في اللوحة الرئيسية ولوحة المدير.</p>
+            <p>تحكم في الأزرار والاختصارات الظاهرة داخل الشاشة الرئيسية ولوحة المدير. إعداد القائمة الجانبية اليمنى موجود في شاشة مستقلة.</p>
         </div>
 
-        <div class="section-title">شاشات البيع (الرئيسية)</div>
+        <div class="section-title">أزرار الشاشة الرئيسية</div>
         <div class="modules-grid" id="mainModules">
             <!-- Main modules will be loaded here -->
         </div>
 
-        <div class="section-title">شاشات المدير (إعدادات)</div>
+        <div class="section-title">اختصارات لوحة المدير</div>
         <div class="modules-grid" id="adminModules">
             <!-- Admin modules will be loaded here -->
         </div>
@@ -304,15 +300,25 @@
         <i class="fa-solid fa-cloud-arrow-up"></i> حفظ التغييرات
     </button>
 
-   
+    <button class="back-btn" onclick="window.location.href='admin_dashboard.html'">
+        <i class="fa-solid fa-arrow-left"></i>
+    </button>
 
     <script src="script.js"></script>
     <script>
-        const mainModules = [
+        // أضف هنا أي id تريد إزالته من شاشة التحكم أيضاً
+        const REMOVED_MAIN_MODULE_IDS = [];
+
+        // أضف هنا أي زر جديد ليظهر مفتاح التحكم الخاص به في شاشة الإخفاء
+        const EXTRA_MAIN_MODULES = [];
+
+        const BASE_MAIN_MODULES = [
+            { id: 'home', name: 'الرئيسية', icon: 'fa-house' },
             { id: 'takeaway', name: 'تيك اواي', icon: 'fa-utensils' },
             { id: 'dine_in', name: 'طلبات الصالة', icon: 'fa-chair' },
             { id: 'staff_order', name: 'طلب موظفين', icon: 'fa-users-cog' },
             { id: 'delivery', name: 'توصيل', icon: 'fa-phone' },
+            { id: 'online_orders', name: 'الطلبات الواردة', icon: 'fa-bell-concierge' },
             { id: 'delivery_monitor', name: 'متابعة التوصيل', icon: 'fa-truck' },
             { id: 'invoice_monitor', name: 'مراقبة الفواتير', icon: 'fa-file-invoice-dollar' },
             { id: 'expenses', name: 'إضافة المصاريف', icon: 'fa-money-bill-wave' },
@@ -322,9 +328,35 @@
             { id: 'purchase', name: 'المشتريات والتوريدات', icon: 'fa-truck-loading' },
             { id: 'shift_handover', name: 'تسليم الوردية', icon: 'fa-file-invoice' },
             { id: 'sales_stats', name: 'احصائيات المبيعات', icon: 'fa-chart-line' },
+            { id: 'items_status', name: 'تفعيل/توقف المنتجات', icon: 'fa-toggle-on' },
+            { id: 'admin_dashboard', name: 'مزيد (لوحة المدير)', icon: 'fa-sliders' },
             { id: 'admin_tools', name: 'أدوات المدير', icon: 'fa-user-shield' },
             { id: 'logout', name: 'تسجيل خروج', icon: 'fa-sign-out-alt' }
         ];
+
+        function getMainModulesList() {
+            const list = BASE_MAIN_MODULES
+                .filter(mod => !REMOVED_MAIN_MODULE_IDS.includes(mod.id))
+                .map(mod => ({ ...mod }));
+
+            if (Array.isArray(EXTRA_MAIN_MODULES)) {
+                EXTRA_MAIN_MODULES.forEach(extra => {
+                    if (!extra || !extra.id || REMOVED_MAIN_MODULE_IDS.includes(extra.id)) return;
+                    const idx = list.findIndex(m => m.id === extra.id);
+                    const cleanIcon = (extra.icon || 'fa-circle').replace(/^fa-(solid|regular|brands)\s+/, '');
+                    const normalized = { id: extra.id, name: extra.name, icon: cleanIcon };
+                    if (idx !== -1) {
+                        list[idx] = normalized;
+                    } else {
+                        list.push(normalized);
+                    }
+                });
+            }
+
+            return list;
+        }
+
+        const mainModules = getMainModulesList();
 
         const adminModulesList = [
             { id: 'structure', name: 'المستخدمين والصلاحيات', icon: 'fa-user-shield' },
@@ -343,12 +375,13 @@
             { id: 'area_pricing', name: 'تسعير المناطق', icon: 'fa-map-location-dot' },
             { id: 'halls', name: 'إدارة الصالات/الأماكن', icon: 'fa-hotel' },
             { id: 'clear_data', name: 'مسح البيانات', icon: 'fa-trash-can' },
-             { id: 'activation', name: 'تجديد التفعيل', icon: 'fa-key' }
+            { id: 'visibility_settings', name: 'إظهار وإخفاء الأزرار', icon: 'fa-eye-slash' },
+            { id: 'drawer_visibility', name: 'إظهار وإخفاء القائمة الجانبية', icon: 'fa-bars' },
+            { id: 'activation', name: 'تجديد التفعيل', icon: 'fa-key' }
         ];
 
         function init() {
             const hiddenModules = JSON.parse(localStorage.getItem('hidden_modules')) || [];
-
             renderList('mainModules', mainModules, hiddenModules);
             renderList('adminModules', adminModulesList, hiddenModules);
         }
@@ -361,6 +394,7 @@
                 const isHidden = hiddenList.includes(mod.id);
                 const item = document.createElement('div');
                 item.className = 'module-item';
+                item.dataset.id = mod.id;
                 item.innerHTML = `
                     <div class="module-info">
                         <div class="module-icon"><i class="fa-solid ${mod.icon}"></i></div>
@@ -372,7 +406,7 @@
                         </div>
                     </div>
                     <label class="switch">
-                        <input type="checkbox" ${!isHidden ? 'checked' : ''} onchange="updateBadge(this, '${mod.id}')">
+                        <input type="checkbox" ${!isHidden ? 'checked' : ''} onchange="updateBadge(this)">
                         <span class="slider"></span>
                     </label>
                 `;
@@ -380,7 +414,7 @@
             });
         }
 
-        function updateBadge(checkbox, id) {
+        function updateBadge(checkbox) {
             const badge = checkbox.closest('.module-item').querySelector('.status-badge');
             if (checkbox.checked) {
                 badge.className = 'status-badge status-visible';
@@ -391,60 +425,42 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            if (typeof initPagePermission === 'function') {
-                initPagePermission('module_visibility');
-            }
-            initPage();
-        });
         async function saveSettings() {
-            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
             const hiddenModules = [];
+            const allItems = document.querySelectorAll('.module-item');
 
-            // Combine both lists for checking
-            const allModules = [...mainModules, ...adminModulesList];
-
-            checkboxes.forEach((cb, index) => {
-                if (!cb.checked) {
-                    // Find which module this checkbox belongs to
-                    // This is simplified, we should really link them better
-                }
-            });
-
-            // Better way: Re-query and collect IDs
-            const allSwitches = document.querySelectorAll('.module-item');
-            allSwitches.forEach(item => {
-                const name = item.querySelector('.module-name').textContent;
+            allItems.forEach(item => {
+                const id = item.dataset.id;
                 const isChecked = item.querySelector('input').checked;
 
-                const mod = allModules.find(m => m.name === name);
-                if (mod && !isChecked) {
-                    hiddenModules.push(mod.id);
+                if (!isChecked && id) {
+                    hiddenModules.push(id);
                 }
             });
 
             localStorage.setItem('hidden_modules', JSON.stringify(hiddenModules));
 
-            if (window.DB) {
+            if (window.DB && typeof DB.push === 'function') {
                 await DB.push('hidden_modules', hiddenModules);
             }
 
             if (typeof showPremiumAlert === 'function') {
-                showPremiumAlert('✅ تم حفظ إعدادات الرؤية بنجاح. سيتم تطبيق التغييرات عند الانتقال للشاشات.', 'success');
+                showPremiumAlert('✅ تم حفظ إعدادات الرؤية بنجاح. سيتم تطبيق التغييرات على القائمة والشاشات.', 'success');
             } else {
                 alert('✅ تم حفظ الإعدادات بنجاح');
             }
 
-            // Optional: Redirect or reload
             setTimeout(() => {
                 window.location.href = 'admin_dashboard.html';
-            }, 1500);
+            }, 1200);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('module_visibility');
+            }
             init();
         });
-
     </script>
 </body>
 

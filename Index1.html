@@ -2652,7 +2652,7 @@ function searchClientAndProceed() {
     </div>
 </div>
     <script src="permissions.js"></script> <!-- نظام الصلاحيات -->
-    <script src="script.js?v=invoice-logo-drag-20261119-2314"></script> <!-- ربط ملف جافا سكريبت -->
+    <script src="script.js?v=deals-20261127-2358"></script> <!-- ربط ملف جافا سكريبت -->
     <script src="invoice_edit.js"></script> <!-- وظيفة تعديل الفواتير -->
 
     <script>
@@ -2882,7 +2882,7 @@ function handleKeyPress(char) {
                     loadPendingTableOrder();
                     setTimeout(() => {
                         if (typeof showPremiumAlert === 'function') {
-                            showPremiumAlert(`تابع — طاولة ${currentTableInfo.tableNumber}: ستتم طباعة الإضافات والتعديلات الجديدة فقط.`, 'info');
+                            showPremiumAlert(`تابع طاولة رقم ${currentTableInfo.tableNumber}: تم تحميل الطلب المشغول، ويمكنك إضافة أصناف أو تعديل الكميات ثم السداد.`, 'info');
                         }
                     }, 350);
                 }
@@ -2892,106 +2892,49 @@ function handleKeyPress(char) {
         function loadPendingTableOrder() {
             if (!currentTableInfo) return;
 
-            // 🛑 حماية إضافية: منع مسح البيانات إذا كنا نقوم بتعديل فاتورة
-            if (localStorage.getItem('editingInvoiceNumber')) {
-                return;
-            }
+            if (localStorage.getItem('editingInvoiceNumber')) return;
 
-            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders') || '[]');
             const existingOrder = pendingOrders.find(order => String(order.tableId) === String(currentTableInfo.tableId));
 
-            // إذا كانت الطاولة غير مشغولة، لا تقم بمسح الجدول الحالي للأصناف التي يعدلها المستخدم
             if (!currentTableInfo.occupied) {
-                return;
-            }
-
-            if (existingOrder && existingOrder.items && existingOrder.items.length > 0) {
-                // مسح الجدول فقط إذا كان فارغاً
-                const tableRows = document.querySelectorAll("#data-table tbody tr");
-                if (tableRows.length === 0) {
-                    existingOrder.items.forEach(item => {
-                        if (typeof restoreDraftRow === 'function') {
-                            restoreDraftRow({
-                                itemName: item.label ? `${item.name} (${item.label})` : item.name,
-                                baseName: item.name,
-                                label: item.label || '',
-                                price: parseFloat(item.price),
-                                quantity: parseFloat(item.quantity) || 1,
-                                itemDiscount: parseFloat(item.discount || 0),
-                                note: item.note || ''
-                            });
-                            const rows = document.querySelectorAll("#data-table tbody tr");
-                            const lastRow = rows[rows.length - 1];
-                            if (lastRow) lastRow.setAttribute('data-is-pending', 'true');
-                        }
-                    });
-                }
-                selectedQuantity = '';
-                if (typeof updateTotals === 'function') {
-                    updateTotals();
-                    window.initialHallOrderItems = JSON.parse(JSON.stringify(existingOrder.items));
-                }
-            } else {
-                window.initialHallOrderItems = [];
-            }
-        }
-        function loadPendingTableOrder() {
-            if (!currentTableInfo) return;
-
-            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
-            const existingOrder = pendingOrders.find(order => String(order.tableId) === String(currentTableInfo.tableId));
-
-            // If table is NOT occupied, start with a fresh order
-            if (!currentTableInfo.occupied) {
-                console.log('Starting fresh order for available table:', currentTableInfo.tableNumber);
-                clearCurrentOrder(false); // Clear UI without reverting inventory as no order existed
                 window.initialHallOrderItems = [];
                 return;
             }
 
-            if (existingOrder && existingOrder.items && existingOrder.items.length > 0) {
-                console.log('Loading pending order for table:', existingOrder.tableNumber);
+            if (existingOrder && Array.isArray(existingOrder.items) && existingOrder.items.length > 0) {
+                clearCurrentOrder(false);
 
-                // Clear existing items first
-                clearCurrentOrder();
-
-                // Add items back using addRow function
-                // Add items back using restoreDraftRow or addRow
                 existingOrder.items.forEach(item => {
                     if (typeof restoreDraftRow === 'function') {
                         restoreDraftRow({
                             itemName: item.label ? `${item.name} (${item.label})` : item.name,
                             baseName: item.name,
                             label: item.label || '',
-                            price: parseFloat(item.price),
-                            quantity: parseFloat(item.quantity) || 1,
+                            price: parseFloat(item.price) || 0,
+                            quantity: parseFloat(item.quantity || item.qty) || 1,
                             itemDiscount: parseFloat(item.discount || 0),
                             note: item.note || ''
                         });
-                        // Mark last row as old/pending
-                        const rows = document.querySelectorAll("#data-table tbody tr");
-                        const lastRow = rows[rows.length - 1];
-                        if (lastRow) lastRow.setAttribute('data-is-pending', 'true');
-                    } else if (typeof addRow === 'function') {
-                        selectedQuantity = item.quantity;
-                        addRow(item.name, parseFloat(item.price));
-                        const rows = document.querySelectorAll("#data-table tbody tr");
+                        const rows = document.querySelectorAll('#data-table tbody tr');
                         const lastRow = rows[rows.length - 1];
                         if (lastRow) {
                             lastRow.setAttribute('data-is-pending', 'true');
-                            if (item.note) lastRow.setAttribute('data-note', item.note);
+                            lastRow.setAttribute('data-base-name', item.name || '');
+                            lastRow.setAttribute('data-item-label', item.label || '');
+                            lastRow.setAttribute('data-note', item.note || '');
                         }
                     }
                 });
+
                 selectedQuantity = '';
+                if (typeof updateTotals === 'function') updateTotals();
+                window.initialHallOrderItems = JSON.parse(JSON.stringify(existingOrder.items));
 
-                // Update totals
-                if (typeof updateTotals === 'function') {
-                    updateTotals();
-
-                    // Store initial items for change tracking
-                    window.initialHallOrderItems = JSON.parse(JSON.stringify(existingOrder.items));
-                }
+                showPremiumAlert(
+                    `تابع طاولة رقم ${currentTableInfo.tableNumber}: تم تحميل الطلب المشغول، ويمكنك إضافة أصناف أو تعديل الكميات قبل السداد.`,
+                    'info'
+                );
             } else {
                 window.initialHallOrderItems = [];
             }
@@ -3319,31 +3262,21 @@ function handleKeyPress(char) {
                 ? [
                     ...changes.added.map(item => ({
                         ...item,
-                        quantity: parseFloat(item.quantity || item.qty) || 0
+                        quantity: parseFloat(item.quantity || item.qty) || 0,
+                        kitchenChangeType: 'إضافة'
                     })),
                     ...changes.modified
                         .filter(change => change.changeType === 'زيادة')
                         .map(change => ({
                             ...change,
-                            quantity: (parseFloat(change.newQuantity) || 0) - (parseFloat(change.oldQuantity) || 0)
-                        })),
-                    ...changes.removed.map(item => ({
-                        ...item,
-                        quantity: -(parseFloat(item.quantity || item.qty) || 0),
-                        kitchenChangeType: 'حذف كلي'
-                    })),
-                    ...changes.modified
-                        .filter(change => change.changeType === 'إنقاص')
-                        .map(change => ({
-                            ...change,
-                            quantity: -((parseFloat(change.oldQuantity) || 0) - (parseFloat(change.newQuantity) || 0)),
-                            kitchenChangeType: 'إنقاص'
+                            quantity: (parseFloat(change.newQuantity) || 0) - (parseFloat(change.oldQuantity) || 0),
+                            kitchenChangeType: 'زيادة'
                         }))
-                  ].filter(item => (parseFloat(item.quantity || item.qty) || 0) !== 0)
+                  ].filter(item => (parseFloat(item.quantity || item.qty) || 0) > 0)
                 : orderData.items;
 
-            if (isOccupiedTable && changes.hasChanges === false) {
-                showPremiumAlert('لا توجد إضافات أو تعديلات أو حذف للطباعة على المطبخ.', 'info');
+            if (isOccupiedTable && itemsToPrint.length === 0) {
+                showPremiumAlert('لا توجد إضافات أو زيادات جديدة للطباعة على المطبخ.', 'info');
                 return;
             }
 
@@ -3361,9 +3294,7 @@ function handleKeyPress(char) {
                 kitchenPrinted = await printKitchenInvoiceAuto({
                     number: orderData.tableNumber || '',
                     saleType: isOccupiedTable
-                        ? (changes.removed.length > 0 || changes.modified.some(change => change.changeType === 'إنقاص')
-                            ? 'تابع صالة - حذف/إنقاص'
-                            : 'تابع صالة')
+                        ? `تابع صالة - طاولة ${orderData.tableNumber || ''}`
                         : 'صالة',
                     tableNumber: orderData.tableNumber || '',
                     location: orderData.location || '',
@@ -3469,22 +3400,25 @@ function handleKeyPress(char) {
             };
         }
 
-        function savePendingOrder(orderData) {
+        async function savePendingOrder(orderData) {
             let pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
 
-            // Remove existing order for this table if any
             pendingOrders = pendingOrders.filter(order => String(order.tableId) !== String(orderData.tableId));
-
-            // Add new order
             pendingOrders.push(orderData);
 
             localStorage.setItem('pending_hall_orders', JSON.stringify(pendingOrders));
+            if (window.DB) {
+                try { await DB.push('pending_hall_orders', pendingOrders); } catch (error) { console.error('تعذر مزامنة طلب الطاولة المشغولة:', error); }
+            }
         }
 
-        function removePendingOrder(tableId) {
+        async function removePendingOrder(tableId) {
             let pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
-            pendingOrders = pendingOrders.filter(order => order.tableId !== tableId);
+            pendingOrders = pendingOrders.filter(order => String(order.tableId) !== String(tableId));
             localStorage.setItem('pending_hall_orders', JSON.stringify(pendingOrders));
+            if (window.DB) {
+                try { await DB.push('pending_hall_orders', pendingOrders); } catch (error) { console.error('تعذر مزامنة حذف طلب الطاولة:', error); }
+            }
         }
 
         async function updateTableStatus(tableId, occupied) {

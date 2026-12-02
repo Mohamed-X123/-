@@ -67,6 +67,64 @@ function parseSetting(response) {
     }
 }
 
+function parseSettingText(response, fallback = '') {
+    if (!response || response.value === null || response.value === undefined || response.value === '__deleted__') {
+        return fallback;
+    }
+
+    let value = response.value;
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (/^"/.test(trimmed)) {
+            try { value = JSON.parse(trimmed); } catch (error) { value = trimmed.replace(/^"|"$/g, ''); }
+        }
+    }
+
+    return String(value ?? '').trim() || fallback;
+}
+
+function getMenuStatus(openTimeResponse, closeTimeResponse, manualClosedResponse) {
+    const openTime = parseSettingText(openTimeResponse, '10:00');
+    const closeTime = parseSettingText(closeTimeResponse, '23:59');
+    const manualClosed = parseSettingText(manualClosedResponse, 'false') === 'true';
+
+    const toMinutes = value => {
+        const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(value).trim());
+        return match ? (Number(match[1]) * 60) + Number(match[2]) : null;
+    };
+    const openMinutes = toMinutes(openTime);
+    const closeMinutes = toMinutes(closeTime);
+    const now = new Date();
+    const currentMinutes = (now.getHours() * 60) + now.getMinutes();
+
+    let withinSchedule = true;
+    if (openMinutes !== null && closeMinutes !== null) {
+        withinSchedule = openMinutes <= closeMinutes
+            ? currentMinutes >= openMinutes && currentMinutes <= closeMinutes
+            : currentMinutes >= openMinutes || currentMinutes <= closeMinutes;
+    }
+
+    const open = !manualClosed && withinSchedule;
+    return {
+        open,
+        manualClosed,
+        openTime,
+        closeTime,
+        withinSchedule,
+        message: open ? '' : 'عذرًا، الفرع مغلق الآن.',
+        reason: manualClosed ? 'manual' : (withinSchedule ? '' : 'schedule')
+    };
+}
+
+async function getPublicMenuStatus(dataPort = UPSTREAM_PORT) {
+    const [openTime, closeTime, manualClosed] = await Promise.all([
+        upstreamJson('/api/settings/customerMenuOpenTime', dataPort).catch(() => ({ value: '10:00' })),
+        upstreamJson('/api/settings/customerMenuCloseTime', dataPort).catch(() => ({ value: '23:59' })),
+        upstreamJson('/api/settings/customerMenuManualClosed', dataPort).catch(() => ({ value: 'false' }))
+    ]);
+    return getMenuStatus(openTime, closeTime, manualClosed);
+}
+
 function publicProduct(product, metadata, branchProduct = null) {
     const saved = metadata.get(product.name) || {};
     const merged = { ...saved, ...product };
@@ -106,7 +164,7 @@ async function getPublicMenuData(selectedBranchId = '') {
     if (selectedBranchId && !selectedBranch) throw new Error('Selected branch is unavailable');
 
     const dataPort = selectedBranch ? branchPort(selectedBranch.id) : UPSTREAM_PORT;
-    const [products, categories, savedProducts, hallsApp, hallsDirect, tablesApp, tablesDirect, stoppedSetting, hallRows, customerPageSetting, dealSetting, branchProducts, areas] = await Promise.all([
+    const [products, categories, savedProducts, hallsApp, hallsDirect, tablesApp, tablesDirect, stoppedSetting, hallRows, customerPageSetting, dealSetting, legacyDealSetting, branchProducts, areas] = await Promise.all([
         upstreamJson('/api/products', dataPort),
         upstreamJson('/api/categories', dataPort),
         upstreamJson('/api/settings/appdata%3Aproducts', dataPort),
@@ -118,6 +176,7 @@ async function getPublicMenuData(selectedBranchId = '') {
         upstreamJson('/api/hall_tables', dataPort).catch(() => []),
         upstreamJson('/api/settings/customerPageSettings', dataPort).catch(() => ({ value: '{}' })),
         upstreamJson('/api/settings/appdata%3Adeals', dataPort).catch(() => ({ value: '[]' })),
+        upstreamJson('/api/settings/deals', dataPort).catch(() => ({ value: '[]' })),
         selectedBranch
             ? upstreamJson(`/api/branches/${encodeURIComponent(selectedBranch.id)}/products`, dataPort)
             : Promise.resolve([]),
@@ -127,7 +186,10 @@ async function getPublicMenuData(selectedBranchId = '') {
     ]);
 
     const saved = parseSetting(savedProducts);
-    const deals = parseSetting(dealSetting);
+    const deals = parseSetting(dealSetting).length
+        ? parseSetting(dealSetting)
+        : parseSetting(legacyDealSetting);
+    const menuStatus = await getPublicMenuStatus(dataPort);
     const branches = branchRows.map(branch => ({
         id: String(branch.id),
         name: String(branch.name || ''),
@@ -188,13 +250,13 @@ async function getPublicMenuData(selectedBranchId = '') {
     }
 
     return {
-        products: selectedBranch ? menuProducts.map(product => publicProduct(
+        products: menuProducts.map(product => publicProduct(
             product,
             metadata,
             selectedBranch ? branchProductById.get(String(product.id)) : null
         ))
             .filter(product => product.name)
-            .map(product => ({ ...product, stopped: stoppedProducts.includes(product.name) })) : [],
+            .map(product => ({ ...product, stopped: stoppedProducts.includes(product.name) })),
         categories: Array.isArray(categories) ? categories.map(category => ({
             name: String(typeof category === 'string' ? category : category.name || ''),
             color: String(category && category.color || '#667eea'),
@@ -235,10 +297,11 @@ async function getPublicMenuData(selectedBranchId = '') {
             occupied: !!(table.occupied === true || table.occupied === 1 || table.occupied === '1')
         })),
         customerPage,
-        deals: selectedBranch ? deals.filter(deal => deal && deal.status !== 'disabled' &&
+        menuStatus,
+        deals: deals.filter(deal => deal && deal.status !== 'disabled' &&
             (deal.expiryType !== 'temporary' || !deal.expiryDate ||
                 (Number.isFinite(new Date(deal.expiryDate).getTime()) &&
-                    new Date(deal.expiryDate).getTime() >= Date.now()))) : []
+                    new Date(deal.expiryDate).getTime() >= Date.now())))
     };
 }
 
@@ -252,7 +315,18 @@ function publicOrder(row) {
     return {
         id: row.id,
         order_number: row.order_number || order.order_number,
+        customer_session_id: order.customer_session_id || '',
         status: row.status,
+        saleType: order.saleType || 'تيك اواي',
+        items: Array.isArray(order.items) ? order.items : [],
+        total: row.total ?? order.total ?? 0,
+        subtotal: order.subtotal ?? 0,
+        paymentMethod: order.paymentMethod || 'كاش',
+        customer_name: row.customer_name || order.customer_name || '',
+        customer_phone: row.customer_phone || order.customer_phone || '',
+        customer_address: row.customer_address || order.customer_address || '',
+        customer_note: row.customer_note || order.customer_note || '',
+        created_at: row.created_at || order.created_at || '',
         table_number: order.table_number || '',
         table_id: order.table_id || '',
         hall_id: order.hall_id || '',
@@ -324,6 +398,49 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
+    if (request.method === 'GET' && (pathname === '/customer-manifest.json' || pathname === '/customer-service-worker.js' || pathname === '/pwa-icon-192.png' || pathname === '/pwa-icon-512.png')) {
+        const fileName = path.basename(pathname);
+        const filePath = path.join(__dirname, fileName);
+        fs.readFile(filePath, (error, content) => {
+            if (error) {
+                sendJson(response, 404, { error: 'PWA resource unavailable' });
+                return;
+            }
+            const contentTypes = {
+                '.json': 'application/manifest+json; charset=utf-8',
+                '.js': 'application/javascript; charset=utf-8',
+                '.png': 'image/png'
+            };
+            response.writeHead(200, {
+                'Content-Type': contentTypes[path.extname(fileName)] || 'application/octet-stream',
+                'Cache-Control': 'no-cache'
+            });
+            response.end(content);
+        });
+        return;
+    }
+
+    if (request.method === 'GET' && pathname === '/api/area_pricing') {
+        try {
+            const branchId = url.searchParams.get('branch_id') || '';
+            const route = `/api/area_pricing?branch_id=${encodeURIComponent(branchId || '1')}&active_only=${url.searchParams.get('active_only') || '1'}`;
+            const result = await upstreamRequest(route, 'GET');
+            let payload = {};
+            try { payload = JSON.parse(result.body); } catch (error) { payload = []; }
+            if (payload && payload.value !== undefined) {
+                try {
+                    payload = typeof payload.value === 'string' ? JSON.parse(payload.value) : payload.value;
+                } catch (error) { payload = []; }
+            }
+            if (!Array.isArray(payload)) payload = [];
+            sendJson(response, result.status, payload);
+            return;
+        } catch (error) {
+            sendJson(response, 502, { error: 'تعذر تحميل مناطق التوصيل' });
+            return;
+        }
+    }
+
     if (request.method === 'GET' && pathname === '/api/qr_info') {
         try {
             const tunnelResponse = await upstreamRequest('/api/qr_info', 'GET').catch(() => null);
@@ -378,6 +495,15 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
+    if (request.method === 'GET' && pathname === '/api/public/menu-status') {
+        try {
+            sendJson(response, 200, await getPublicMenuStatus(UPSTREAM_PORT));
+        } catch (error) {
+            sendJson(response, 502, { open: false, message: 'عذرًا، الفرع مغلق الآن.' });
+        }
+        return;
+    }
+
     if (request.method === 'GET' && pathname === '/api/public/menu-data') {
         try {
             sendJson(response, 200, await getPublicMenuData(url.searchParams.get('branch_id') || ''));
@@ -394,7 +520,13 @@ const server = http.createServer(async (request, response) => {
         try {
             const selectedBranchId = url.searchParams.get('branch_id') || '';
             if (!selectedBranchId) {
-                sendJson(response, 200, []);
+                let dealSetting = await upstreamJson('/api/settings/appdata%3Adeals', UPSTREAM_PORT).catch(() => ({ value: '[]' }));
+                let deals = parseSetting(dealSetting);
+                if (!deals.length) {
+                    dealSetting = await upstreamJson('/api/settings/deals', UPSTREAM_PORT).catch(() => ({ value: '[]' }));
+                    deals = parseSetting(dealSetting);
+                }
+                sendJson(response, 200, deals.filter(deal => deal && deal.status !== 'disabled'));
                 return;
             }
             const branchRows = await upstreamJson('/api/branches?active_only=1');
@@ -403,8 +535,14 @@ const server = http.createServer(async (request, response) => {
                 sendJson(response, 404, { error: 'Selected branch is unavailable' });
                 return;
             }
-            const setting = await upstreamJson('/api/settings/appdata%3Adeals', branchPort(selectedBranchId));
-            const deals = parseSetting(setting).filter(deal => deal && deal.status !== 'disabled' &&
+            const dataPort = branchPort(selectedBranchId);
+            const setting = await upstreamJson('/api/settings/appdata%3Adeals', dataPort);
+            let deals = parseSetting(setting);
+            if (!deals.length) {
+                const legacySetting = await upstreamJson('/api/settings/deals', dataPort).catch(() => ({ value: '[]' }));
+                deals = parseSetting(legacySetting);
+            }
+            deals = deals.filter(deal => deal && deal.status !== 'disabled' &&
                 (deal.expiryType !== 'temporary' || !deal.expiryDate ||
                     (Number.isFinite(new Date(deal.expiryDate).getTime()) &&
                         new Date(deal.expiryDate).getTime() >= Date.now())));
@@ -455,41 +593,57 @@ const server = http.createServer(async (request, response) => {
             return;
         }
         try {
-            const rawBody = await readRequestBody(request);
+            const menuStatus = await getPublicMenuStatus(UPSTREAM_PORT);
+            if (!menuStatus.open) {
+                sendJson(response, 403, { error: menuStatus.message || 'عذرًا، الفرع مغلق الآن.' });
+                return;
+            }
+
+            let rawBody = await readRequestBody(request);
             const order = JSON.parse(rawBody);
             const requiresPhone = order && order.saleType === 'توصيل';
             if (!order || !Array.isArray(order.items) || order.items.length === 0 ||
                 order.items.length > 100 || !String(order.customer_name || '').trim() ||
-                !/^[1-9]\d*$/.test(String(order.branch_id || '')) ||
-                (requiresPhone && !/^[1-9]\d*$/.test(String(order.delivery_area_id || ''))) ||
                 (requiresPhone && !/^\d{11}$/.test(String(order.customer_phone || '').trim())) ||
                 !Number.isFinite(Number(order.total)) || Number(order.total) < 0) {
                 sendJson(response, 400, { error: 'Order details are invalid' });
                 return;
             }
 
-            const branchRows = await upstreamJson('/api/branches?active_only=1');
-            const branch = Array.isArray(branchRows)
-                ? branchRows.find(row => String(row.id) === String(order.branch_id))
-                : null;
-            if (!branch) {
-                sendJson(response, 400, { error: 'Selected branch is unavailable' });
-                return;
-            }
-            const dataPort = branchPort(branch.id);
+            const dataPort = UPSTREAM_PORT;
             const stoppedSetting = await upstreamJson('/api/settings/stopped_products', dataPort)
                 .catch(() => ({ value: '[]' }));
             let stoppedProducts = [];
             try {
-                stoppedProducts = JSON.parse(stoppedSetting.value || '[]');
+                stoppedProducts = typeof stoppedSetting.value === 'string'
+                    ? JSON.parse(stoppedSetting.value || '[]')
+                    : (Array.isArray(stoppedSetting.value) ? stoppedSetting.value : []);
                 if (!Array.isArray(stoppedProducts)) stoppedProducts = [];
                 stoppedProducts = stoppedProducts.map(name => String(name).trim());
             } catch (error) {
                 stoppedProducts = [];
             }
-            const stoppedItem = order.items.find(item => stoppedProducts.includes(String(item.name || '').trim()));
+            if (!order.branch_id) order.branch_id = '1';
+            if (!order.branch_name) order.branch_name = 'الفرع الرئيسي';
+            if (order.saleType === 'توصيل' && !order.delivery_area_id) order.delivery_area_id = '1';
+            rawBody = JSON.stringify(order);
+            let stoppedItem = order.items.find(item => stoppedProducts.includes(String(item.name || '').trim()));
+            if (!stoppedItem) {
+                for (const item of order.items) {
+                    const components = item.isDeal && Array.isArray(item.components) ? item.components : [];
+                    const unavailableComponent = components.find(component =>
+                        stoppedProducts.includes(String(component.productName || '').trim()));
+                    if (unavailableComponent) {
+                        stoppedItem = { name: item.name, componentName: unavailableComponent.productName };
+                        break;
+                    }
+                }
+            }
             if (stoppedItem) {
-                sendJson(response, 409, { error: `عذراً، الصنف "${stoppedItem.name}" غير متاح الآن.` });
+                const message = stoppedItem.componentName
+                    ? `عذراً، العرض "${stoppedItem.name}" يحتوي على الصنف "${stoppedItem.componentName}" غير المتوفر حالياً.`
+                    : `عذراً، الصنف "${stoppedItem.name}" غير متاح الآن.`;
+                sendJson(response, 409, { error: message });
                 return;
             }
 
@@ -510,14 +664,21 @@ const server = http.createServer(async (request, response) => {
     }
 
     if (pathname === '/api/online_orders' && request.method === 'GET') {
-        const status = url.searchParams.get('status');
-        if (!['pending', 'accepted'].includes(status)) {
+        const status = url.searchParams.get('status') || 'all';
+        const customerSessionId = url.searchParams.get('customer_session_id') || '';
+        if (!['all', 'pending', 'accepted', 'rejected'].includes(status)) {
             sendJson(response, 400, { error: 'Unsupported order status filter' });
             return;
         }
         try {
-            const rows = await upstreamJson(`/api/online_orders?status=${status}`);
-            sendJson(response, 200, Array.isArray(rows) ? rows.map(publicOrder) : []);
+            const rows = await upstreamJson(`/api/online_orders?status=${encodeURIComponent(status)}`);
+            let publicRows = Array.isArray(rows) ? rows.map(publicOrder) : [];
+            if (customerSessionId) {
+                publicRows = publicRows.filter(row =>
+                    String(row.customer_session_id || '') === customerSessionId
+                );
+            }
+            sendJson(response, 200, publicRows);
         } catch (error) {
             console.error('Public order status list request failed:', error.message);
             sendJson(response, 502, { error: 'Order status is temporarily unavailable' });

@@ -318,6 +318,9 @@ body.theme-classic .toast {
     <div class="new-badge" id="newBadge">
       <i class="fas fa-bell fa-bounce"></i> طلب جديد وارد!
     </div>
+    <button class="sound-btn on" id="notificationBtn" onclick="enableDesktopNotifications()">
+      <i class="fas fa-desktop"></i> تفعيل إشعارات الشاشة
+    </button>
     <button class="sound-btn on" id="soundBtn" onclick="toggleSound()">
       <i class="fas fa-bell"></i> الصوت مفعّل
     </button>
@@ -383,6 +386,8 @@ let orderBranches = [];
 let activeOrdersBranchId = '';
 let branchLinkIsFixed = false;
 let incomingOrderAudio = new Audio(new URL('mp3.mp3', document.baseURI).href);
+let titleAttentionTimer = null;
+const originalOrdersPageTitle = document.title;
 incomingOrderAudio.loop = true;
 incomingOrderAudio.preload = 'auto';
 incomingOrderAudio.muted = !soundEnabled;
@@ -424,6 +429,7 @@ function persistSoundPreference(enabled) {
 function startContinuousRingtone() {
   if (!soundPreferenceReady || !soundEnabled) return;
   stopRingtone();
+  startTitleAttention();
   incomingOrderAudio.muted = false;
   incomingOrderAudio.currentTime = 0;
   incomingOrderAudio.play().then(() => {
@@ -435,6 +441,12 @@ function startContinuousRingtone() {
 }
 
 function unlockRingtoneFromGesture() {
+  if ('Notification' in window && Notification.permission === 'default' &&
+      localStorage.getItem('desktopNotificationsPromptAsked') !== 'true') {
+    localStorage.setItem('desktopNotificationsPromptAsked', 'true');
+    enableDesktopNotifications();
+  }
+
   if (ringtoneUnlocked) {
     if (soundPreferenceReady && soundEnabled && pendingOrders.length > 0 && incomingOrderAudio.paused) {
       startContinuousRingtone();
@@ -463,6 +475,84 @@ function unlockRingtoneFromGesture() {
 function stopRingtone() {
   incomingOrderAudio.pause();
   incomingOrderAudio.currentTime = 0;
+  stopTitleAttention();
+}
+
+function stopTitleAttention() {
+  if (titleAttentionTimer) {
+    clearInterval(titleAttentionTimer);
+    titleAttentionTimer = null;
+  }
+  document.title = originalOrdersPageTitle;
+}
+
+function startTitleAttention() {
+  if (!document.hidden) {
+    document.title = originalOrdersPageTitle;
+    return;
+  }
+  if (titleAttentionTimer) return;
+  let alternate = false;
+  titleAttentionTimer = setInterval(() => {
+    alternate = !alternate;
+    document.title = alternate ? '🔔 طلب جديد وارد!' : originalOrdersPageTitle;
+  }, 1000);
+}
+
+async function enableDesktopNotifications() {
+  if (!('Notification' in window)) {
+    showToast('⚠️ هذا المتصفح لا يدعم إشعارات سطح المكتب', 'error');
+    return false;
+  }
+
+  try {
+    const permission = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+
+    updateNotificationButton(permission);
+    if (permission === 'granted') {
+      showToast('✅ تم تفعيل إشعارات الطلبات الواردة', 'success');
+      return true;
+    }
+
+    showToast('⚠️ اسمح بالإشعارات من إعدادات المتصفح', 'error');
+    return false;
+  } catch (error) {
+    showToast('⚠️ تعذر تفعيل إشعارات سطح المكتب', 'error');
+    return false;
+  }
+}
+
+function updateNotificationButton(permission = ('Notification' in window ? Notification.permission : 'unsupported')) {
+  const button = document.getElementById('notificationBtn');
+  if (!button) return;
+  if (permission === 'granted') {
+    button.classList.add('on');
+    button.innerHTML = '<i class="fas fa-desktop"></i> إشعارات الشاشة مفعلة';
+  } else {
+    button.classList.remove('on');
+    button.innerHTML = '<i class="fas fa-desktop"></i> تفعيل إشعارات الشاشة';
+  }
+}
+
+function showIncomingOrderNotification(count, orders = []) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const first = orders[0];
+    const title = count > 1 ? `${count} طلبات جديدة واردة` : 'طلب جديد وارد!';
+    const customer = first?.customer_name ? `العميل: ${first.customer_name}` : 'راجع الطلبات الواردة الآن';
+    const notification = new Notification(title, {
+      body: customer,
+      icon: new URL('pwa-icon-192.png', document.baseURI).href,
+      tag: 'incoming-online-order',
+      renotify: true,
+      requireInteraction: true
+    });
+    notification.onclick = () => {
+      window.focus();
+      notification.close();
+    };
+  }
 }
 
 function updateSoundButton() {
@@ -497,8 +587,23 @@ async function toggleSound() {
 document.addEventListener('DOMContentLoaded', async () => {
   await syncSoundPreferenceFromServer();
   updateSoundButton();
+  updateNotificationButton();
   await loadOrderBranches();
   await loadOrders(true);
+
+  const highlightOrderId = new URL(window.location.href).searchParams.get('highlight_order');
+  if (highlightOrderId) {
+    setTimeout(() => {
+      document.getElementById('tab-pending')?.click();
+      const matchingCard = document.querySelector(`[data-order-id="${CSS.escape(String(highlightOrderId))}"]`);
+      if (matchingCard) {
+        matchingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        matchingCard.style.outline = '3px solid #10b981';
+        setTimeout(() => { matchingCard.style.outline = ''; }, 4000);
+      }
+    }, 350);
+  }
+
   startAutoRefresh();
 });
 
@@ -629,6 +734,11 @@ document.addEventListener('pointerdown', event => {
   unlockRingtoneFromGesture();
 });
 document.addEventListener('keydown', unlockRingtoneFromGesture);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && pendingOrders.length > 0 && soundEnabled) {
+    unlockRingtoneFromGesture();
+  }
+});
 
 function switchTab(tab) {
   currentTab = tab;
@@ -739,7 +849,12 @@ async function loadOrders(showSpin = false) {
 
   if (hasNewOrders) {
     const diff = newOrderCount || Math.max(1, pendingOrders.length - lastKnownPendingCount);
+    const newOrders = pendingOrders.filter(order => {
+      const id = String(order.id ?? order.order_number ?? order.orderNumber ?? order.number ?? '');
+      return id && !lastPendingOrderIds.has(id);
+    });
     showToast(`🔔 ${diff > 1 ? diff + ' طلبات جديدة!' : 'طلب جديد وارد!'}`, 'success');
+    showIncomingOrderNotification(diff, newOrders);
     document.getElementById('newBadge').classList.add('show');
     startContinuousRingtone();
   } else if (pendingOrders.length === 0) {
@@ -807,6 +922,12 @@ function buildOrderCard(order) {
   else if (saleType === 'صالة') typeTagClass = 't-hall';
 
   let subInfoHtml = '';
+  if (order.timing === 'scheduled' && order.scheduledAt) {
+    subInfoHtml += `
+      <div style="font-size:0.78rem; color:#fbbf24; font-weight:900; margin-top:4px;">
+        🕒 موعد محدد: ${escHtml(order.scheduledAt.replace('T',' '))}
+      </div>`;
+  }
   if (saleType === 'توصيل') {
     subInfoHtml = `
       <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
@@ -825,6 +946,7 @@ function buildOrderCard(order) {
       <div>
         ${getProductImage(it.name) ? `<img src="${escHtml(getProductImage(it.name))}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-left:7px;">` : ''}
         <span class="oi-name">${escHtml(it.name)}${it.label ? ` <small style="color:var(--muted)">(${escHtml(it.label)})</small>` : ''}</span>
+        ${getDealComponentsHtml(it, true)}
         ${it.note ? `<div style="color:var(--warning); font-size:0.75rem; font-weight:700; margin-top:2px;">📝 ${escHtml(it.note)}</div>` : ''}
       </div>
       <div style="display:flex; align-items:center; gap:12px;">
@@ -857,7 +979,7 @@ function buildOrderCard(order) {
   }
 
   return `
-    <div class="order-card ${order.status}" id="ocard-${order.id}">
+    <div class="order-card ${order.status}" id="ocard-${order.id}" data-order-id="${escHtml(String(order.id || order.order_number || ''))}">
       <div class="order-card-header">
         <div>
           <div class="order-num">#${order.order_number}</div>
@@ -883,6 +1005,14 @@ function buildOrderCard(order) {
         <div class="order-actions">${actionsHtml}</div>
       </div>
     </div>`;
+}
+
+function getDealComponentsHtml(item, compact = false) {
+  if (!item || item.isDeal !== true && !item.dealId) return '';
+  const components = Array.isArray(item.components) ? item.components : [];
+  if (!components.length) return '';
+  const fontSize = compact ? '0.76rem' : '0.82rem';
+  return `<div style="margin-top:5px;color:var(--muted);font-size:${fontSize};line-height:1.65">${components.map(component => `<div>• ${escHtml(component.quantity || 1)} × ${escHtml(component.productName || '')}</div>`).join('')}</div>`;
 }
 
 function getProductImage(productName) {
@@ -1036,7 +1166,10 @@ async function acceptAndPrintOrder(id, selectedArea, deliveryFee) {
     qty: parseInt(i.qty) || 1,
     price: parseFloat(i.price) || 0,
     total: (parseFloat(i.price) || 0) * (parseInt(i.qty) || 1),
-    note: i.note || ''
+    note: i.note || '',
+    isDeal: i.isDeal === true || !!i.dealId,
+    dealId: i.dealId || '',
+    components: i.isDeal === true && Array.isArray(i.components) ? i.components : (i.components || [])
   }));
   const subtotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
   const finalDeliveryFee = saleType === 'توصيل'
@@ -1073,6 +1206,10 @@ async function acceptAndPrintOrder(id, selectedArea, deliveryFee) {
       name: order.customer_name || 'عميل أونلاين',
       phone: order.customer_phone || '',
       address: order.customer_address || '',
+      building: order.customer_building || '',
+      floor: order.customer_floor || '',
+      apartment: order.customer_apartment || '',
+      street: order.customer_street || '',
       deliveryFee: finalDeliveryFee,
       deliveryArea: order.delivery_pricing_area || ''
     },
@@ -1109,6 +1246,33 @@ async function acceptAndPrintOrder(id, selectedArea, deliveryFee) {
     value: String(nextSystemInvoiceNum)
   });
 
+  if (saleType === 'توصيل' && systemInvoice.clientPhone) {
+    try {
+      let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+      if (!Array.isArray(clients)) clients = [];
+      const normalizedPhone = String(systemInvoice.clientPhone).trim();
+      const existingIndex = clients.findIndex(client => String(client.phone || '').trim() === normalizedPhone);
+      const customerRecord = {
+        name: systemInvoice.clientName,
+        phone: normalizedPhone,
+        address: systemInvoice.clientAddress,
+        building: systemInvoice.client.building,
+        floor: systemInvoice.client.floor,
+        apartment: systemInvoice.client.apartment,
+        street: systemInvoice.client.street,
+        deliveryFee: finalDeliveryFee,
+        timestamp: new Date().toISOString(),
+        notes: order.customer_note || ''
+      };
+      if (existingIndex >= 0) clients[existingIndex] = { ...clients[existingIndex], ...customerRecord };
+      else clients.unshift(customerRecord);
+      localStorage.setItem('clients', JSON.stringify(clients));
+      await DB.push('clients', clients);
+    } catch (error) {
+      console.error('تعذر حفظ بيانات عميل التوصيل:', error);
+    }
+  }
+
   if (order._fromServer) {
     try {
       const acceptResponse = await fetch(`${API}/online_orders/${id}/accept`, {
@@ -1127,17 +1291,29 @@ async function acceptAndPrintOrder(id, selectedArea, deliveryFee) {
     }
   }
 
+  let cashierPrinted = false;
+  let kitchenPrinted = false;
   if (typeof printInvoiceContentAuto === 'function') {
-    await printInvoiceContentAuto(systemInvoice, false, {
+    cashierPrinted = await printInvoiceContentAuto(systemInvoice, false, {
       branch_id: String(order.branch_id || ''),
-      print_role: 'invoice'
+      print_role: 'invoice',
+      file: 'cashier_orders.html',
+      action: 'requestAction:cashier'
     });
   }
   if (typeof printKitchenInvoiceAuto === 'function') {
-    await printKitchenInvoiceAuto(systemInvoice, false, {
+    kitchenPrinted = await printKitchenInvoiceAuto(systemInvoice, false, {
       branch_id: String(order.branch_id || ''),
-      print_role: 'kitchen'
+      print_role: 'kitchen',
+      file: 'cashier_orders.html',
+      action: 'requestAction:kitchen'
     });
+  }
+
+  if (cashierPrinted || kitchenPrinted) {
+    showToast(`🖨️ تم قبول الطلب وإرسال ${cashierPrinted ? 'فاتورة الكاشير ' : ''}${cashierPrinted && kitchenPrinted ? 'وتذكرة المطبخ ' : (!cashierPrinted && kitchenPrinted ? 'تذكرة المطبخ ' : '')} للطباعة`, 'success');
+  } else {
+    showToast('⚠️ تم قبول الطلب، لكن لم يتم تأكيد إرسال الفاتورة للطابعة. راجع مواقع البرنترات.', 'error');
   }
 
   try {
@@ -1278,6 +1454,7 @@ function showDetail(id) {
           <div>
             ${getProductImage(it.name) ? `<img src="${escHtml(getProductImage(it.name))}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-left:7px;">` : ''}
             <div style="font-weight:700;">#${idx + 1} - ${escHtml(it.name)}${it.label?` (${escHtml(it.label)})`:''}</div>
+            ${getDealComponentsHtml(it, false)}
             ${it.note ? `<div style="color:var(--warning); font-size:12px; font-weight:bold; margin-top:2px;">✏️ ${escHtml(it.note)}</div>` : ''}
           </div>
           <span style="color:var(--accent); font-weight:800;">${(parseFloat(it.price) * (it.qty||1)).toFixed(2)} جم</span>

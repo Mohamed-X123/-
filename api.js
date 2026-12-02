@@ -607,19 +607,20 @@ const DB = {
         'area_pricing', 'areaPricing', 'hall_tables', 'all_hall_tables', 'restaurant_halls',
         'pos_employees_data', 'jobs', 'workers', 'pending_hall_orders', 'offline_online_orders',
         'deals', 'inventory_logs', 'procurement_logs', 'stopped_products', 'my_customer_orders',
-        'incoming_orders', 'customer_order_seq', 'online_orders', 'hidden_modules',
+        'incoming_orders', 'customer_order_seq', 'online_orders', 'hidden_modules', 'drawer_hidden_modules',
         'cashierPrinterAlias', 'kitchenPrinterAlias', 'defaultMergedPrinter', 'procurement_printer',
         'printerLocations', 'printRoutingRulesV2', 'printRoutingRules',
         'printPageAliases', 'cashierPrinterName', 'kitchenPrinterName', 'printMode',
         'lastInvoiceNumber', 'pos_permissions_matrix', 'screen_permissions',
         'shopLogo', 'shopSlogan', 'shopName', 'thankYouMsg', 'invoiceTemplateSettings',
-        'inventoryControlEnabled'
+        'inventoryControlEnabled', 'customerMenuOpenTime', 'customerMenuCloseTime', 'customerMenuManualClosed'
     ]),
     _persistentSettingKeys: new Set([
         'printerLocations', 'printRoutingRulesV2', 'printRoutingRules', 'printPageAliases',
         'cashierPrinterName', 'kitchenPrinterName', 'printMode', 'lastInvoiceNumber',
         'pos_permissions_matrix', 'screen_permissions', 'shopLogo', 'shopSlogan',
         'shopName', 'thankYouMsg', 'invoiceTemplateSettings', 'inventoryControlEnabled',
+        'customerMenuOpenTime', 'customerMenuCloseTime', 'customerMenuManualClosed',
         'cashierPrinterAlias', 'kitchenPrinterAlias', 'defaultMergedPrinter', 'procurement_printer'
     ]),
     _normalizedTableKeys: new Set([
@@ -1759,3 +1760,176 @@ if (typeof window.showPremiumAlert !== 'function') {
         }
     };
 }
+
+// Global incoming-order alerts for every POS page outside the dedicated cashier orders screen.
+(function initGlobalIncomingOrderAlerts() {
+    if (window.location.protocol === 'file:' && window.location.pathname.toLowerCase().endsWith('/login.html')) return;
+    const pageName = (window.location.pathname || '').toLowerCase();
+    if (pageName.includes('cashier_orders.html') ||
+        pageName.includes('customer_menu.html') ||
+        pageName.includes('login.html')) return;
+
+    const seenOrderIds = new Set(
+        (() => {
+            try {
+                const saved = JSON.parse(sessionStorage.getItem('globalSeenPendingOrders') || '[]');
+                return Array.isArray(saved) ? saved : [];
+            } catch (e) { return []; }
+        })()
+    );
+    let monitorInitialized = false;
+    let incomingAudio = null;
+
+    function startGlobalIncomingRingtone() {
+        try {
+            if (!incomingAudio) {
+                incomingAudio = new Audio(new URL('mp3.mp3', window.location.href).href);
+                incomingAudio.loop = true;
+                incomingAudio.preload = 'auto';
+            }
+            incomingAudio.play().catch(() => {});
+        } catch (e) {}
+    }
+
+    function stopGlobalIncomingRingtone() {
+        if (!incomingAudio) return;
+        incomingAudio.pause();
+        incomingAudio.currentTime = 0;
+    }
+
+    function getModal() {
+        let modal = document.getElementById('globalIncomingOrderModal');
+        if (modal) return modal;
+
+        modal = document.createElement('div');
+        modal.id = 'globalIncomingOrderModal';
+        modal.style.cssText = 'position:fixed;left:20px;bottom:20px;z-index:2147483646;display:none;direction:rtl;font-family:Cairo,Segoe UI,Tahoma,sans-serif;width:min(390px,calc(100vw - 40px));';
+        modal.innerHTML = `
+            <div style="background:#111827;border:1px solid rgba(16,185,129,.55);border-right:5px solid #10b981;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden;color:#fff">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(135deg,#064e3b,#111827)">
+                    <div style="font-size:.95rem;font-weight:900">🔔 طلبات جديدة واردة</div>
+                    <button type="button" id="globalIncomingClose" style="border:0;background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px">×</button>
+                </div>
+                <div id="globalIncomingList" style="max-height:42vh;overflow:auto;padding:10px"></div>
+            </div>`;
+        document.body.appendChild(modal);
+
+        document.getElementById('globalIncomingClose').onclick = () => {
+            modal.style.display = 'none';
+            stopGlobalIncomingRingtone();
+        };
+        modal.onclick = event => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                stopGlobalIncomingRingtone();
+            }
+        };
+        return modal;
+    }
+
+    function openIncomingOrdersPage(orderId, branchId) {
+        const url = new URL('cashier_orders.html', window.location.href);
+        if (branchId) url.searchParams.set('branch_id', String(branchId));
+        if (orderId) url.searchParams.set('highlight_order', String(orderId));
+        window.location.assign(url.toString());
+    }
+
+    function showDesktopNotification(orders) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const first = orders[0] || {};
+        const title = orders.length > 1 ? `${orders.length} طلبات جديدة واردة` : 'طلب جديد وارد!';
+        const body = first.customer_name ? `العميل: ${first.customer_name}` : 'يوجد طلب جديد يحتاج للقبول والطباعة';
+        const notification = new Notification(title, {
+            body,
+            icon: new URL('pwa-icon-192.png', window.location.href).href,
+            tag: 'global-incoming-order',
+            requireInteraction: true
+        });
+        notification.onclick = () => {
+            window.focus();
+            openIncomingOrdersPage(first.id || first.order_number, first.branch_id);
+            notification.close();
+        };
+    }
+
+    function renderIncomingOrders(orders) {
+        if (!orders.length) return;
+        const modal = getModal();
+        const list = document.getElementById('globalIncomingList');
+        list.innerHTML = orders.map(order => {
+            const id = order.id || order.order_number;
+            const customer = order.customer_name || 'عميل أونلاين';
+            const type = order.saleType || 'تيك اواي';
+            const total = parseFloat(order.total || 0).toFixed(2);
+            const items = Array.isArray(order.items)
+                ? order.items.map(item => `${item.qty || 1} × ${item.name || ''}`).join('، ')
+                : '';
+            return `<div style="border:1px solid rgba(148,163,184,.18);background:rgba(255,255,255,.04);border-radius:15px;padding:13px;margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><strong>طلب #${order.order_number || id}</strong><strong style="color:#34d399">${total} جم</strong></div>
+                <div style="color:#cbd5e1;font-size:.88rem;line-height:1.8"><b>${customer}</b> — ${type}<br>${items}</div>
+                <button type="button" data-open-order="${String(id).replace(/"/g,'&quot;')}" data-order-branch="${String(order.branch_id || '').replace(/"/g,'&quot;')}" style="width:100%;margin-top:10px;border:0;border-radius:11px;padding:11px;background:#10b981;color:#fff;font-weight:900;cursor:pointer">عرض طلبات الواردة</button>
+            </div>`;
+        }).join('');
+
+        list.querySelectorAll('[data-open-order]').forEach(button => {
+            button.onclick = () => {
+                stopGlobalIncomingRingtone();
+                openIncomingOrdersPage(button.getAttribute('data-open-order'), button.getAttribute('data-order-branch'));
+            };
+        });
+
+        modal.style.display = 'block';
+        startGlobalIncomingRingtone();
+    }
+
+    async function checkIncomingOrders() {
+        try {
+            const response = await fetch(`${POS_API_ORIGIN}/api/online_orders?status=pending`, { cache: 'no-store' });
+            if (!response.ok) return;
+            const orders = await response.json();
+            if (!Array.isArray(orders)) return;
+
+            const normalized = orders.map(order => {
+                let payload = {};
+                try { payload = typeof order.order_data === 'string' ? JSON.parse(order.order_data) : (order.order_data || {}); }
+                catch (e) {}
+                return { ...payload, ...order, id: order.id || payload.id, order_number: order.order_number || payload.order_number, branch_id: order.branch_id || payload.branch_id };
+            });
+
+            const newOrders = normalized.filter(order => {
+                const id = String(order.id || order.order_number || '').trim();
+                if (!id) return false;
+                if (seenOrderIds.has(id)) return false;
+                seenOrderIds.add(id);
+                return true;
+            });
+
+            if (newOrders.length) {
+                sessionStorage.setItem('globalSeenPendingOrders', JSON.stringify([...seenOrderIds].slice(-500)));
+                renderIncomingOrders(newOrders);
+                showDesktopNotification(newOrders);
+            }
+        } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            monitorInitialized = true;
+            checkIncomingOrders();
+            setInterval(checkIncomingOrders, 3000);
+        });
+    } else {
+        monitorInitialized = true;
+        checkIncomingOrders();
+        setInterval(checkIncomingOrders, 3000);
+    }
+
+    document.addEventListener('pointerdown', () => {
+        if (!('Notification' in window) || Notification.permission !== 'default') return;
+        Notification.requestPermission().catch(() => {});
+    }, { once: true });
+
+    window.addEventListener('storage', event => {
+        if (event.key === 'offline_online_order_ping') checkIncomingOrders();
+    });
+})();

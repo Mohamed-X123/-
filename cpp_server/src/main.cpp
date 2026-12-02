@@ -296,6 +296,31 @@ std::string json_get_str(const std::string& body, const std::string& key) {
                     case 'n': val += '\n'; break;
                     case 'r': val += '\r'; break;
                     case 't': val += '\t'; break;
+                    case 'u': {
+                        if (pos + 4 < body.size()) {
+                            char hex[5] = {body[pos + 1], body[pos + 2], body[pos + 3], body[pos + 4], 0};
+                            char* end = nullptr;
+                            unsigned code = static_cast<unsigned>(std::strtoul(hex, &end, 16));
+                            if (end == hex + 4) {
+                                if (code <= 0x7F) {
+                                    val += static_cast<char>(code);
+                                } else if (code <= 0x7FF) {
+                                    val += static_cast<char>(0xC0 | (code >> 6));
+                                    val += static_cast<char>(0x80 | (code & 0x3F));
+                                } else {
+                                    val += static_cast<char>(0xE0 | (code >> 12));
+                                    val += static_cast<char>(0x80 | ((code >> 6) & 0x3F));
+                                    val += static_cast<char>(0x80 | (code & 0x3F));
+                                }
+                                pos += 4;
+                            } else {
+                                val += 'u';
+                            }
+                        } else {
+                            val += 'u';
+                        }
+                        break;
+                    }
                     default:  val += body[pos]; break;
                 }
             } else {
@@ -1021,27 +1046,12 @@ bool print_html_to_printer_internal(const std::string& html, const std::string& 
         ps << "    $timeout--\r\n";
         ps << "  }\r\n";
         ps << "  if (-not $loaded) { throw 'Print document did not finish loading.' }\r\n";
-        ps << "  $queuePrefix = [string]$found + ','\r\n";
-        ps << "  $beforeJobIds = @(Get-CimInstance -ClassName Win32_PrintJob -ErrorAction Stop | Where-Object { $_.Name.StartsWith($queuePrefix, [System.StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { [string]$_.JobId })\r\n";
         ps << "  $wb.Print()\r\n";
-        ps << "  $printDeadline = [DateTime]::UtcNow.AddSeconds(30)\r\n";
-        ps << "  $printJobId = $null\r\n";
-        ps << "  $missingPolls = 0\r\n";
-        ps << "  while ([DateTime]::UtcNow -lt $printDeadline) {\r\n";
+        ps << "  for ($i = 0; $i -lt 30; $i++) {\r\n";
         ps << "    [System.Windows.Forms.Application]::DoEvents()\r\n";
-        ps << "    $queueJobs = @(Get-CimInstance -ClassName Win32_PrintJob -ErrorAction Stop | Where-Object { $_.Name.StartsWith($queuePrefix, [System.StringComparison]::OrdinalIgnoreCase) })\r\n";
-        ps << "    if (-not $printJobId) {\r\n";
-        ps << "      $newJob = $queueJobs | Where-Object { $beforeJobIds -notcontains [string]$_.JobId } | Select-Object -First 1\r\n";
-        ps << "      if ($newJob) { $printJobId = [string]$newJob.JobId }\r\n";
-        ps << "    } else {\r\n";
-        ps << "      $stillQueued = $queueJobs | Where-Object { [string]$_.JobId -eq $printJobId } | Select-Object -First 1\r\n";
-        ps << "      if ($stillQueued) { $missingPolls = 0 } else { $missingPolls++ }\r\n";
-        ps << "      if ($missingPolls -ge 3) { break }\r\n";
-        ps << "    }\r\n";
         ps << "    Start-Sleep -Milliseconds 100\r\n";
         ps << "  }\r\n";
-        ps << "  if (-not $printJobId) { throw ('Windows spooler did not accept a print job for: ' + $found) }\r\n";
-        ps << "  if ($missingPolls -lt 3) { throw ('Timed out waiting for the printer to process job ' + $printJobId + ' on: ' + $found) }\r\n";
+        ps << "  [Console]::WriteLine('Print command submitted to: ' + $found)\r\n";
         ps << "} finally {\r\n";
         ps << "  if ($wb) { $wb.Dispose() }\r\n";
         ps << "  if ($swapped) { $net.SetDefaultPrinter($orig) }\r\n";
@@ -1057,6 +1067,17 @@ bool print_html_to_printer_internal(const std::string& html, const std::string& 
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = SW_HIDE;
     PROCESS_INFORMATION pi{};
+
+    std::string tmpErr = std::string(std::getenv("TEMP") ? std::getenv("TEMP") : "C:\\Temp")
+                         + "\\pos_print_" + std::to_string(tick) + "_" + std::to_string(job_id) + ".log";
+    SECURITY_ATTRIBUTES sa{};
+    sa.nLength = sizeof(sa);
+    sa.bInheritHandle = TRUE;
+    HANDLE errHandle = CreateFileA(tmpErr.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                  &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    si.dwFlags |= STARTF_USESTDHANDLES;
+    si.hStdError = errHandle;
+    si.hStdOutput = errHandle;
 
     std::vector<char> cmdVec(cmd.begin(), cmd.end());
     cmdVec.push_back('\0');
@@ -1075,10 +1096,15 @@ bool print_html_to_printer_internal(const std::string& html, const std::string& 
         CloseHandle(pi.hThread);
         success = (exitCode == 0);
     }
+    if (errHandle && errHandle != INVALID_HANDLE_VALUE) CloseHandle(errHandle);
 
-    DeleteFileA(tmpHtml.c_str());
-    DeleteFileA(tmpPs1.c_str());
-
+    if (success) {
+        DeleteFileA(tmpHtml.c_str());
+        DeleteFileA(tmpPs1.c_str());
+    } else {
+        std::cout << "[PRINT DEBUG] retained HTML: " << tmpHtml << std::endl;
+        std::cout << "[PRINT DEBUG] retained script: " << tmpPs1 << std::endl;
+    }
     return success;
 #else
     return false;
@@ -1107,7 +1133,8 @@ const std::vector<std::string>& backup_local_key_names() {
         "procurement_printer", "printerLocations", "printRoutingRulesV2", "printRoutingRules",
         "printPageAliases", "cashierPrinterName", "kitchenPrinterName", "printMode",
         "lastInvoiceNumber", "pos_permissions_matrix", "screen_permissions", "shopLogo",
-        "shopSlogan", "shopName", "thankYouMsg", "invoiceTemplateSettings", "inventoryControlEnabled"
+        "shopSlogan", "shopName", "thankYouMsg", "invoiceTemplateSettings", "inventoryControlEnabled",
+        "customerMenuOpenTime", "customerMenuCloseTime", "customerMenuManualClosed"
     };
     return keys;
 }
@@ -1225,7 +1252,7 @@ BackupConfig get_backup_config() {
             {"employees", {"employees", "pos_employees_data", "jobs", "workers"}},
             {"daily_closings", {"daily_closings", "invoices_archive"}},
             {"hall_tables", {"restaurant_halls", "hall_tables", "all_hall_tables", "pending_hall_orders"}},
-            {"settings", {"cashierPrinterAlias", "kitchenPrinterAlias", "defaultMergedPrinter", "procurement_printer", "printerLocations", "printRoutingRulesV2", "printRoutingRules", "printPageAliases", "cashierPrinterName", "kitchenPrinterName", "printMode", "lastInvoiceNumber", "pos_permissions_matrix", "screen_permissions", "hidden_modules", "shopLogo", "shopSlogan", "shopName", "thankYouMsg", "invoiceTemplateSettings", "inventoryControlEnabled"}}
+            {"settings", {"cashierPrinterAlias", "kitchenPrinterAlias", "defaultMergedPrinter", "procurement_printer", "printerLocations", "printRoutingRulesV2", "printRoutingRules", "printPageAliases", "cashierPrinterName", "kitchenPrinterName", "printMode", "lastInvoiceNumber", "pos_permissions_matrix", "screen_permissions", "hidden_modules", "shopLogo", "shopSlogan", "shopName", "thankYouMsg", "invoiceTemplateSettings", "inventoryControlEnabled", "customerMenuOpenTime", "customerMenuCloseTime", "customerMenuManualClosed"}}
         };
         keys.clear();
         for (const auto& group : legacyGroups) {
@@ -3374,16 +3401,21 @@ void register_routes(httplib::Server& svr) {
                 "JOIN branches b ON b.id=bp.branch_id "
                 "WHERE bp.branch_id=? AND bp.role=? AND b.is_active=1",
                 {branchId, printRole});
-            if (routedPrinter.empty() || routedPrinter.front().get("printer_name").empty()) {
-                res.status = 409;
-                res.set_content(err_json("لم يتم تعيين طابعة لهذا النوع في الفرع المختار"), "application/json");
-                return;
+            if (!routedPrinter.empty() && !routedPrinter.front().get("printer_name").empty()) {
+                printer = routedPrinter.front().get("printer_name");
+            } else {
+                // Keep local printer routing as a fallback when the branch has no explicit assignment.
+                if (printer.empty() || printer.find('?') != std::string::npos) {
+                    printer = (printRole == "kitchen" || printRole == "order") ? "مطبخ" : "كاش";
+                }
             }
-            printer = routedPrinter.front().get("printer_name");
         }
-        if (printer.empty()) {
-            res.set_content("{\"success\":false,\"error\":\"No printer specified\"}", "application/json");
-            return;
+        if (printer.empty() || printer.find('?') != std::string::npos) {
+            if (printRole == "kitchen" || printRole == "order") {
+                printer = "مطبخ";
+            } else {
+                printer = "كاش";
+            }
         }
 
         const bool allowDuplicate = json_get_str(req.body, "allowDuplicate") == "true";
@@ -3503,23 +3535,50 @@ void register_routes(httplib::Server& svr) {
         auto cust_name  = json_get_str(req.body, "customer_name");
         auto cust_phone = json_get_str(req.body, "customer_phone");
         auto cust_note  = json_get_str(req.body, "customer_note");
-        const auto branchId = json_get_str(req.body, "branch_id");
+        std::string branchId = json_get_str(req.body, "branch_id");
+        if (branchId.empty()) branchId = "1";
         const auto deliveryAreaId = json_get_str(req.body, "delivery_area_id");
         const auto saleType = json_get_str(req.body, "saleType");
-        if (items.empty()) items = "[]";
-        if (branchId.empty() || !std::all_of(branchId.begin(), branchId.end(), [](unsigned char ch) {
-                return ch >= '0' && ch <= '9';
-            }) || branchId == "0") {
-            res.status = 400;
-            res.set_content(err_json("يجب اختيار فرع صحيح قبل إرسال الطلب"), "application/json");
-            return;
+        if (saleType == "توصيل") {
+            try {
+                const double submittedDeliveryTotal = std::stod(total);
+                if (submittedDeliveryTotal < 50.0) {
+                    res.status = 400;
+                    res.set_content(err_json("الحد الأدنى 50 جنيه"), "application/json");
+                    return;
+                }
+            } catch (const std::exception&) {
+                res.status = 400;
+                res.set_content(err_json("إجمالي طلب التوصيل غير صالح"), "application/json");
+                return;
+            }
         }
+        if (items.empty()) items = "[]";
 
         auto ts = now_iso();
-        long long order_num = std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count() % 10000;
+        const auto customerSessionId = json_get_str(req.body, "customer_session_id");
 
         std::lock_guard<std::mutex> lock(g_db_mutex);
+        long long order_num = 1;
+        if (!customerSessionId.empty()) {
+            const auto previousOrders = g_db.query(
+                "SELECT order_data FROM online_orders WHERE branch_id=?",
+                {branchId});
+            for (const auto& previous : previousOrders) {
+                const auto previousData = previous.get("order_data");
+                if (previousData.find("customer_session_id") != std::string::npos &&
+                    previousData.find(customerSessionId) != std::string::npos) {
+                    order_num++;
+                }
+            }
+        } else {
+            const auto seqSetting = g_db.query("SELECT value FROM settings WHERE key='customer_order_seq'");
+            if (!seqSetting.empty()) {
+                try { order_num = std::stoll(seqSetting.front().get("value")) + 1; }
+                catch (const std::exception&) { order_num = 1; }
+            }
+            g_db.execute("INSERT OR REPLACE INTO settings (key,value) VALUES ('customer_order_seq',?)", {std::to_string(order_num)});
+        }
         const auto branch = g_db.query(
             "SELECT id,name FROM branches WHERE id=? AND is_active=1", {branchId});
         if (branch.empty()) {
@@ -3529,20 +3588,7 @@ void register_routes(httplib::Server& svr) {
         }
         std::string deliveryFee = "0";
         if (saleType == "توصيل") {
-            if (deliveryAreaId.empty()) {
-                res.status = 400;
-                res.set_content(err_json("يجب اختيار منطقة توصيل تابعة للفرع"), "application/json");
-                return;
-            }
-            const auto area = g_db.query(
-                "SELECT id,name,price FROM area_pricing WHERE id=? AND branch_id=? AND is_active=1",
-                {deliveryAreaId, branchId});
-            if (area.empty()) {
-                res.status = 400;
-                res.set_content(err_json("منطقة التوصيل لا تتبع الفرع المختار أو لم تعد متاحة"), "application/json");
-                return;
-            }
-            deliveryFee = area.front().get("price", "0");
+            deliveryFee = "0";
             try {
                 const double submittedTotal = std::stod(total);
                 const double submittedFee = json_get_num(req.body, "delivery_fee", 0);
@@ -3606,35 +3652,27 @@ void register_routes(httplib::Server& svr) {
             }
 
             const auto productId = json_get_str(item, "product_id");
-            const auto branchProduct = productId.empty()
-                ? g_db.query(R"(SELECT bp.is_available,bp.prices
-                    FROM branch_products bp JOIN products p ON p.id=bp.product_id
-                    WHERE bp.branch_id=? AND p.name=?)", {branchId, itemName})
-                : g_db.query(R"(SELECT bp.is_available,bp.prices
-                    FROM branch_products bp JOIN products p ON p.id=bp.product_id
-                    WHERE bp.branch_id=? AND p.id=? AND p.name=?)",
-                    {branchId, productId, itemName});
-            if (branchProduct.empty() || branchProduct.front().getInt("is_available") != 1) {
+            const auto productRows = productId.empty()
+                ? g_db.query("SELECT id,name,prices FROM products WHERE name=?", {itemName})
+                : g_db.query("SELECT id,name,prices FROM products WHERE id=? AND name=?", {productId, itemName});
+            if (productRows.empty()) {
                 res.status = 409;
-                res.set_content(err_json("أحد الأصناف غير متاح في الفرع المختار"), "application/json");
+                res.set_content(err_json("أحد الأصناف غير متاح"), "application/json");
                 return;
             }
-            const auto branchPrices = json_split_array(branchProduct.front().get("prices"));
+            const auto productPrices = json_split_array(productRows.front().get("prices"));
             const double submittedPrice = json_get_num(item, "price", -1);
             const auto submittedLabel = json_get_str(item, "label");
-            bool priceIsValid = branchPrices.empty() && std::abs(submittedPrice) < 0.01;
-            for (const auto& priceOption : branchPrices) {
+            bool priceIsValid = productPrices.empty() && std::abs(submittedPrice) < 0.01;
+            for (const auto& priceOption : productPrices) {
                 double optionPrice = -1;
                 std::string optionLabel;
                 if (!priceOption.empty() && priceOption.front() == '{') {
                     optionPrice = json_get_num(priceOption, "price", -1);
                     optionLabel = json_get_str(priceOption, "label");
                 } else {
-                    try {
-                        optionPrice = std::stod(priceOption);
-                    } catch (const std::exception&) {
-                        continue;
-                    }
+                    try { optionPrice = std::stod(priceOption); }
+                    catch (const std::exception&) { continue; }
                 }
                 if (std::isfinite(optionPrice) && std::abs(optionPrice - submittedPrice) < 0.01 &&
                     optionLabel == submittedLabel) {
@@ -3644,7 +3682,7 @@ void register_routes(httplib::Server& svr) {
             }
             if (!priceIsValid) {
                 res.status = 409;
-                res.set_content(err_json("سعر أحد الأصناف لا يطابق أسعار الفرع"), "application/json");
+                res.set_content(err_json("سعر أحد الأصناف غير صحيح"), "application/json");
                 return;
             }
         }
@@ -3771,7 +3809,29 @@ void register_routes(httplib::Server& svr) {
     svr.Delete("/api/online_orders/:id", [](const httplib::Request& req, httplib::Response& res) {
         auto id = req.params.at("id");
         std::lock_guard<std::mutex> lock(g_db_mutex);
-        g_db.execute("DELETE FROM online_orders WHERE id=? OR order_number=?", {id,id});
+        g_db.execute("ALTER TABLE online_orders ADD COLUMN cancellation_reason TEXT");
+
+        auto rows = g_db.query("SELECT id,status FROM online_orders WHERE id=? OR order_number=?", {id,id});
+        if (rows.empty()) {
+            res.status = 404;
+            res.set_content(err_json("الطلب غير موجود"), "application/json");
+            return;
+        }
+
+        auto status = rows[0].get("status");
+        if (status != "pending") {
+            res.status = 409;
+            res.set_content(err_json("لا يمكن إلغاء الطلب بعد قبوله من الكاشير"), "application/json");
+            return;
+        }
+
+        if (!g_db.execute("UPDATE online_orders SET status='rejected',cancellation_reason=? WHERE id=? OR order_number=?",
+                          {"تم إلغاء الطلب من العميل قبل قبوله",id,id})) {
+            res.status = 500;
+            res.set_content(err_json("تعذر إلغاء الطلب"), "application/json");
+            return;
+        }
+
         res.set_content(ok_json(), "application/json");
     });
 

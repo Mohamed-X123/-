@@ -14,9 +14,42 @@ body{margin:0;background:#100d1c;color:var(--text);min-height:100vh;padding:22px
 .shell{max-width:1600px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.top h1{margin:0;font-size:24px}.back,.btn{border:1px solid var(--line);background:#211a35;color:var(--text);border-radius:11px;padding:9px 14px;text-decoration:none;cursor:pointer;font-weight:800}.layout{display:grid;grid-template-columns:minmax(400px,520px) minmax(0,1fr);gap:18px;align-items:start}.editor,.preview{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:18px}.editor{max-height:calc(100vh - 100px);overflow:auto}.group{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}.group h2{color:#c4a8ff;font-size:16px;margin:0 0 12px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted);font-weight:800}.field input,.field textarea{width:100%;border:1px solid var(--line);background:#100d1c;color:var(--text);border-radius:9px;padding:9px 10px;outline:none}.field textarea{resize:vertical;min-height:58px}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field input[type=color]{height:38px;padding:3px}.branch-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:7px;margin-bottom:8px}.branch-row input{min-width:0;border:1px solid var(--line);background:#100d1c;color:var(--text);border-radius:9px;padding:8px}.delete{color:#ffaaaa}.actions{display:flex;gap:8px;flex-wrap:wrap}.save{background:linear-gradient(110deg,#6325bb,#8a45ef);border:0}.preview{position:sticky;top:18px}.preview-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.preview-heading h2{margin:0;font-size:16px;color:#c4a8ff}.desktop{height:min(820px,calc(100vh - 100px));min-height:600px;overflow:auto;border:1px solid #342847;border-radius:14px;background:var(--page-bg,#100d1c);color:var(--page-text,#f7f3ff);direction:rtl}.mock-nav{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;background:var(--nav-bg,#171326);border-bottom:1px solid var(--line)}.mock-brand{display:flex;align-items:center;gap:10px;font-weight:900}.mock-logo{width:38px;height:38px;object-fit:contain;border-radius:50%}.mock-links{display:flex;align-items:center;gap:6px}.mock-links button{border:0;border-radius:5px;padding:6px 10px;background:var(--nav-button,#272039);color:var(--nav-text,#f7f3ff);font-size:11px;cursor:pointer}.mock-links button:empty{display:none}.mock-hero{min-height:320px;padding:34px 7%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;background:radial-gradient(ellipse at 75% 30%,var(--hero-glow,#382459),transparent 58%),var(--page-bg,#100d1c)}.hero-copy{max-width:700px}.eyebrow{font-size:12px;color:var(--accent,#a855f7);font-weight:800;min-height:18px}.hero-title{font-size:clamp(28px,4vw,48px);font-weight:900;line-height:1.35;white-space:pre-line}.hero-highlight{color:var(--accent,#a855f7);font-size:clamp(28px,4vw,48px);font-weight:900;line-height:1.35;white-space:pre-line}.hero-desc{font-size:13px;color:var(--page-muted,#a89cbe);margin-top:8px;white-space:pre-line}.mock-actions{display:flex;gap:9px;margin-top:18px}.mock-actions button{border:1px solid var(--button-color,#7c3aed);border-radius:10px;padding:9px 15px;background:var(--button-bg,#7333d3);color:var(--button-text,#fff);font-weight:900}.mock-actions button.secondary{background:transparent;color:var(--button-color,#c4a8ff)}.mock-actions button:empty{display:none}.hero-art{min-height:200px;display:flex;align-items:center;justify-content:center}.hero-art img{max-width:100%;max-height:230px;object-fit:contain}.hero-art:empty{display:none}.mock-banner{margin:10px auto;max-width:84%;border-radius:16px;padding:14px 20px;background:linear-gradient(100deg,var(--banner-a,#5d20af),var(--banner-b,#8b4ceb));display:flex;justify-content:space-between;align-items:center;gap:12px}.mock-banner .banner-copy{white-space:pre-line;font-size:12px}.mock-banner button{border:0;border-radius:9px;padding:9px 13px;background:var(--button-bg,#fff);color:var(--button-text,#502098);font-weight:900}.mock-banner:has(.banner-copy:empty){display:none}.benefits{max-width:84%;margin:12px auto;border-top:2px solid var(--accent,#8b5cf6);border-radius:15px;background:var(--card-bg,#1d1730);display:grid;grid-template-columns:repeat(4,1fr);padding:16px 8px;text-align:center}.benefit{border-left:1px solid var(--line);padding:4px 8px}.benefit:last-child{border:0}.benefit strong,.benefit small{display:block;white-space:pre-line}.benefit small{font-size:10px;color:var(--page-muted,#a89cbe);margin-top:3px}.about{display:grid;grid-template-columns:1.1fr 1fr;gap:25px;padding:40px 8%;min-height:175px;align-items:center}.about-label{color:var(--accent,#a855f7);font-size:11px}.about-title{font-size:clamp(22px,3vw,34px);line-height:1.4;font-weight:900;white-space:pre-line}.about-copy{font-size:12px;line-height:1.9;color:var(--page-muted,#a89cbe);white-space:pre-line}.section-title{font-size:clamp(24px,3vw,36px);font-weight:900;padding:16px 8%}.offers{padding:0 7% 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.offer{min-height:128px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card-bg,#1d1730)}.offer.featured{background:linear-gradient(120deg,var(--banner-a,#5d20af),var(--banner-b,#8b4ceb))}.offer-icon{font-size:22px}.offer h3{margin:9px 0 4px;font-size:15px;white-space:pre-line}.offer p{margin:0;color:var(--page-muted,#a89cbe);font-size:11px;white-space:pre-line}.offer.featured p{color:#eee4ff}.branch-preview{margin:14px auto;max-width:84%;border:1px solid var(--line);border-radius:15px;background:var(--card-bg,#1d1730);padding:18px;display:flex;justify-content:space-between;align-items:center;gap:16px}.branch-preview-copy h3{margin:0 0 5px;font-size:16px}.branch-preview-copy p{margin:0;font-size:11px;color:var(--page-muted,#a89cbe)}.select-mock{width:200px;border-radius:9px;padding:10px;background:var(--nav-button,#272039);font-size:11px}.menu-heading{padding:12px 8% 2px;text-align:right}.menu-heading small{color:var(--accent,#a855f7)}.menu-heading h2{margin:0;font-size:34px}.mock-menu-grid{padding:10px 7% 25px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mock-product{height:88px;border-radius:13px;background:var(--card-bg,#1d1730);border:1px solid var(--line);display:flex;align-items:flex-end;padding:8px;font-size:10px;color:var(--page-muted,#a89cbe)}.mock-product:after{content:'';display:block}.mock-footer{padding:22px;text-align:center;background:var(--nav-bg,#171326);white-space:pre-line;font-size:11px;color:var(--page-muted,#a89cbe)}@media(max-width:1100px){body{padding:12px}.layout{grid-template-columns:1fr}.editor{max-height:none}.preview{position:static}.desktop{height:700px}.mock-hero{min-height:250px;padding:25px 5%}.benefits,.mock-banner,.branch-preview{max-width:94%}}@media(max-width:650px){.top h1{font-size:17px}.layout{display:flex;flex-direction:column}.editor,.preview{width:100%}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.branch-row{grid-template-columns:1fr}.desktop{min-height:550px;height:70vh}.mock-nav{padding:0 10px}.mock-links{gap:2px}.mock-links button{font-size:9px;padding:5px}.mock-hero{grid-template-columns:1fr}.hero-art{min-height:70px}.hero-art img{max-height:100px}.mock-banner{max-width:96%;padding:12px}.benefits{max-width:96%;grid-template-columns:repeat(2,1fr);gap:8px}.benefit:nth-child(2){border:0}.about{padding:25px 5%;grid-template-columns:1fr;gap:10px}.offers{padding:0 4% 18px;grid-template-columns:1fr}.branch-preview{max-width:96%;align-items:stretch;flex-direction:column}.select-mock{width:auto}.mock-menu-grid{grid-template-columns:repeat(2,1fr);padding:10px 4%}.menu-heading{padding:12px 5%}}
 </style>
 <style>
-.hero-art{width:100%;height:100%;min-height:260px;overflow:hidden;align-self:stretch}
-.hero-art img{display:block;width:100%;height:100%;min-height:260px;max-height:none;object-fit:cover}
+.hero-art{width:100%;  overflow:hidden;align-self:stretch}
+.hero-art img{display:block;width:100%;  border-radius: 40px; object-fit:initial}
 @media(max-width:650px){.hero-art{min-height:220px}.hero-art img{min-height:220px;max-height:none}}
+</style>
+<style>
+.actions.preview-actions-fixed{
+  position:fixed!important; left:18px; right:18px; bottom:14px; z-index:1000;
+  max-width:520px; margin:auto; justify-content:center; padding:10px;
+  border:1px solid var(--line); border-radius:14px;
+  background:rgba(23,19,38,.96); box-shadow:0 12px 35px rgba(0,0,0,.45);
+  backdrop-filter:blur(10px);
+}
+.actions.preview-actions-fixed .btn{min-height:42px}
+.preview-device-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.preview-device-tools .btn.active{background:linear-gradient(110deg,#6325bb,#8a45ef);border-color:#a78bfa}
+.preview.mobile-preview-mode{max-width:390px;margin-inline:auto}
+.preview.mobile-preview-mode .desktop{max-width:390px;margin-inline:auto;width:100%;border-radius:22px}
+.preview.mobile-preview-mode .desktop .mock-nav{height:62px;padding:0 10px}
+.preview.mobile-preview-mode .desktop .mock-links{display:none}
+.preview.mobile-preview-mode .desktop .mock-hero{grid-template-columns:1fr;min-height:220px;padding:22px 6%;text-align:center}
+.preview.mobile-preview-mode .desktop .hero-copy{max-width:none}
+.preview.mobile-preview-mode .desktop .hero-title,.preview.mobile-preview-mode .desktop .hero-highlight{font-size:24px}
+.preview.mobile-preview-mode .desktop .hero-art{min-height:85px}.preview.mobile-preview-mode .desktop .hero-art img{max-height:120px}
+.preview.mobile-preview-mode .desktop .mock-banner{max-width:96%;padding:10px}
+.preview.mobile-preview-mode .desktop .benefits{max-width:96%;grid-template-columns:repeat(2,1fr)}
+.preview.mobile-preview-mode .desktop .about{grid-template-columns:1fr;padding:22px 5%;gap:8px}
+.preview.mobile-preview-mode .desktop .offers{grid-template-columns:1fr;padding:0 5% 18px}
+.preview.mobile-preview-mode .desktop .mock-menu-grid{grid-template-columns:repeat(2,1fr);padding-inline:5%}
+.preview.mobile-preview-mode .desktop .branch-preview{max-width:96%;display:grid;grid-template-columns:1fr}
+.preview.mobile-preview-mode .desktop .select-mock{width:100%}
+body{padding-bottom:82px}
+@media(max-width:650px){
+  .actions.preview-actions-fixed{left:8px!important;right:8px!important;bottom:8px!important;max-width:none!important}
+  .actions.preview-actions-fixed .btn{flex:1;padding-inline:8px!important}
+  .preview-device-tools{justify-content:flex-start}
+}
 </style>
 </head>
 <body>
@@ -25,7 +58,14 @@ body{margin:0;background:#100d1c;color:var(--text);min-height:100vh;padding:22px
   <div class="layout">
     <main class="editor" id="editor"></main>
     <aside class="preview">
-      <div class="preview-heading"><h2>معاينة مباشرة لشاشة العميل</h2><button class="btn" type="button" onclick="togglePreviewLanguage()">عربي / English</button></div>
+      <div class="preview-heading">
+        <h2>معاينة مباشرة لشاشة العميل</h2>
+        <div class="preview-device-tools">
+          <button class="btn active" id="previewDesktopBtn" type="button" onclick="setPreviewMode('desktop')">🖥️ كمبيوتر</button>
+          <button class="btn" id="previewMobileBtn" type="button" onclick="setPreviewMode('mobile')">📱 موبايل</button>
+          <button class="btn" type="button" onclick="togglePreviewLanguage()">عربي / English</button>
+        </div>
+      </div>
       <div class="desktop" id="preview"></div>
     </aside>
   </div>
@@ -38,7 +78,6 @@ const TEXT_FIELDS = [
     ['offersNav','زر العروض'],
     ['menuNav','زر المنيو'],
     ['ordersNav','زر طلباتي'],
-    ['suggestionsNav','زر الاقتراحات'],
     ['languageNav','زر اللغة'],
   ]},
   {group:'الواجهة الرئيسية', fields:[
@@ -49,18 +88,8 @@ const TEXT_FIELDS = [
     ['menuButton','نص زر اطلب من المنيو'],
     ['contactButton','نص زر اتصل بنا'],
   ]},
-  {group:'الفروع ومناطق التوصيل', fields:[
-    ['branchTitle','عنوان اختيار الفرع والمنطقة'],
-    ['branchDescription','وصف اختيار الفرع والمنطقة','textarea'],
-    ['branchLabel','اسم خانة الفرع'],
-    ['areaLabel','اسم خانة المنطقة'],
-  ]},
-  {group:'البانر والعروض', fields:[
-    ['bannerTitle','عنوان البانر'],
-    ['bannerDescription','وصف البانر','textarea'],
-    ['bannerButton','زر البانر'],
-    ['offersTitle','عنوان قسم العروض'],
-  ]},
+   
+  
   {group:'الفروع والمنيو', fields:[
     ['menuEyebrow','الجملة الصغيرة فوق المنيو'],
     ['menuTitle','عنوان قسم المنيو'],
@@ -78,7 +107,7 @@ const TEXT_FIELDS = [
     ['benefit4Description','الميزة الرابعة - الوصف'],
     ['aboutEyebrow','الجملة الصغيرة لقسم النبذة'],
     ['aboutTitle','عنوان النبذة','textarea'],
-    ['aboutDescription','تفاصيل نبذة المطعم','textarea'],
+    
     ['footerText','النص الأخير أسفل الصفحة','textarea'],
   ]},
 ];
@@ -95,7 +124,7 @@ const COLORS = [
   ['pageText','لون نص الصفحة','#f7f3ff'],
   ['mutedText','لون النص الثانوي','#a89cbe'],
   ['bannerStart','لون بداية البانر','#5d20af'],
-  ['bannerEnd','لون نهاية البانر','#8b4ceb'],
+   
 ];
 const TEXT_IDS = TEXT_FIELDS.flatMap(group => group.fields.flatMap(field => [field[0],`${field[0]}En`]));
 const defaults = Object.fromEntries(TEXT_IDS.map(id => [id, '']));
@@ -106,6 +135,17 @@ defaults.phones = '';
 defaults.branches = [];
 let current = {...defaults};
 let previewLanguage = 'ar';
+let previewMode = 'desktop';
+
+function setPreviewMode(mode) {
+  previewMode = mode === 'mobile' ? 'mobile' : 'desktop';
+  const previewPanel = document.querySelector('.preview');
+  const desktopBtn = document.getElementById('previewDesktopBtn');
+  const mobileBtn = document.getElementById('previewMobileBtn');
+  if (previewPanel) previewPanel.classList.toggle('mobile-preview-mode', previewMode === 'mobile');
+  if (desktopBtn) desktopBtn.classList.toggle('active', previewMode === 'desktop');
+  if (mobileBtn) mobileBtn.classList.toggle('active', previewMode === 'mobile');
+}
 const API_ORIGIN = location.protocol === 'file:' ? 'http://localhost:3001' : location.origin;
 
 function escapeHtml(value) {
@@ -130,7 +170,7 @@ function buildEditor() {
     <section class="group"><h2>الألوان - غيّر كل جزء بشكل مستقل</h2><div class="fields">
       ${COLORS.map(([id,label]) => `<label class="field"><span>${escapeHtml(label)}</span><input type="color" id="${id}" oninput="readForm();updatePreview()"></label>`).join('')}
     </div></section>
-    <div class="actions"><button class="btn save" type="button" onclick="saveSettings()">حفظ ونشر للعميل</button><button class="btn" type="button" onclick="clearTextFields()">مسح كل النصوص</button></div>`;
+    <div class="actions preview-actions-fixed"><button class="btn save" type="button" onclick="saveSettings()">حفظ ونشر للعميل</button><button class="btn" type="button" onclick="clearTextFields()">مسح كل النصوص</button></div>`;
   for (const id of TEXT_IDS) document.getElementById(id).value = current[id] || '';
   document.getElementById('phones').value = current.phones || '';
   for (const [id] of COLORS) document.getElementById(id).value = current[id] || defaults[id];
@@ -175,7 +215,7 @@ function applyColors(element) {
   style.setProperty('--page-text',current.pageText);
   style.setProperty('--page-muted',current.mutedText);
   style.setProperty('--banner-a',current.bannerStart);
-  style.setProperty('--banner-b',current.bannerEnd);
+  
   style.setProperty('--line',`${hexToRgba(current.pageText,.13)}`);
 }
 function hexToRgba(hex,alpha) {
@@ -192,7 +232,7 @@ function updatePreview() {
   const preview = document.getElementById('preview');
   preview.dir = previewLanguage === 'en' ? 'ltr' : 'rtl';
   applyColors(preview);
-  const nav = ['aboutNav','offersNav','menuNav','ordersNav','suggestionsNav','languageNav']
+  const nav = ['aboutNav','offersNav','menuNav','ordersNav','languageNav']
     .map(id => text(id) ? `<button>${escapeHtml(text(id))}</button>` : '').join('');
   const benefits = [1,2,3,4].map(index => {
     const title = text(`benefit${index}Title`), description = text(`benefit${index}Description`);
@@ -208,10 +248,8 @@ function updatePreview() {
       <div class="mock-actions">${text('menuButton') ? `<button onclick="document.getElementById('previewMenu').scrollIntoView({behavior:'smooth'})">${escapeHtml(text('menuButton'))}</button>` : ''}${text('contactButton') && phone ? `<a href="tel:${escapeHtml(phone)}" style="text-decoration:none"><button class="secondary">${escapeHtml(text('contactButton'))}</button></a>` : ''}</div></div>
       <div class="hero-art">${current.heroImage ? `<img src="${escapeHtml(current.heroImage)}" alt="">` : (current.logo ? `<img src="${escapeHtml(current.logo)}" alt="">` : '')}</div>
     </section>
-    ${text('branchTitle') || text('branchDescription') || branchNames.length ? `<section class="branch-preview"><div class="branch-preview-copy">${optional('h3',text('branchTitle'))}${optional('p',text('branchDescription'))}</div><div><div class="select-mock">${escapeHtml(text('branchLabel'))}${branchNames.length ? ` · ${escapeHtml(branchNames.join(' / '))}` : ''}</div><div class="select-mock" style="margin-top:7px">${escapeHtml(text('areaLabel'))}</div></div></section>` : ''}
-    ${text('bannerTitle') || text('bannerDescription') ? `<section class="mock-banner"><div class="banner-copy">${optional('strong',text('bannerTitle'))}${optional('div',text('bannerDescription'))}</div>${text('bannerButton') ? `<button>${escapeHtml(text('bannerButton'))}</button>` : ''}</section>` : ''}
-    ${benefits ? `<section class="benefits">${benefits}</section>` : ''}
-    ${text('aboutEyebrow') || text('aboutTitle') || text('aboutDescription') ? `<section class="about"><div>${optional('div',text('aboutEyebrow'),'about-label')}${optional('div',text('aboutTitle'),'about-title')}</div>${optional('div',text('aboutDescription'),'about-copy')}</section>` : ''}
+     ${benefits ? `<section class="benefits">${benefits}</section>` : ''}
+    ${text('aboutEyebrow') || text('aboutTitle')  ? `<section class="about"><div>${optional('div',text('aboutEyebrow'),'about-label')}${optional('div',text('aboutTitle'),'about-title')}</div>${optional('div','about-copy')}</section>` : ''}
     <section id="previewMenu"><div class="menu-heading">${optional('small',text('menuEyebrow'))}${optional('h2',text('menuTitle'))}</div><div class="mock-menu-grid"><div class="mock-product"></div><div class="mock-product"></div><div class="mock-product"></div><div class="mock-product"></div></div></section>
     ${text('footerText') || phoneList.length ? `<footer class="mock-footer">${optional('div',text('footerText'))}${phoneList.map(value => `<div>${escapeHtml(value)}</div>`).join('')}${text('contactButton') && phone ? `<div style="margin-top:8px"><a href="tel:${escapeHtml(phone)}" style="color:var(--accent)">${escapeHtml(text('contactButton'))}</a></div>` : ''}</footer>` : ''}`;
 }
