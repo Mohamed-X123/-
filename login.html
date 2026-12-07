@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول | نظام كاشيرك المتطور</title>
+    <title>تسجيل الدخول | نظام إدارة الصيدلية</title>
+    <script src="touch-keyboard.js?v=focus-trigger-20261206"></script>
 
     <!-- Core API & Protection -->
     <script src="api.js"></script>
@@ -447,7 +448,7 @@
     <div id="preloader">
         <div class="loader-box">
             <div class="loader-icon"><i class="fas fa-crown"></i></div>
-            <h1 style="color:#fff; font-size:2rem; font-weight:900; margin-bottom:10px;">نظام الكاشير </h1>
+            <h1 style="color:#fff; font-size:2rem; font-weight:900; margin-bottom:10px;">نظام الصيدلية</h1>
             <p id="loader-status" style="color:var(--text-muted); font-weight:700;">جاري تجهيز النظام...</p>
             <div class="progress-track">
                 <div id="progress-bar"></div>
@@ -480,8 +481,10 @@
                     <span>دخول الآن</span>
                     <i class="fas fa-arrow-left"></i>
                 </button>
-                
-                 
+                <button type="button" id="closeButton" class="btn btn-exit" onclick="showConfirmDialog()">
+                    <span>إغلاق</span>
+                    <i class="fas fa-xmark"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -496,8 +499,8 @@
     <div id="confirmOverlay" class="overlay">
         <div class="confirm-box">
             <div class="confirm-icon"><i class="fas fa-shield-halved"></i></div>
-            <h2>إنهاء النظام؟</h2>
-            <p>سيتم إغلاق كافة عمليات السيرفر والمتصفح فوراً. هل تود الاستمرار؟</p>
+            <h2>إغلاق النظام؟</h2>
+            <p>سيتم إيقاف خادم النظام ومحاولة إغلاق هذه النافذة فقط. هل تريد المتابعة؟</p>
             <div class="confirm-btns">
                 <button class="btn btn-main" style="background:#ef4444; box-shadow:0 10px 20px rgba(239,68,68,0.3);"
                     onclick="confirmClose()">نعم، خروج</button>
@@ -528,19 +531,26 @@
         function showConfirmDialog() { document.getElementById('confirmOverlay').style.display = 'flex'; }
         function hideConfirmDialog() { document.getElementById('confirmOverlay').style.display = 'none'; }
 
-        async function confirmClose() {
-            if (window.DB && typeof DB.exitSystem === 'function') {
-                DB.exitSystem();
-            } else {
-                fetch('/api/system/exit', { method: 'GET' }).catch(() => { });
-                document.body.innerHTML = `
-                    <div style="background:#000; height:100vh; width:100vw; position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:Cairo;">
-                        <i class="fas fa-circle-notch fa-spin" style="font-size:5rem; margin-bottom:30px; color:#4f46e5;"></i>
-                        <h1 style="font-size:3rem; font-weight:900;">جاري إيقاف السيرفر...</h1>
-                    </div>
-                `;
-                setTimeout(() => { window.open('', '_self'); window.close(); }, 1200);
+        function confirmClose() {
+            const confirmButton = document.querySelector('#confirmOverlay .btn-main');
+            if (confirmButton) confirmButton.disabled = true;
+
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                fetch(new URL('/api/system/exit', window.location.origin), {
+                    method: 'GET',
+                    cache: 'no-store',
+                    keepalive: true
+                }).catch(error => console.error('تعذر إيقاف خادم النظام:', error));
             }
+
+            window.close();
+            setTimeout(() => {
+                if (!window.closed) {
+                    hideConfirmDialog();
+                    if (confirmButton) confirmButton.disabled = false;
+                    showToast('لم تُغلق النافذة تلقائيًا. استخدم Alt + F4 لإغلاقها.');
+                }
+            }, 1500);
         }
 
         function showToast(msg) {

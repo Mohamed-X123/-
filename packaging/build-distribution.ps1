@@ -12,6 +12,8 @@ $excludedFiles = @(
     'alldata.json',
     'ngrok.exe',
     'RestaurantPOS_Server_NEW.exe',
+    'activation_system.js',
+    'auth-che0ck.js',
     'New Text Document.txt',
     'server_err.txt',
     'server_log.txt',
@@ -48,16 +50,23 @@ if (-not $builtExecutable -or $builtExecutable.LastWriteTimeUtc -lt $latestSourc
 
 New-Item -ItemType Directory -Force -Path $filesRoot, $OutputDirectory | Out-Null
 try {
+    $runtimeExtensions = @('.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.ico', '.mp3', '.woff', '.woff2')
+    $runtimeJsonFiles = @('manifest.json', 'customer-manifest.json', 'client-release.flag')
     foreach ($file in Get-ChildItem -LiteralPath $projectRoot -Force -File) {
         if ($excludedFiles -contains $file.Name) { continue }
         if ($file.Name -like 'Msaber_Backup_*') { continue }
-        if ($file.Extension -in @('.bat', '.ps1', '.vbs', '.lnk', '.log', '.tmp', '.bak')) { continue }
-        if ($file.Name -eq 'RestaurantPOS_Server.exe' -and
-            $builtExecutable) {
-            Copy-Item -LiteralPath $builtExecutable.FullName -Destination (Join-Path $filesRoot $file.Name)
-            continue
+        if ($file.Name -like 'System_Backup_*') { continue }
+        if ($file.Extension -in @('.db', '.sqlite', '.sqlite3', '.xml', '.pem', '.key', '.pfx', '.p12', '.log', '.tmp', '.bak', '.ps1', '.bat', '.vbs', '.lnk')) { continue }
+        if ($file.Name -in @('public_menu_server.js', 'app.js.map', 'activation.js', 'license.js', 'public-menu-server.js', 'activation_system.js', 'auth-che0ck.js')) { continue }
+        if ($file.Extension -in $runtimeExtensions -or
+            $file.Name -in $runtimeJsonFiles -or
+            ($file.Name -eq 'RestaurantPOS_Server.exe' -and $builtExecutable)) {
+            if ($file.Name -eq 'RestaurantPOS_Server.exe' -and $builtExecutable) {
+                Copy-Item -LiteralPath $builtExecutable.FullName -Destination (Join-Path $filesRoot $file.Name)
+            } else {
+                Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $filesRoot $file.Name)
+            }
         }
-        Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $filesRoot $file.Name)
     }
     Set-Content -LiteralPath (Join-Path $filesRoot 'client-release.flag') `
         -Value 'restaurant-pos-client-release-v1' -Encoding ASCII

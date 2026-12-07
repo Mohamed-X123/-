@@ -7,7 +7,7 @@
 <title>📥 الطلبات الواردة — نظام الكاشير الحديث</title>
 <link rel="stylesheet" href="lib/google-fonts/cairo.css">
  <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="api.js"></script>
 <script src="script.js"></script>
@@ -441,12 +441,6 @@ function startContinuousRingtone() {
 }
 
 function unlockRingtoneFromGesture() {
-  if ('Notification' in window && Notification.permission === 'default' &&
-      localStorage.getItem('desktopNotificationsPromptAsked') !== 'true') {
-    localStorage.setItem('desktopNotificationsPromptAsked', 'true');
-    enableDesktopNotifications();
-  }
-
   if (ringtoneUnlocked) {
     if (soundPreferenceReady && soundEnabled && pendingOrders.length > 0 && incomingOrderAudio.paused) {
       startContinuousRingtone();

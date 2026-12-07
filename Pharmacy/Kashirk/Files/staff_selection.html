@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختيار الموظف | طلب موظف مجاني</title>
+
+    <!-- Fonts & Icons -->
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --premium-gradient: linear-gradient(135deg, #0f172a 0%, #16213e 50%, #0f3460 100%);
+            --glass-bg: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --adaptive-text: #f8fafc;
+            --adaptive-subtext: #94a3b8;
+            --input-bg: rgba(15, 23, 42, 0.5);
+            --input-text: #ffffff;
+            --card-radius: 35px;
+        }
+
+        /* Light Theme Overrides (متوافق تماماً مع النظام) */
+        body.theme-light3d2025,
+        body.theme-classic {
+            --premium-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --glass-shadow: 0 20px 40px rgba(31, 38, 135, 0.12);
+            --adaptive-text: #1e293b;
+            --adaptive-subtext: #475569;
+            --input-bg: #ffffff;
+            --input-text: #0f172a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--premium-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            color: var(--adaptive-text);
+            transition: background 0.4s ease, color 0.4s ease;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Background Orbs */
+        .orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            animation: orbFloat 20s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+
+        .orb-1 {
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+            opacity: 0.2;
+        }
+
+        .orb-2 {
+            background: #ec4899;
+            bottom: -100px;
+            right: -100px;
+            opacity: 0.15;
+        }
+
+        @keyframes orbFloat {
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+            to {
+                transform: translate(80px, 80px) scale(1.15);
+            }
+        }
+
+        .main-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            box-shadow: var(--glass-shadow);
+            padding: 40px 35px;
+            animation: containerEntry 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+            position: relative;
+        }
+
+        @keyframes containerEntry {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header .icon-box {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 10px 25px var(--primary-glow);
+            animation: iconFloat 4s infinite ease-in-out;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--adaptive-text);
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: var(--adaptive-subtext);
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        /* Dropdown Styling */
+        .select-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .select-wrapper::before {
+            content: '\f007';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .select-wrapper::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--adaptive-subtext);
+            font-size: 1rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        select {
+            width: 100%;
+            padding: 18px 60px 18px 22px;
+            background: var(--input-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 20px;
+            color: var(--input-text);
+            font-size: 1.15rem;
+            font-weight: 700;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        select option {
+            background: #1e293b;
+            color: white;
+            padding: 15px;
+        }
+
+        body.theme-light3d2025 select option,
+        body.theme-classic select option {
+            background: #ffffff;
+            color: #1e293b;
+        }
+
+        /* Status Card */
+        .status-card {
+            margin-bottom: 25px;
+            padding: 18px;
+            border-radius: 20px;
+            text-align: right;
+            direction: rtl;
+            animation: fadeIn 0.4s ease-out;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .status-card.warning-status {
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.08);
+            color: var(--adaptive-text);
+        }
+
+        body.theme-light3d2025 .status-card.warning-status {
+            background: rgba(217, 119, 6, 0.08);
+            border-color: rgba(217, 119, 6, 0.3);
+        }
+
+        .status-card.success-status {
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--adaptive-text);
+        }
+
+        body.theme-light3d2025 .status-card.success-status {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .order-item-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+        }
+
+        body.theme-light3d2025 .order-item-box {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .inv-num {
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .inv-time {
+            font-weight: 600;
+            color: var(--adaptive-subtext);
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 20px;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            box-shadow: 0 10px 25px var(--primary-glow);
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+            box-shadow: 0 15px 35px var(--primary-glow);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: var(--adaptive-subtext);
+            border: 1px solid var(--glass-border);
+            font-size: 1.05rem;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        @media (max-width: 500px) {
+            .main-card {
+                padding: 30px 20px;
+                border-radius: 28px;
+            }
+
+            .header h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="main-card">
+        <div class="header">
+            <div class="icon-box">
+                <i class="fas fa-id-badge"></i>
+            </div>
+            <h1>طلب موظفين مجاني</h1>
+            <p>اختر اسم الموظف لمعاينة الطلبات والبدء</p>
+        </div>
+
+        <div class="select-wrapper">
+            <select id="staffSelect" onchange="onStaffSelectionChange()">
+                <option value="" disabled selected>-- اختر الموظف --</option>
+            </select>
+        </div>
+
+        <!-- Dynamic Status Display -->
+        <div id="staffStatusCard" class="status-card" style="display: none;"></div>
+
+        <div class="actions">
+            <button class="btn btn-confirm" onclick="proceedToOrder()">
+                <span>دخول للطلب</span>
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <button class="btn btn-cancel" onclick="window.location.href='index.html'">
+                إلغاء والعودة
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // مزامنة المظهر تلقائياً مع النظام بدون زراير إضافية
+        function applySystemTheme() {
+            const savedTheme = localStorage.getItem('app_theme') || localStorage.getItem('theme') || 'dark';
+            if (savedTheme === 'light' || savedTheme === 'theme-light3d2025') {
+                document.body.classList.add('theme-light3d2025');
+            } else {
+                document.body.classList.remove('theme-light3d2025');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applySystemTheme();
+            loadEmployees();
+        });
+
+        window.addEventListener('storage', applySystemTheme);
+        window.addEventListener('focus', applySystemTheme);
+
+        function loadEmployees() {
+            const select = document.getElementById('staffSelect');
+            try {
+                const workers = JSON.parse(localStorage.getItem('workers') || '[]');
+                select.innerHTML = '<option value="" disabled selected>-- اختر الموظف --</option>';
+
+                workers.forEach(emp => {
+                    const option = document.createElement('option');
+                    const fullInfo = `${emp.name} (${emp.jobTitle || 'موظف'})`;
+                    option.value = fullInfo;
+                    option.textContent = fullInfo;
+                    select.appendChild(option);
+                });
+            } catch (e) {
+                console.error("Error loading employees:", e);
+            }
+        }
+
+        function onStaffSelectionChange() {
+            const select = document.getElementById('staffSelect');
+            checkStaffOrderStatus(select.value);
+        }
+
+        function checkStaffOrderStatus(selectedStaffValue) {
+            const statusCard = document.getElementById('staffStatusCard');
+            if (!statusCard) return;
+
+            if (!selectedStaffValue) {
+                statusCard.style.display = 'none';
+                return;
+            }
+
+            // Extract base name without job title
+            const empName = selectedStaffValue.split(' (')[0].trim();
+
+            // Load invoices
+            const todayInvoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+            const archiveInvoices = JSON.parse(localStorage.getItem('allInvoicesHistory') || '[]');
+            const combinedInvoices = [...todayInvoices, ...archiveInvoices];
+
+            const todayStr = new Date().toLocaleDateString('ar-EG');
+            const todayISO = new Date().toISOString().split('T')[0];
+
+            // Filter for staff orders today for this employee
+            const staffInvoicesToday = combinedInvoices.filter(inv => {
+                if (!inv) return false;
+                const invDateStr = inv.date || inv.timestamp || inv.archiveDate || '';
+                
+                // Date match check
+                let isToday = invDateStr.includes(todayStr) || invDateStr.includes(todayISO);
+                if (!isToday && inv.timestamp) {
+                    try {
+                        const d = new Date(inv.timestamp);
+                        const now = new Date();
+                        isToday = (d.getFullYear() === now.getFullYear() &&
+                                   d.getMonth() === now.getMonth() &&
+                                   d.getDate() === now.getDate());
+                    } catch(e){}
+                }
+
+                if (!isToday) return false;
+
+                const isStaff = inv.isStaffOrder || inv.saleType === 'طلب موظفين' || (inv.saleType && inv.saleType.includes('موظف'));
+                const matchesName = (inv.staffName && inv.staffName.includes(empName)) ||
+                                    (inv.clientName && inv.clientName.includes(empName)) ||
+                                    (inv.client && inv.client.name && inv.client.name.includes(empName));
+
+                return isStaff && matchesName;
+            });
+
+            if (staffInvoicesToday.length > 0) {
+                // Employee HAS ordered today (display invoice number, date, and time ONLY, no items list)
+                let ordersHtml = staffInvoicesToday.map((inv) => {
+                    const invNumber = inv.number || inv.invoiceNumber || '---';
+                    const invTime = inv.timestamp || inv.date || 'اليوم';
+                    return `
+                        <div class="order-item-box">
+                            <span class="inv-num">🧾 فاتورة <strong>#${invNumber}</strong></span>
+                            <span class="inv-time">🕒 ${invTime}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                statusCard.style.display = 'block';
+                statusCard.className = 'status-card warning-status';
+                statusCard.innerHTML = `
+                    <div class="status-header">
+                        <span style="font-size: 1.2rem;">⚠️</span>
+                        <strong>تنبيه: تم طلب عدد (${staffInvoicesToday.length}) طلب لهذا الموظف اليوم!</strong>
+                    </div>
+                    <div class="orders-list">
+                        ${ordersHtml}
+                    </div>
+                `;
+            } else {
+                // Employee HAS NOT ordered today
+                statusCard.style.display = 'block';
+                statusCard.className = 'status-card success-status';
+                statusCard.innerHTML = `
+                    <div class="status-header">
+                        <span style="font-size: 1.2rem;">✅</span>
+                        <strong>مؤهل للطلب المجاني اليوم</strong>
+                    </div>
+                    <p style="font-weight: 600; opacity: 0.85; margin-top: 4px; font-size: 0.95rem;">لم يقم الموظف بطلب أي وجبة مجانية لهذا اليوم بعد.</p>
+                `;
+            }
+        }
+
+        function proceedToOrder() {
+            const select = document.getElementById('staffSelect');
+            const selectedStaff = select.value;
+
+            if (!selectedStaff) {
+                alert('⚠️ يرجى اختيار اسم الموظف أولاً!');
+                return;
+            }
+
+            // Store staff order state
+            localStorage.setItem('isStaffOrder', 'true');
+            localStorage.setItem('staffOrderName', selectedStaff);
+
+            // Transition effect
+            const card = document.querySelector('.main-card');
+            card.style.transform = 'scale(0.9) translateY(-50px)';
+            card.style.opacity = '0';
+
+            setTimeout(() => {
+                window.location.href = 'Index1.html';
+            }, 300);
+        }
+    </script>
+</body>
+
+</html>

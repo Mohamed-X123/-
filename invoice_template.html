@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="auth-check.js"></script>
-    <title>تصميم وإعدادات الفواتير المخصصة</title>
+    <title>تصميم إيصالات الصيدلية</title>
+    <script src="touch-keyboard.js?v=focus-trigger-20261206"></script>
     <script src="api.js"></script>
     <style>
         @import url('lib/google-fonts/cairo.css');
@@ -342,14 +343,14 @@
     <button class="type-btn active" id="tab_delivery" onclick="switchInvoiceType('delivery')">
         🚗 فاتورة التوصيل
     </button>
-    <button class="type-btn" id="tab_hall" onclick="switchInvoiceType('hall')">
+    <button class="type-btn" id="tab_hall" onclick="switchInvoiceType('hall')" style="display:none;">
         🍽️ فاتورة الصالة
     </button>
     <button class="type-btn" id="tab_takeaway" onclick="switchInvoiceType('takeaway')">
-        🛍️ فاتورة التيك اواي
+        💊 فاتورة البيع المباشر
     </button>
     <button class="type-btn" id="tab_kitchen" onclick="switchInvoiceType('kitchen')">
-        🍳 بون المطبخ
+        📦 تذكرة تجهيز الأدوية
     </button>
 </div>
 
@@ -358,7 +359,7 @@
     <div>
         <!-- Logo (Global / Shared) -->
         <div class="card" style="padding:16px 24px;">
-            <h2>🖼️ شعار المطعم (Logo) <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">يطبق على كافة الفواتير</span></h2>
+            <h2>🖼️ شعار الصيدلية <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">يطبق على كافة الإيصالات</span></h2>
             <div class="logo-box">
                 <img id="logoImgThumb" class="logo-thumb" src="logo.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><rect width=\'60\' height=\'60\' fill=\'%23eee\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' text-anchor=\'middle\' fill=\'%23888\'>بدون شعار</text></svg>'">
                 <div style="flex:1;">
@@ -395,8 +396,8 @@
                 </h2>
 
                 <div class="field-group">
-                    <label>اسم المطعم (السطر الأول)</label>
-                    <input type="text" id="typeShopName" placeholder="مثال: الرفاعي" oninput="onCurrentTypeFieldChange('shopName', this.value)">
+                    <label>اسم الصيدلية (السطر الأول)</label>
+                    <input type="text" id="typeShopName" placeholder="اسم الصيدلية" oninput="onCurrentTypeFieldChange('shopName', this.value)">
                 </div>
                 <div class="field-group">
                     <label>أرقام التليفون (السطر الثاني أسفل الشعار)</label>
@@ -441,12 +442,12 @@
         <div id="kitchenConfigSection" style="display:none;">
             <div class="card">
                 <h2>
-                    <span>🍳 أحجام وسُمك خطوط بون المطبخ</span>
-                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">مخصص لشاشات وطابعات المطبخ</span>
+                    <span>📦 أحجام وسُمك خطوط تذكرة التجهيز</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">مخصصة لتحضير أصناف الوصفة</span>
                 </h2>
 
                 <div class="cols-header">
-                    <span>القسم في بون المطبخ</span>
+                    <span>القسم في تذكرة التجهيز</span>
                     <span style="text-align:center">الحجم</span>
                     <span style="text-align:center">القيمة</span>
                     <span style="text-align:center">عريض</span>
@@ -479,16 +480,16 @@
 // Data Structure & Defaults
 // ============================================================
 const DEFAULT_BRANDING = {
-    shopName: 'الرفاعي',
-    shopSubtitle: 'احلي مشويات في مصر',
+    shopName: 'اسم الصيدلية',
+    shopSubtitle: 'صيدلية',
     thankYouMsg: 'شكراً لزيارتكم'
 };
 
 const CASHIER_SECTIONS_HEADER = [
-    { key: 'shopNameFont',     label: 'اسم المطعم',        defSize: 18, defBold: true },
+    { key: 'shopNameFont',     label: 'اسم الصيدلية',        defSize: 18, defBold: true },
     { key: 'shopSubtitleFont', label: 'السطر الإضافي / الشعار', defSize: 14, defBold: true },
     { key: 'infoRow',          label: 'رقم الفاتورة / الكاشير / الوقت', defSize: 12, defBold: true },
-    { key: 'clientInfo',       label: 'بيانات الطلب (عميل / طاولة)', defSize: 12, defBold: true },
+    { key: 'clientInfo',       label: 'بيانات العميل والروشتة', defSize: 12, defBold: true },
 ];
 
 const CASHIER_SECTIONS_TABLE = [
@@ -506,8 +507,8 @@ const CASHIER_SECTIONS_TOTALS = [
 const KITCHEN_SECTIONS = [
     { key: 'kitchenOrderType', label: 'نوع الطلب (رأس البون)', defSize: 18, defBold: true },
     { key: 'kitchenInfoRow',   label: 'رقم الفاتورة والتاريخ والوقت', defSize: 12, defBold: true },
-    { key: 'kitchenItem',      label: 'الصنف والكمية في المطبخ', defSize: 15, defBold: true },
-    { key: 'kitchenFooter',    label: 'إجمالي القطع في البون', defSize: 15, defBold: true },
+    { key: 'kitchenItem',      label: 'الدواء والكمية للتجهيز', defSize: 15, defBold: true },
+    { key: 'kitchenFooter',    label: 'إجمالي الأصناف للتجهيز', defSize: 15, defBold: true },
 ];
 
 let activeType = 'delivery'; // 'delivery' | 'hall' | 'takeaway' | 'kitchen'
@@ -619,7 +620,7 @@ const TYPE_TITLES = {
     delivery: '🚗 هوية فاتورة التوصيل',
     hall:     '🍽️ هوية فاتورة الصالة',
     takeaway: '🛍️ هوية فاتورة التيك اواي',
-    kitchen:  '🍳 بون المطبخ'
+    kitchen:  '📦 تذكرة تجهيز الأدوية'
 };
 
 const PREVIEW_BADGES = {

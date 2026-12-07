@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات الطباعة</title>
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="add.js"></script>
+    <script src="activation.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+            .modal {
+    display: none;
+    position: fixed;
+    z-index: 99999; /* رفع الطبقة لتكون فوق جميع عناصر الصفحة وأشرطة التمرير */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.6); /* تعتيم الخلفية بشكل أفضل */
+    direction: rtl;
+}
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            direction: rtl;
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: var(--card-shadow);
+            animation: containerEntry 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes containerEntry {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            text-align: right;
+        }
+
+        .header-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px var(--accent-primary));
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 35px;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .panel:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent-primary);
+        }
+
+        /* ========== Printer Discovery Panel ========== */
+        .printer-discovery-panel {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 30px;
+            padding: 35px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .printer-discovery-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 70%);
+            animation: rotateGlow 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .printer-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(99,102,241,0.35);
+            animation: badgePulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 8px 20px rgba(99,102,241,0.35); }
+            50%       { box-shadow: 0 8px 30px rgba(168,85,247,0.55); }
+        }
+
+        .printer-count-badge .count-num {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .printers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .printer-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(236, 4, 4, 0.1);
+            border-radius: 20px;
+            padding: 20px 22px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            animation: cardSlideIn 0.5s ease both;
+        }
+
+        .printer-card:nth-child(1) { animation-delay: 0.05s; }
+        .printer-card:nth-child(2) { animation-delay: 0.10s; }
+        .printer-card:nth-child(3) { animation-delay: 0.15s; }
+        .printer-card:nth-child(4) { animation-delay: 0.20s; }
+        .printer-card:nth-child(5) { animation-delay: 0.25s; }
+        .printer-card:nth-child(6) { animation-delay: 0.30s; }
+
+        @keyframes cardSlideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.93); }
+            to   { opacity: 1; transform: translateY(0)  scale(1); }
+        }
+
+        .printer-card:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--accent-primary);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(99,102,241,0.2);
+        }
+
+        .printer-card-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 8px rgba(99,102,241,0.5));
+        }
+
+        .printer-card-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+             word-break: break-all;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .printer-card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .assign-btn {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: 0.25s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .assign-cashier {
+            background: rgba(99,102,241,0.2);
+            color: #a5b4fc;
+            border: 1px solid rgba(99,102,241,0.4);
+        }
+        .assign-cashier:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .assign-kitchen {
+            background: rgba(168,85,247,0.2);
+            color: #d8b4fe;
+            border: 1px solid rgba(168,85,247,0.4);
+        }
+        .assign-kitchen:hover {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        /* ===== Dynamic Printer Locations System ===== */
+        .add-location-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .add-location-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 24px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 22px rgba(99,102,241,0.35);
+        }
+        .add-location-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(99,102,241,0.5);
+            filter: brightness(1.08);
+        }
+        .locations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .location-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 16px 20px;
+            animation: rowSlide 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+            transition: border-color 0.3s;
+        }
+        .location-row:hover {
+            border-color: rgba(99,102,241,0.4);
+        }
+        @keyframes rowSlide {
+            from { opacity:0; transform: translateX(20px); }
+            to   { opacity:1; transform: translateX(0); }
+        }
+        .location-icon-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+        }
+        .location-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .location-alias {
+            font-size: 1rem;
+            font-weight: 800;
+             margin-bottom: 3px;
+        }
+        .location-printer-name {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .location-delete-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.25);
+            color: #f87171;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s;
+            flex-shrink: 0;
+        }
+        .location-delete-btn:hover {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+            transform: scale(1.1);
+        }
+        .no-locations-msg {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .no-locations-msg .big-icon { font-size: 2.5rem; display:block; margin-bottom:8px; }
+
+        /* ===== Edit Button ===== */
+        .location-edit-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(99,102,241,0.12);
+            border: 1px solid rgba(99,102,241,0.28);
+            color: #a5b4fc;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s;
+            flex-shrink: 0;
+        }
+        .location-edit-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+            transform: scale(1.1);
+        }
+        /* ===== Invoice Type Badge ===== */
+        .invoice-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+        .invoice-type-badge.cash {
+            background: rgba(34,197,94,0.15);
+            border: 1px solid rgba(34,197,94,0.35);
+            color: #4ade80;
+        }
+        .invoice-type-badge.kitchen {
+            background: rgba(251,146,60,0.15);
+            border: 1px solid rgba(251,146,60,0.35);
+            color: #fb923c;
+        }
+        /* ===== Invoice Type Toggle in Modal ===== */
+        .invoice-type-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .invoice-type-card {
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: rgba(255,255,255,0.03);
+            user-select: none;
+        }
+        .invoice-type-card:hover {
+            border-color: rgba(99,102,241,0.5);
+            background: rgba(99,102,241,0.08);
+        }
+        .invoice-type-card.selected-cash {
+            border-color: #22c55e;
+            background: rgba(34,197,94,0.12);
+            box-shadow: 0 0 18px rgba(34,197,94,0.2);
+        }
+        .invoice-type-card.selected-kitchen {
+            border-color: #fb923c;
+            background: rgba(251,146,60,0.12);
+            box-shadow: 0 0 18px rgba(251,146,60,0.2);
+        }
+        .invoice-type-card .card-icon { font-size: 2rem; display:block; margin-bottom:8px; }
+        .invoice-type-card .card-title {
+            font-size: 1rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+        .invoice-type-card .card-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .invoice-type-card.selected-cash .card-title { color: #4ade80; }
+        .invoice-type-card.selected-kitchen .card-title { color: #fb923c; }
+
+        .locations-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.3);
+             padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        /* ===== Add Location Modal ===== */
+        .printer-select-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .printer-select-row select {
+            flex: 1;
+        }
+        .add-printer-btn {
+            padding: 13px 20px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            transition: 0.3s;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(99,102,241,0.3);
+        }
+        .add-printer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(99,102,241,0.5);
+        }
+        .printer-current-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.35);
+            color: #a5b4fc;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 10px;
+            display: none;
+        }
+        .printer-current-tag.kitchen-tag {
+            background: rgba(168,85,247,0.15);
+            border-color: rgba(168,85,247,0.35);
+            color: #d8b4fe;
+        }
+
+        /* ===== Alias Modal ===== */
+        .alias-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .alias-modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .alias-modal {
+            background: linear-gradient(135deg, #1e1b4b, #0f172a);
+            border: 1px solid rgba(99,102,241,0.4);
+            border-radius: 28px;
+            padding: 40px;
+            width: 90%;
+            max-width: 460px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+            transform: scale(0.88);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .alias-modal-overlay.open .alias-modal {
+            transform: scale(1);
+        }
+        .alias-modal-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .alias-modal-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .alias-modal-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            color: white;
+            font-size: 1.05rem;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: 0.3s;
+            margin-bottom: 6px;
+        }
+        .alias-modal-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 18px rgba(99,102,241,0.25);
+        }
+        .alias-modal-input.error {
+            border-color: #ef4444;
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .alias-error-msg {
+            color: #f87171;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            min-height: 18px;
+        }
+        .alias-modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .alias-confirm-btn {
+            flex: 1;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .alias-confirm-btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+        .alias-cancel-btn {
+            padding: 13px 22px;
+            background: rgba(255,255,255,0.07);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .alias-cancel-btn:hover {
+            background: rgba(239,68,68,0.15);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+
+        .printer-status-dot {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34,197,94,0.7);
+            animation: dotBlink 1.8s ease-in-out infinite;
+        }
+
+        @keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.35; }
+        }
+
+        .refresh-printers-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 10px 22px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+        .refresh-printers-btn:hover {
+            background: rgba(99,102,241,0.15);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+        .refresh-printers-btn.spinning svg {
+            animation: spin360 0.8s linear infinite;
+        }
+        @keyframes spin360 {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .no-printers-msg {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .no-printers-msg .big-icon { font-size: 3rem; display: block; margin-bottom: 10px; }
+
+        .skeleton-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 20px 22px;
+            animation: shimmer 1.5s infinite;
+        }
+        .skeleton-line {
+            height: 14px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.08);
+            margin-bottom: 10px;
+        }
+        .skeleton-line.short { width: 60%; }
+        @keyframes shimmer {
+            0%,100% { opacity: 0.5; }
+            50%      { opacity: 1;   }
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent-primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+
+        .alert-info {
+            background: rgba(56, 189, 248, 0.1);
+            border-right: 4px solid #38bdf8;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+         }
+
+        .logo-section {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .preview-side {
+            text-align: center;
+        }
+
+        .preview-container {
+            width: 220px;
+            height: 220px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed var(--glass-border);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: 0.3s;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .preview-container:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .preview-container img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+        }
+
+        .preview-container span {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: none;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            font-size: 0.9rem;
+            padding: 10px 20px;
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed var(--glass-border);
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-muted);
+            font-weight: 600;
+            justify-content: center;
+        }
+
+
+        .file-upload-label:hover {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            .logo-section {
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* ===== وضع الطباعة (دمج / منفصل) ===== */
+        .print-mode-card {
+            border: 2px solid var(--glass-border) !important;
+            border-radius: 20px;
+            padding: 24px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: var(--glass-bg);
+            cursor: pointer;
+        }
+        .print-mode-card:hover {
+            border-color: var(--accent-primary) !important;
+            background: rgba(99, 102, 241, 0.08) !important;
+        }
+        .print-mode-card.active {
+            border-color: var(--accent-primary) !important;
+            background: rgba(99, 102, 241, 0.15) !important;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        body { padding: 18px 14px; align-items: flex-start; }
+        .container { max-width: 1120px; padding: 28px; border-radius: 26px; }
+        .header { margin-bottom: 22px; gap: 14px; }
+        .header-icon { font-size: 2.2rem; }
+        .header-title { font-size: clamp(1.45rem, 3vw, 2rem); }
+        .printer-discovery-panel { padding: 22px; border-radius: 22px; margin-bottom: 20px; }
+        .panel { padding: 22px; border-radius: 22px; margin-bottom: 20px; }
+        .panel-title { font-size: 1.2rem; margin-bottom: 16px; padding-bottom: 10px; }
+        .alert-info { padding: 13px 15px; margin-bottom: 16px; font-size: 0.88rem; }
+        .printer-count-badge { margin-bottom: 12px; }
+        .printers-grid { gap: 12px; }
+        .printer-card { padding: 15px; border-radius: 16px; }
+        .location-row { padding: 12px 15px; border-radius: 15px; }
+        .location-icon-badge { width: 38px; height: 38px; }
+        .preview-container { width: 160px; height: 160px; border-radius: 20px; }
+        .logo-section { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
+        .logo-upload-box { min-width: 0; }
+        .file-upload-label { position: relative; display: block; overflow: hidden; }
+        #shopLogoInput { inset: 0; height: 100%; }
+        .print-guide {
+            background: linear-gradient(135deg, rgba(16,185,129,.12), rgba(56,189,248,.08));
+            border: 1px solid rgba(52,211,153,.3);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+        .print-guide h2 { font-size: 1.12rem; margin-bottom: 5px; }
+        .print-guide > p { color: var(--text-muted); font-size: .88rem; line-height: 1.7; margin-bottom: 12px; }
+        .print-guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .print-guide-step { display: flex; gap: 10px; align-items: flex-start; font-size: .84rem; line-height: 1.65; }
+        .print-guide-step b {
+            display: grid; place-items: center; flex: 0 0 25px; height: 25px;
+            border-radius: 50%; background: rgba(16,185,129,.22); color: #6ee7b7;
+        }
+        .print-guide-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
+        .print-guide-status { font-size:.82rem; font-weight:700; color:#a7f3d0; }
+        .print-guide-link { color:#bfdbfe; font-size:.82rem; font-weight:700; }
+        .print-guide-link:hover { color:#fff; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 16px; border-radius: 20px; }
+            .header { margin-bottom: 16px; }
+            .printer-discovery-panel, .panel { padding: 16px; border-radius: 18px; }
+            .print-guide { padding: 15px; }
+            .print-guide-steps { grid-template-columns: 1fr; gap: 8px; }
+            .logo-section { gap: 20px; }
+            .logo-section { grid-template-columns: 1fr; }
+            .preview-container { width: 140px; height: 140px; }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="header-icon">🖨️</span>
+            <h1 class="header-title">إعدادات الطباعة</h1>
+        </div>
+
+        <section class="print-guide" aria-labelledby="printGuideTitle">
+            <h2 id="printGuideTitle">الطريقة الموصى بها: عند اعتماد الطلب يطبع تذكرتين منفصلتين</h2>
+            <p>إيصال بيع واحد بالأسعار، وتذكرة تجهيز بالأصناف عند الحاجة. استخدم موقع إيصالات واحدًا، وأضف مواقع تجهيز إضافية عند توزيع التحضير.</p>
+            <div class="print-guide-steps">
+                <div class="print-guide-step"><b>١</b><span>ثبّت الطابعة على الجهاز أولًا، ثم حدّث القائمة واختر «إيصالات» لطباعة فواتير البيع.</span></div>
+                <div class="print-guide-step"><b>٢</b><span>اختر «تجهيز» لطباعة قائمة الأصناف المطلوب تحضيرها، واستخدم مواقع إضافية عند توزيع التحضير.</span></div>
+                <div class="print-guide-step"><b>٣</b><span>مواقع الطباعة تحفظ تلقائيًا. تأكد من ظهور الموقعين؛ زر الحفظ أسفل الصفحة لبيانات المحل والشعار.</span></div>
+            </div>
+            <div class="print-guide-footer">
+                <span class="print-guide-status" id="printSetupStatus" role="status" aria-live="polite"></span>
+                <a class="print-guide-link" href="print_routing.html">توجيه طباعة التقارير والشاشات الأخرى ←</a>
+            </div>
+        </section>
+
+        <!-- ========== الطابعات المثبتة على الجهاز ========== -->
+        <div class="printer-discovery-panel">
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px;">
+                <div id="printerCountBadge" class="printer-count-badge" style="display:none;">
+                    <span class="count-num" id="printerCountNum">0</span>
+                    طابعة مثبتة على الجهاز
+                </div>
+                <button class="refresh-printers-btn" id="refreshPrintersBtn" onclick="loadDiscoveredPrinters()">
+                    <svg id="refreshIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    تحديث القائمة
+                </button>
+            </div>
+            <div id="printersGridContainer">
+                <div class="printers-grid">
+                    <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- لوحة مواقع الطباعة (تظهر في وضع منفصل فقط) -->
+        <div class="panel" id="printerLocationsPanel">
+            <h2 class="panel-title"><i class="fa-solid fa-sliders"></i> مواقع الطباعة</h2>
+            <div class="alert-info">
+                <strong>💡 للصيدلية:</strong> موقع «إيصالات» واحد لطباعة الفواتير، وموقع «تجهيز» اختياري لقائمة الأدوية المطلوب تحضيرها.
+            </div>
+
+            <div class="add-location-header">
+                <span class="locations-count-badge" id="locationsCountBadge">🖨️ <span id="locationsCountNum">0</span> موقع مضاف</span>
+                <button class="add-location-btn" onclick="openAddLocationModal()">
+                    ➕ إضافة موقع طباعة جديد
+                </button>
+            </div>
+
+            <div class="locations-list" id="locationsList">
+                <div class="no-locations-msg" id="noLocationsMsg">
+                    <span class="big-icon">🖨️</span>
+                    لا يوجد مواقع طباعة مضافة بعد.<br>
+                    <small>اضغط "➕ إضافة موقع طباعة جديد" للبدء.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title"><i class="fa-solid fa-palette"></i> الهوية البصرية (الماركة)</h2>
+            <div class="logo-section">
+                <div class="preview-side">
+                    <label style="display:block; margin-bottom:10px; color:var(--text-muted);">معاينة الشعار</label>
+                    <div class="preview-container" id="logoPreviewContainer">
+                        <span id="placeholderText">لا يوجد شعار</span>
+                    </div>
+                    <button id="removeLogoBtn" class="btn btn-danger" style="display: none; margin: 0 auto;">حذف
+                        الشعار</button>
+                </div>
+                <div class="logo-upload-box" style="flex: 1;">
+                    <div class="form-group">
+                        <label>شعار المحل (يظهر أعلى الفاتورة)</label>
+                        <div style="position: relative;">
+                            <label for="shopLogoInput" class="file-upload-label">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة الشعار
+                                <input type="file" id="shopLogoInput" accept="image/*"
+                                    style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">
+                            </label>
+                            <span id="fileName"
+                                style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 5px; text-align: center;">لا
+                                يوجد صورة مختارة</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>اسم الصيدلية (أعلى الإيصال)</label>
+                        <input type="text" id="shopName" placeholder="اسم الصيدلية"
+                            style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;">
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>وصف الصيدلية (أسفل الاسم)</label>
+                        <input type="text" id="shopSlogan" placeholder="وصف الصيدلية"
+                            style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;">
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>رسالة الشكر (أسفل الفاتورة)</label>
+                        <input type="text" id="thankYouMsg" placeholder="مثال: شكراً لزيارتكم"
+                            style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;">
+                    </div>
+                    <div class="form-group" style="display:none; margin-top: 15px;">
+                        <label>رسالة ترحيب واتساب للعملاء</label>
+                        <textarea id="customerWelcomeMessage" rows="4"
+                            placeholder="مثال: أهلًا بك في مطعمنا! اطلب الآن من المنيو الخاص بنا:" 
+                            style="width: 100%; resize: vertical; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;"></textarea>
+                    </div>
+                    <div class="form-group" style="display:none; margin-top: 15px;">
+                        <label>لينك منيو العملاء</label>
+                        <input type="url" id="customerMenuUrl" placeholder="https://example.com/customer_menu.html"
+                            style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem; direction:ltr;">
+                        <small style="display:block;margin-top:6px;color:var(--text-muted);">سيتم إرفاق هذا الرابط تلقائيًا برسالة واتساب لكل عميل.</small>
+                    </div>
+                    <div class="form-group" style="display:none; margin-top: 15px;">
+                        <label>مواعيد فتح منيو العملاء وإغلاقه تلقائيًا</label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+                            <div>
+                                <label style="font-size:0.85rem;color:var(--text-muted);">وقت الفتح</label>
+                                <input type="time" id="customerMenuOpenTime" value="10:00"
+                                    style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.05);color:white;outline:none;font-size:1rem;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.85rem;color:var(--text-muted);">وقت الإغلاق</label>
+                                <input type="time" id="customerMenuCloseTime" value="23:59"
+                                    style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.05);color:white;outline:none;font-size:1rem;">
+                            </div>
+                            <button type="button" id="customerMenuManualCloseBtn" onclick="toggleCustomerMenuManualClose()"
+                                style="min-height:46px;padding:0 18px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ef4444;color:white;white-space:nowrap;">
+                                🔒 إغلاق الآن
+                            </button>
+                        </div>
+                        <small style="display:block;margin-top:8px;color:var(--text-muted);">التغيير يُطبق لحظيًا على منيو العملاء، ويمكن فتح المنيو فورًا بزر الإغلاق نفسه.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+            <button onclick="saveAllSettings()" class="btn btn-primary">
+                <i class="fa-solid fa-save"></i> حفظ كافة الإعدادات
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== Add / Edit Location Modal ===== -->
+    <div class="alias-modal-overlay" id="aliasModalOverlay">
+        <div class="alias-modal" style="max-width: 520px;">
+            <div class="alias-modal-title" id="aliasModalTitle">➕ إضافة موقع طباعة</div>
+            <div class="alias-modal-subtitle">اسم الموقع، الطابعة، ونوع الفاتورة.</div>
+
+            <!-- اسم الموقع -->
+            <label style="display:block; color:var(--text-muted); font-size:0.9rem; font-weight:700; margin-bottom:8px;">اسم الموقع <span style="color:#f87171;">*</span></label>
+            <input
+                type="text"
+                class="alias-modal-input"
+                id="aliasModalInput"
+                placeholder="مثال: كاشير، مطبخ، مشروبات، مخزن ..."
+                maxlength="50"
+            >
+            <div class="alias-error-msg" id="aliasNameError"></div>
+
+            <!-- الطابعة -->
+            <label style="display:block; color:var(--text-muted); font-size:0.9rem; font-weight:700; margin-bottom:8px; margin-top:14px;">الطابعة <span style="color:#f87171;">*</span></label>
+            <select id="modalPrinterSelect" class="alias-modal-input" style="margin-bottom:6px; padding:12px 16px; cursor:pointer;">
+                <option value="">-- اختر الطابعة --</option>
+            </select>
+            <div class="alias-error-msg" id="aliasPrinterError"></div>
+
+            <!-- نوع الفاتورة -->
+            <label style="display:block; color:var(--text-muted); font-size:0.9rem; font-weight:700; margin-bottom:10px; margin-top:16px;">نوع الفاتورة <span style="color:#f87171;">*</span></label>
+            <div class="invoice-type-row">
+                <div class="invoice-type-card" id="typeCardCash" onclick="selectInvoiceType('cash')">
+                    <span class="card-icon">🧾</span>
+                    <div class="card-title">كاش</div>
+                    <div class="card-desc">فاتورة كاملة<br>بالأسعار والإجمالي</div>
+                </div>
+                <div class="invoice-type-card" id="typeCardKitchen" onclick="selectInvoiceType('kitchen')">
+                    <span class="card-icon">🍳</span>
+                    <div class="card-title">مطبخ</div>
+                    <div class="card-desc">تذكرة صغيرة<br>للطلبات فقط</div>
+                </div>
+            </div>
+            <div class="alias-error-msg" id="aliasTypeError"></div>
+
+            <div class="alias-modal-actions" style="margin-top:20px;">
+                <button class="alias-confirm-btn" id="aliasConfirmBtn" onclick="confirmAddLocation()">✅ حفظ</button>
+                <button class="alias-cancel-btn" onclick="closeAliasModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+  
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('printer_settings');
+            }
+            if (window.DB) {
+                // Background Sync
+                (async () => {
+                    try {
+                        await DB.migrateInitial();
+                        await DB.pull();
+                    } catch (e) { }
+                })();
+            }
+            (async () => {
+                await syncCustomerMenuScheduleFromServer();
+                loadAllSettings();
+                fetchAvailablePrinters();
+            })();
+
+            document.getElementById('shopLogoInput').onchange = (e) => {
+                const file = e.target.files[0];
+                const fileNameDisplay = document.getElementById('fileName');
+                if (file) {
+                    fileNameDisplay.textContent = file.name;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const base64 = event.target.result;
+                        displayLogo(base64);
+                        window.tempLogo = base64;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    fileNameDisplay.textContent = 'لا يوجد ملف مختار';
+                }
+            };
+
+            document.getElementById('removeLogoBtn').onclick = () => {
+                displayLogo(null);
+                window.tempLogo = null;
+                document.getElementById('shopLogoInput').value = '';
+                document.getElementById('fileName').textContent = 'لا يوجد ملف مختار';
+            };
+        });
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing printer settings...");
+            syncCustomerMenuScheduleFromServer().then(() => loadAllSettings());
+        });
+
+        async function syncCustomerMenuScheduleFromServer() {
+            try {
+                const origin = window.POS_API_ORIGIN || 'http://localhost:3001';
+                const [openResponse, closeResponse, manualResponse] = await Promise.all([
+                    fetch(`${origin}/api/settings/customerMenuOpenTime`, { cache: 'no-store' }),
+                    fetch(`${origin}/api/settings/customerMenuCloseTime`, { cache: 'no-store' }),
+                    fetch(`${origin}/api/settings/customerMenuManualClosed`, { cache: 'no-store' })
+                ]);
+
+                const readSetting = async (response, fallback) => {
+                    if (!response || !response.ok) return fallback;
+                    const data = await response.json();
+                    if (!data || data.value === null || data.value === undefined || data.value === '__deleted__') return fallback;
+                    let value = data.value;
+                    if (typeof value === 'string') {
+                        const trimmed = value.trim();
+                        if (/^"/.test(trimmed)) {
+                            try { value = JSON.parse(trimmed); } catch (error) {}
+                        }
+                    }
+                    return String(value || '').trim() || fallback;
+                };
+
+                const openTime = await readSetting(openResponse, '10:00');
+                const closeTime = await readSetting(closeResponse, '23:59');
+                const manualClosed = await readSetting(manualResponse, 'false') === 'true';
+                const openInput = document.getElementById('customerMenuOpenTime');
+                const closeInput = document.getElementById('customerMenuCloseTime');
+                if (openInput) openInput.value = openTime;
+                if (closeInput) closeInput.value = closeTime;
+                localStorage.setItem('customerMenuOpenTime', openTime);
+                localStorage.setItem('customerMenuCloseTime', closeTime);
+                localStorage.setItem('customerMenuManualClosed', manualClosed ? 'true' : 'false');
+                updateCustomerMenuCloseButton();
+            } catch (error) {
+                console.warn('تعذر مزامنة مواعيد منيو العملاء مع الخادم:', error);
+            }
+        }
+
+        async function fetchAvailablePrinters() {
+            // Legacy function kept for compatibility
+            console.log('Legacy fetchAvailablePrinters called — using loadDiscoveredPrinters instead.');
+            await loadDiscoveredPrinters();
+        }
+
+        /* ============================================================
+           الطابعات المكتشفة — سريع مع cache
+        ============================================================ */
+        let _printersCache = null;   // cache لمنع إعادة الجلب في كل مرة
+
+        async function loadDiscoveredPrinters() {
+            const container = document.getElementById('printersGridContainer');
+            const badge = document.getElementById('printerCountBadge');
+            const refreshBtn = document.getElementById('refreshPrintersBtn');
+            if (!container || !badge || !refreshBtn) return;
+
+            refreshBtn.classList.add('spinning');
+            if (_printersCache && _printersCache.length > 0) {
+                renderPrinters(_printersCache);
+            } else {
+                badge.style.display = 'none';
+                container.innerHTML = `
+                    <div class="printers-grid">
+                        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                    </div>`;
+            }
+
+            try {
+                let printers;
+
+                if (window.ElectronBridge?.isElectron) {
+                    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة الاتصال بقائمة الطابعات')), 10000));
+                    printers = await Promise.race([window.ElectronBridge.getPrinters(), timeout]);
+                } else {
+                    const configuredOrigin = window.POS_API_ORIGIN || '';
+                    const origins = [];
+                    const addOrigin = origin => {
+                        const normalized = String(origin || '').replace(/\/+$/, '');
+                        if (normalized && !origins.includes(normalized)) origins.push(normalized);
+                    };
+                    let configuredServerOrigin = false;
+                    try {
+                        configuredServerOrigin = new URL(configuredOrigin).port === '3001';
+                    } catch (error) {
+                        console.warn('عنوان خادم الطباعة غير صالح:', error);
+                    }
+
+                    if (location.protocol === 'file:' || configuredServerOrigin) addOrigin(configuredOrigin);
+                    addOrigin('http://localhost:3001');
+                    addOrigin('http://127.0.0.1:3001');
+                    addOrigin(configuredOrigin);
+
+                    let lastError;
+                    for (const origin of origins) {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 12000);
+                        try {
+                            const response = await fetch(`${origin}/printers`, { signal: controller.signal });
+                            if (!response.ok) throw new Error(`الخادم رفض طلب الطابعات (${response.status})`);
+                            const result = await response.json();
+                            if (!Array.isArray(result)) throw new Error('استجابة قائمة الطابعات غير صالحة');
+                            printers = result;
+                            lastError = null;
+                            break;
+                        } catch (error) {
+                            lastError = error;
+                        } finally {
+                            clearTimeout(timeoutId);
+                        }
+                    }
+
+                    if (lastError) throw lastError;
+                }
+
+                if (!Array.isArray(printers)) throw new Error('استجابة قائمة الطابعات غير صالحة');
+                _printersCache = printers;   // حفظ في cache
+                renderPrinters(printers);
+
+            } catch (err) {
+                if (_printersCache && _printersCache.length > 0) {
+                    renderPrinters(_printersCache);
+                } else {
+                    badge.style.display = 'none';
+                    container.innerHTML = `
+                        <div class="no-printers-msg">
+                            <span class="big-icon">⚠️</span>
+                            تعذّر جلب قائمة الطابعات.<br>
+                            <small style="color:#64748b;">تأكد من تشغيل خادم النظام، ثم اضغط «تحديث القائمة»</small>
+                        </div>`;
+                }
+                console.warn('Printer fetch error:', err);
+            } finally {
+                refreshBtn.classList.remove('spinning');
+            }
+        }
+
+        function renderPrinters(printers) {
+            const container = document.getElementById('printersGridContainer');
+            const badge = document.getElementById('printerCountBadge');
+            const countNum = document.getElementById('printerCountNum');
+            const refreshBtn = document.getElementById('refreshPrintersBtn');
+            if (!container || !badge || !countNum || !refreshBtn) return;
+
+            const virtualPrinterTerms = ['fax', 'pdf', 'onenote', 'xps', 'document writer'];
+            _discoveredPrinters = (Array.isArray(printers) ? printers : []).filter(printer => {
+                const name = String(printer.name || printer).toLowerCase();
+                return !virtualPrinterTerms.some(term => name.includes(term));
+            });
+
+            if (_discoveredPrinters.length === 0) {
+                badge.style.display = 'none';
+                container.innerHTML = `
+                    <div class="no-printers-msg">
+                        <span class="big-icon">🚫</span>
+                        لم يتم العثور على طابعات فعلية مثبتة على هذا الجهاز.
+                    </div>`;
+                return;
+            }
+
+            countNum.textContent = _discoveredPrinters.length;
+            badge.style.display = 'inline-flex';
+            const grid = document.createElement('div');
+            grid.className = 'printers-grid';
+
+            _discoveredPrinters.forEach(printer => {
+                const name = printer.name || printer;
+                const card = document.createElement('div');
+                card.className = 'printer-card';
+                const statusDot = document.createElement('div');
+                statusDot.className = 'printer-status-dot';
+                const icon = document.createElement('div');
+                icon.className = 'printer-card-icon';
+                icon.textContent = '🖨️';
+                const nameElement = document.createElement('div');
+                nameElement.className = 'printer-card-name';
+                nameElement.textContent = name;
+                const actions = document.createElement('div');
+                actions.className = 'printer-card-actions';
+
+                const cashierButton = document.createElement('button');
+                cashierButton.className = 'assign-btn assign-cashier';
+                cashierButton.textContent = '📋 كاشير';
+                cashierButton.addEventListener('click', () => assignPrinter('cashier', name));
+
+                const kitchenButton = document.createElement('button');
+                kitchenButton.className = 'assign-btn assign-kitchen';
+                kitchenButton.textContent = '🍳 مطبخ';
+                kitchenButton.addEventListener('click', () => assignPrinter('kitchen', name));
+
+                actions.append(cashierButton, kitchenButton);
+                card.append(statusDot, icon, nameElement, actions);
+                grid.appendChild(card);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(grid);
+        }
+        /* ============================================================
+           نظام مواقع الطباعة الديناميكي
+        ============================================================ */
+
+        // البيانات: مصفوفة من { id, alias, printer }
+        let _printerLocations = [];
+        // الطابعات المكتشفة (cached)
+        let _discoveredPrinters = [];
+
+        function isPdfPrinterName(name) {
+            return /pdf|save as pdf|print to pdf/i.test(String(name || '').trim());
+        }
+
+        function removePdfPrinterLocations(locations) {
+            return (Array.isArray(locations) ? locations : []).filter(loc =>
+                loc && !isPdfPrinterName(loc.printer) && !isPdfPrinterName(loc.alias)
+            );
+        }
+        // معرّف الصف الذي يُعدَّل (null = إضافة جديدة)
+        let _editingLocationId = null;
+
+        /* ---- تحميل/حفظ ---- */
+        async function loadLocations() {
+            try {
+                _printerLocations = removePdfPrinterLocations(JSON.parse(localStorage.getItem('printerLocations') || '[]'));
+            } catch { _printerLocations = []; }
+
+            if (isPdfPrinterName(localStorage.getItem('cashierPrinterName'))) {
+                localStorage.removeItem('cashierPrinterName');
+                localStorage.removeItem('cashierPrinterAlias');
+            }
+            if (isPdfPrinterName(localStorage.getItem('kitchenPrinterName'))) {
+                localStorage.removeItem('kitchenPrinterName');
+                localStorage.removeItem('kitchenPrinterAlias');
+            }
+            localStorage.setItem('printerLocations', JSON.stringify(_printerLocations));
+
+            // عرض محلي فوري أولاً لضمان سرعة الاستجابة عدم التأخير
+            renderLocationsList();
+
+            if (window.DB && typeof DB.request === 'function') {
+                try {
+                    const res = await DB.request('/settings/printerLocations');
+                    if (res && res.value) {
+                        const serverLocs = JSON.parse(res.value);
+                        if (Array.isArray(serverLocs)) {
+                            _printerLocations = removePdfPrinterLocations(serverLocs);
+                            localStorage.setItem('printerLocations', JSON.stringify(_printerLocations));
+                            renderLocationsList();
+                        }
+                    }
+                } catch(e) {
+                    console.warn("Could not fetch printerLocations from server DB:", e);
+                }
+            }
+        }
+
+      async function saveLocations() {
+            // منع حفظ أي طابعة PDF وإزالة المواقع القديمة نهائياً
+            _printerLocations = removePdfPrinterLocations(_printerLocations);
+
+            // حفظ محلياً فوراً
+            localStorage.setItem('printerLocations', JSON.stringify(_printerLocations));
+            
+            // إرسال القائمة المحدثة للسيرفر
+            if (window.DB && typeof DB.request === 'function') {
+                try {
+                    await DB.request('/settings', 'POST', { 
+                        key: 'printerLocations', 
+                        value: JSON.stringify(_printerLocations) 
+                    });
+                } catch(e) {
+                    console.error("Failed to sync printerLocations to server DB:", e);
+                }
+            }
+        }
+        /* ---- عرض القائمة ---- */
+        const LOCATION_ICONS = ['🖨️','🍳','🥤','📦','🏪','🍔','☕','🍕','🥗','🛒'];
+        const CASH_ICONS    = { cash: '🧾', kitchen: '🍳' };
+
+        function getIcon(idx) { return LOCATION_ICONS[idx % LOCATION_ICONS.length]; }
+
+        // لا يجوز حذف موقع طباعة ما دام مستخدماً في توجيه أي صفحة أو زر طباعة.
+        function getLocationRoutingUsage(locationId) {
+            const usage = [];
+            try {
+                const rulesV2 = JSON.parse(localStorage.getItem('printRoutingRulesV2') || '{}');
+                Object.entries(rulesV2).forEach(([file, actions]) => {
+                    if (Array.isArray(actions)) {
+                        if (actions.includes(locationId)) usage.push(file);
+                        return;
+                    }
+                    Object.entries(actions || {}).forEach(([action, ids]) => {
+                        if (Array.isArray(ids) && ids.includes(locationId)) usage.push(`${file} — ${action}`);
+                    });
+                });
+                const legacyRules = JSON.parse(localStorage.getItem('printRoutingRules') || '{}');
+                Object.entries(legacyRules).forEach(([file, ids]) => {
+                    if (Array.isArray(ids) && ids.includes(locationId)) usage.push(file);
+                });
+            } catch (e) { console.warn('Unable to check printer routing usage:', e); }
+            return [...new Set(usage)];
+        }
+
+        function showPremiumAlert(msg, type = 'info') {
+            if (typeof window.showPremiumAlert === 'function' && window.showPremiumAlert !== showPremiumAlert) {
+                window.showPremiumAlert(msg, type);
+            }
+        }
+
+        function renderLocationsList() {
+            const list    = document.getElementById('locationsList');
+            const noMsg   = document.getElementById('noLocationsMsg');
+            const countEl = document.getElementById('locationsCountNum');
+            const setupStatus = document.getElementById('printSetupStatus');
+
+            countEl.textContent = _printerLocations.length;
+            list.querySelectorAll('.location-row').forEach(r => r.remove());
+
+            const cashierCount = _printerLocations.filter(loc => loc.invoiceType !== 'kitchen').length;
+            const kitchenCount = _printerLocations.filter(loc => loc.invoiceType === 'kitchen').length;
+            if (setupStatus) {
+                if (cashierCount === 0 || kitchenCount === 0) {
+                    setupStatus.textContent = `الإعداد ناقص: أضف موقع كاشير وموقع مطبخ (الحالي: كاشير ${cashierCount}، مطبخ ${kitchenCount}).`;
+                    setupStatus.style.color = '#fcd34d';
+                } else if (cashierCount > 1) {
+                    setupStatus.textContent = `تنبيه: لديك ${cashierCount} مواقع كاشير؛ ستُستخدم أول طابعة كاشير فقط. اترك موقعًا واحدًا لمنع الالتباس.`;
+                    setupStatus.style.color = '#fca5a5';
+                } else {
+                    setupStatus.textContent = `جاهز: فاتورة كاشير واحدة + تذكرة مطبخ (${kitchenCount} موقع${kitchenCount > 1 ? 'ات' : ''}).`;
+                    setupStatus.style.color = '#a7f3d0';
+                }
+            }
+
+            if (_printerLocations.length === 0) { noMsg.style.display = 'block'; return; }
+            noMsg.style.display = 'none';
+
+            _printerLocations.forEach((loc, idx) => {
+                const isCash   = loc.invoiceType !== 'kitchen';
+                const typeLbl  = isCash ? 'كاشير' : 'مطبخ';
+                const typeIcon = isCash ? '🧾' : '🍳';
+                const badgeCls = isCash ? 'cash' : 'kitchen';
+
+                const routingUsage = getLocationRoutingUsage(loc.id);
+                const isInUse = routingUsage.length > 0;
+                const row = document.createElement('div');
+                row.className = 'location-row';
+                row.setAttribute('data-id', loc.id);
+                row.innerHTML = `
+                    <div class="location-icon-badge">${getIcon(idx)}</div>
+                    <div class="location-info">
+                        <div class="location-alias">${escHtml(loc.alias)}</div>
+                        <div class="location-printer-name">🖨️ ${escHtml(loc.printer)}</div>
+                        <span class="invoice-type-badge ${badgeCls}">${typeIcon} ${typeLbl}</span>
+                    </div>
+                    <button class="location-edit-btn" onclick="openEditLocationModal('${loc.id}')" title="تعديل">✏️</button>
+                    <button class="location-delete-btn" onclick="deleteLocation('${loc.id}')" title="${isInUse ? 'عرض سبب عدم الحذف' : 'حذف'}">🗑️</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function escHtml(str) {
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+     /* ---- حذف موقع ---- */
+        async function deleteLocation(id) {
+            const loc = _printerLocations.find(l => l.id === id);
+            if (!loc) return;
+            
+            if (!confirm(`هل أنت متأكد من حذف موقع الطباعة "${loc.alias}"؟`)) {
+                return;
+            }
+
+            // 1. حذف العنصر من المصفوفة المحلية
+            _printerLocations = _printerLocations.filter(l => l.id !== id);
+            
+            // 2. الانتظار حتى يتم حفظ التغييرات في localStorage والسيرفر نهائياً
+            await saveLocations();
+            
+            // 3. إعادة رسم القائمة بعد نجاح الحفظ
+            renderLocationsList();
+            showPremiumAlert(`🗑️ تم حذف موقع "${loc.alias}" بنجاح!`, 'info');
+        }
+        /* ---- نوع الفاتورة ---- */
+        let _selectedInvoiceType = null; // 'cash' | 'kitchen'
+
+        function selectInvoiceType(type) {
+            _selectedInvoiceType = type;
+            document.getElementById('typeCardCash').className    = 'invoice-type-card' + (type === 'cash'    ? ' selected-cash'    : '');
+            document.getElementById('typeCardKitchen').className = 'invoice-type-card' + (type === 'kitchen' ? ' selected-kitchen' : '');
+            document.getElementById('aliasTypeError').textContent = '';
+        }
+
+        function _fillModal(loc, presetPrinter, presetType) {
+            // اسم الموقع
+            document.getElementById('aliasModalInput').value = loc ? loc.alias : (presetType === 'cash' ? 'كاشير' : presetType === 'kitchen' ? 'مطبخ' : '');
+            document.getElementById('aliasNameError').textContent  = '';
+            document.getElementById('aliasPrinterError').textContent = '';
+            document.getElementById('aliasTypeError').textContent   = '';
+            document.getElementById('aliasModalInput').classList.remove('error');
+
+            // طابعات
+            const sel = document.getElementById('modalPrinterSelect');
+            while (sel.options.length > 1) sel.remove(1);
+            const target = loc ? loc.printer : presetPrinter;
+            _discoveredPrinters.forEach(p => {
+                const n = p.name || p;
+                const opt = document.createElement('option');
+                opt.value = n; opt.textContent = n;
+                if (target && n === target) opt.selected = true;
+                sel.appendChild(opt);
+            });
+
+            // نوع الفاتورة
+            const savedType = loc ? (loc.invoiceType || 'cash') : presetType || null;
+            _selectedInvoiceType = savedType;
+            document.getElementById('typeCardCash').className    = 'invoice-type-card' + (savedType === 'cash'    ? ' selected-cash'    : '');
+            document.getElementById('typeCardKitchen').className = 'invoice-type-card' + (savedType === 'kitchen' ? ' selected-kitchen' : '');
+        }
+
+        /* ---- فتح Modal الإضافة ---- */
+        function openAddLocationModal(presetPrinter, presetType) {
+            _editingLocationId = null;
+            document.getElementById('aliasModalTitle').textContent = '➕ إضافة موقع طباعة';
+            document.getElementById('aliasConfirmBtn').textContent  = '✅ إضافة';
+            _fillModal(null, presetPrinter, presetType);
+            document.getElementById('aliasModalOverlay').classList.add('open');
+            setTimeout(() => document.getElementById('aliasModalInput').focus(), 350);
+        }
+
+        /* ---- فتح Modal التعديل ---- */
+        function openEditLocationModal(id) {
+            const loc = _printerLocations.find(l => l.id === id);
+            if (!loc) return;
+            _editingLocationId = id;
+            document.getElementById('aliasModalTitle').textContent = '✏️ تعديل موقع طباعة';
+            document.getElementById('aliasConfirmBtn').textContent  = '💾 حفظ التعديلات';
+            _fillModal(loc, null);
+            document.getElementById('aliasModalOverlay').classList.add('open');
+            setTimeout(() => document.getElementById('aliasModalInput').focus(), 350);
+        }
+
+        function closeAliasModal() {
+            document.getElementById('aliasModalOverlay').classList.remove('open');
+        }
+
+        /* ---- تأكيد الإضافة / التعديل ---- */
+        function confirmAddLocation() {
+            const alias   = document.getElementById('aliasModalInput').value.trim();
+            const printer = document.getElementById('modalPrinterSelect').value;
+            const nameErr = document.getElementById('aliasNameError');
+            const prtErr  = document.getElementById('aliasPrinterError');
+            const typeErr = document.getElementById('aliasTypeError');
+            const inp     = document.getElementById('aliasModalInput');
+
+            let hasErr = false;
+            nameErr.textContent = '';
+            prtErr.textContent  = '';
+            typeErr.textContent = '';
+            inp.classList.remove('error');
+
+            if (!alias) {
+                nameErr.textContent = '⚠️ اسم الموقع إجباري.';
+                inp.classList.add('error');
+                setTimeout(() => inp.classList.remove('error'), 600);
+                hasErr = true;
+            }
+            if (!printer) {
+                prtErr.textContent = '⚠️ يرجى اختيار طابعة.';
+                hasErr = true;
+            } else if (printer.toLowerCase().includes('pdf')) {
+                prtErr.textContent = '⚠️ طابعات PDF غير مدعومة. يرجى اختيار طابعة فعلية.';
+                hasErr = true;
+            }
+            if (!_selectedInvoiceType) {
+                typeErr.textContent = '⚠️ يرجى اختيار نوع الفاتورة (كاش أو مطبخ).';
+                hasErr = true;
+            }
+            if (hasErr) return;
+
+            if (_editingLocationId) {
+                // تعديل موجود
+                const idx = _printerLocations.findIndex(l => l.id === _editingLocationId);
+                if (idx !== -1) {
+                    _printerLocations[idx] = { ..._printerLocations[idx], alias, printer, invoiceType: _selectedInvoiceType };
+                }
+                // إذا تم تحديده كاش، يتم اعتماده فوراً كطابعة الكاشير الافتراضية للفواتير
+                if (_selectedInvoiceType === 'cash') {
+                    localStorage.setItem('cashierPrinterName', printer);
+                    localStorage.setItem('cashierPrinterAlias', alias);
+                    try {
+                        let v2 = JSON.parse(localStorage.getItem('printRoutingRulesV2') || '{}');
+                        ['Index1.html', 'index1.html', 'index.html'].forEach(page => {
+                            if (!v2[page]) v2[page] = {};
+                            v2[page]['requestAction:cashier'] = [printer];
+                            v2[page]['processFinalPrint'] = [printer];
+                            v2[page]['cash'] = [printer];
+                        });
+                        localStorage.setItem('printRoutingRulesV2', JSON.stringify(v2));
+                    } catch(e) {}
+                } else if (_selectedInvoiceType === 'kitchen') {
+                    localStorage.setItem('kitchenPrinterName', printer);
+                    localStorage.setItem('kitchenPrinterAlias', alias);
+                }
+                saveLocations();
+                renderLocationsList();
+                closeAliasModal();
+                showPremiumAlert(`💾 تم تعديل موقع "${alias}" بنجاح!`, 'success');
+            } else {
+                // إضافة جديدة
+                _printerLocations.push({ id: 'loc_' + Date.now(), alias, printer, invoiceType: _selectedInvoiceType });
+                // إذا تم تحديده كاش، يتم اعتماده فوراً كطابعة الكاشير الافتراضية للفواتير
+                if (_selectedInvoiceType === 'cash') {
+                    localStorage.setItem('cashierPrinterName', printer);
+                    localStorage.setItem('cashierPrinterAlias', alias);
+                    try {
+                        let v2 = JSON.parse(localStorage.getItem('printRoutingRulesV2') || '{}');
+                        ['Index1.html', 'index1.html', 'index.html'].forEach(page => {
+                            if (!v2[page]) v2[page] = {};
+                            v2[page]['requestAction:cashier'] = [printer];
+                            v2[page]['processFinalPrint'] = [printer];
+                            v2[page]['cash'] = [printer];
+                        });
+                        localStorage.setItem('printRoutingRulesV2', JSON.stringify(v2));
+                    } catch(e) {}
+                } else if (_selectedInvoiceType === 'kitchen') {
+                    localStorage.setItem('kitchenPrinterName', printer);
+                    localStorage.setItem('kitchenPrinterAlias', alias);
+                }
+                saveLocations();
+                renderLocationsList();
+                closeAliasModal();
+                showPremiumAlert(`✅ تم إضافة موقع "${alias}" بنجاح!`, 'success');
+            }
+        }
+
+        // Enter / Escape في المودال
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('aliasModalOverlay').classList.contains('open')) return;
+            if (e.key === 'Enter')  confirmAddLocation();
+            if (e.key === 'Escape') closeAliasModal();
+        });
+
+        /* ---- من بطاقات الطابعات المكتشفة ---- */
+        function assignPrinter(type, name) {
+            openAddLocationModal(name, type === 'cashier' ? 'cash' : 'kitchen');
+        }
+
+        function setPrinterName(type, name) {
+            // kept for compatibility — no-op in new system
+        }
+
+        function displayLogo(src) {
+            const container = document.getElementById('logoPreviewContainer');
+            const removeBtn = document.getElementById('removeLogoBtn');
+
+            if (src) {
+                container.innerHTML = `<img src="${src}">`;
+                removeBtn.style.display = 'block';
+            } else {
+                container.innerHTML = `<span>لا يوجد شعار</span>`;
+                removeBtn.style.display = 'none';
+            }
+        }
+
+        function loadAllSettings() {
+            // تحميل مواقع الطباعة
+            loadLocations();
+            // تهجير البيانات القديمة — مرة واحدة فقط، ولا نُعيد التهجير لو المستخدم حذف المواقع يدوياً
+            const _migrationDone = localStorage.getItem('printerLocationsMigrated');
+            if (_printerLocations.length === 0 && !_migrationDone) {
+                const oldCashierName  = localStorage.getItem('cashierPrinterName');
+                const oldCashierAlias = localStorage.getItem('cashierPrinterAlias') || 'كاشير';
+                const oldKitchenName  = localStorage.getItem('kitchenPrinterName');
+                const oldKitchenAlias = localStorage.getItem('kitchenPrinterAlias') || 'مطبخ';
+                let migrated = false;
+                if (oldCashierName && oldCashierName !== 'foul' && !isPdfPrinterName(oldCashierName) && !_printerLocations.some(l => l.printer === oldCashierName)) {
+                    _printerLocations.push({ id: 'loc_cash', alias: oldCashierAlias, printer: oldCashierName, invoiceType: 'cash' });
+                    migrated = true;
+                }
+                if (oldKitchenName && oldKitchenName !== 'foul1' && !isPdfPrinterName(oldKitchenName) && !_printerLocations.some(l => l.printer === oldKitchenName)) {
+                    _printerLocations.push({ id: 'loc_kitchen', alias: oldKitchenAlias, printer: oldKitchenName, invoiceType: 'kitchen' });
+                    migrated = true;
+                }
+                if (migrated) {
+                    localStorage.setItem('printerLocationsMigrated', '1');
+                    saveLocations();
+                    renderLocationsList();
+                } else {
+                    // القائمة فاضية ولا يوجد بيانات قديمة — سجّل إن التهجير تم لمنع التكرار
+                    localStorage.setItem('printerLocationsMigrated', '1');
+                }
+            } else if (_printerLocations.length > 0 && !_migrationDone) {
+                // يوجد مواقع مضافة يدوياً — اعتبر التهجير منتهياً
+                localStorage.setItem('printerLocationsMigrated', '1');
+            }
+
+            document.getElementById('shopName').value = localStorage.getItem('shopName') || 'الرفاعي';
+            document.getElementById('shopSlogan').value = localStorage.getItem('shopSlogan') || 'احلي مشويات في مصر';
+            document.getElementById('thankYouMsg').value = localStorage.getItem('thankYouMsg') || 'شكراً لزيارتكم';
+            document.getElementById('customerWelcomeMessage').value = localStorage.getItem('customerWelcomeMessage') || 'أهلًا بك في مطعمنا! يسعدنا طلبك من المنيو الإلكتروني:';
+            document.getElementById('customerMenuOpenTime').value = localStorage.getItem('customerMenuOpenTime') || '10:00';
+            document.getElementById('customerMenuCloseTime').value = localStorage.getItem('customerMenuCloseTime') || '23:59';
+            updateCustomerMenuCloseButton();
+            const defaultMenuUrl = window.location.protocol === 'file:'
+                ? 'http://localhost:3001/customer_menu.html'
+                : new URL('customer_menu.html', window.location.href).toString();
+
+            fetch((window.POS_API_ORIGIN || 'http://localhost:3001') + '/api/qr_info', { cache: 'no-store' })
+                .then(response => response.ok ? response.json() : null)
+                .then(info => {
+                    const liveUrl = info && info.menu_url ? info.menu_url : '';
+                    document.getElementById('customerMenuUrl').value = liveUrl || localStorage.getItem('customerMenuUrl') || defaultMenuUrl;
+                })
+                .catch(() => {
+                    document.getElementById('customerMenuUrl').value = localStorage.getItem('customerMenuUrl') || defaultMenuUrl;
+                });
+
+            const savedLogo = localStorage.getItem('shopLogo');
+            if (savedLogo) {
+                displayLogo(savedLogo);
+                window.tempLogo = savedLogo;
+            }
+        }
+
+        async function saveAllSettings() {
+            const shopName = (document.getElementById('shopName').value || '').trim();
+            const slogan = (document.getElementById('shopSlogan').value || '').trim();
+            const thankYou = (document.getElementById('thankYouMsg').value || '').trim();
+            const welcomeMessage = (document.getElementById('customerWelcomeMessage').value || '').trim();
+            const menuUrl = (document.getElementById('customerMenuUrl').value || '').trim();
+            const openTime = (document.getElementById('customerMenuOpenTime').value || '').trim();
+            const closeTime = (document.getElementById('customerMenuCloseTime').value || '').trim();
+
+            localStorage.setItem('shopName', shopName);
+            localStorage.setItem('shopSlogan', slogan);
+            localStorage.setItem('thankYouMsg', thankYou);
+            localStorage.setItem('customerWelcomeMessage', welcomeMessage);
+            localStorage.setItem('customerMenuUrl', menuUrl);
+            localStorage.setItem('customerMenuOpenTime', openTime);
+            localStorage.setItem('customerMenuCloseTime', closeTime);
+
+            // حفظ التحديثات في نموذج الفواتير الموحد invoiceTemplateSettings أيضاً
+            try {
+                let tpl = JSON.parse(localStorage.getItem('invoiceTemplateSettings') || '{}');
+                ['delivery', 'hall', 'takeaway'].forEach(k => {
+                    if (!tpl[k] || typeof tpl[k] !== 'object') tpl[k] = {};
+                    if (shopName) tpl[k].shopName = shopName;
+                    if (slogan) tpl[k].shopSubtitle = slogan;
+                    if (thankYou) tpl[k].thankYouMsg = thankYou;
+                });
+                if (window.tempLogo) tpl.logoData = window.tempLogo;
+                localStorage.setItem('invoiceTemplateSettings', JSON.stringify(tpl));
+            } catch (e) {}
+
+            // مواقع الطباعة محفوظة تلقائياً عند كل إضافة/حذف
+            saveLocations();
+
+            if (window.tempLogo) {
+                localStorage.setItem('shopLogo', window.tempLogo);
+            } else {
+                localStorage.removeItem('shopLogo');
+            }
+
+            if (window.DB) {
+                try {
+                    const reqs = [
+                        DB.request('/settings', 'POST', { key: 'printerLocations', value: JSON.stringify(_printerLocations) }),
+                        DB.request('/settings', 'POST', { key: 'shopName', value: shopName }),
+                        DB.request('/settings', 'POST', { key: 'shopSlogan', value: slogan }),
+                        DB.request('/settings', 'POST', { key: 'thankYouMsg', value: thankYou }),
+                        DB.request('/settings', 'POST', { key: 'customerWelcomeMessage', value: welcomeMessage }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuUrl', value: menuUrl }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuOpenTime', value: openTime }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuCloseTime', value: closeTime }),
+                        DB.request('/settings', 'POST', { key: 'customerMenuManualClosed', value: localStorage.getItem('customerMenuManualClosed') === 'true' ? 'true' : 'false' }),
+                        DB.request('/settings', 'POST', { key: 'invoiceTemplateSettings', value: localStorage.getItem('invoiceTemplateSettings') || '{}' })
+                    ];
+                    if (window.tempLogo) {
+                        reqs.push(DB.request('/settings', 'POST', { key: 'shopLogo', value: window.tempLogo }));
+                    }
+                    const results = await Promise.all(reqs);
+                    const failed = results.some(result => !result || result.success !== true);
+                    if (failed) {
+                        showPremiumAlert('⚠️ تم تغيير الوقت على هذا الجهاز، لكن الخادم لم يؤكد حفظه بالكامل. اضغط حفظ الإعدادات مرة أخرى.', 'warning');
+                        return;
+                    }
+                } catch (e) {
+                    console.error("Settings Sync Failed:", e);
+                    showPremiumAlert('⚠️ تعذر مزامنة وقت المنيو مع الخادم. يرجى المحاولة مرة أخرى.', 'warning');
+                    return;
+                }
+            }
+
+            showPremiumAlert('✅ تم حفظ كافة الإعدادات بنجاح وسيتم تطبيقها على المنيو والفواتير الجديدة.', 'success');
+        }
+
+        function updateCustomerMenuCloseButton() {
+            const button = document.getElementById('customerMenuManualCloseBtn');
+            if (!button) return;
+            const isClosed = localStorage.getItem('customerMenuManualClosed') === 'true';
+            button.textContent = isClosed ? '🔓 فتح المنيو الآن' : '🔒 إغلاق الآن';
+            button.style.background = isClosed ? '#10b981' : '#ef4444';
+        }
+
+        async function toggleCustomerMenuManualClose() {
+            const isClosed = localStorage.getItem('customerMenuManualClosed') === 'true';
+            const nextClosed = !isClosed;
+            localStorage.setItem('customerMenuManualClosed', nextClosed ? 'true' : 'false');
+            updateCustomerMenuCloseButton();
+            if (window.DB) {
+                try {
+                    await DB.request('/settings', 'POST', {
+                        key: 'customerMenuManualClosed',
+                        value: nextClosed ? 'true' : 'false'
+                    });
+                } catch (error) {
+                    console.error('تعذر مزامنة حالة إغلاق المنيو:', error);
+                }
+            }
+            showPremiumAlert(nextClosed
+                ? '🔒 تم إغلاق منيو العملاء الآن.'
+                : '🔓 تم فتح منيو العملاء الآن.', nextClosed ? 'warning' : 'success');
+        }
+    </script>
+</body>
+
+</html>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الصفحة الرئيسية</title>
+    <title>نظام إدارة الصيدلية</title>
      <link rel="stylesheet" href="cashier-system.css">
     <link rel="stylesheet" href="icons.css">
     <link rel="stylesheet" href="lib/google-fonts/cairo.css">
@@ -878,7 +878,7 @@
         .kbd-key.backspace { max-width: 90px; background: rgba(239, 68, 68, 0.2); }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -998,39 +998,29 @@
 
 
     <section class="card-grid">
-        <div class="card module-card" data-module-id="takeaway">
-            <button class="nav-btn" onclick="startTakeawayOrder()">
-                <i class="fas fa-utensils"></i> تيك اواي
+        <div class="card module-card" data-module-id="products">
+            <button class="nav-btn" onclick="location.href='add producr.html'">
+                <i class="fas fa-capsules"></i> الأدوية والأصناف
             </button>
         </div>
-        <div class="card module-card" data-module-id="dine_in">
-            <button class="nav-btn" onclick="location.href='hall_tables.html'">
-                <i class="fas fa-chair"></i> طلبات الصالة
+        <div class="card module-card" data-module-id="inventory">
+            <button class="nav-btn" onclick="location.href='inventory_management.html'">
+                <i class="fas fa-boxes-stacked"></i> المخزون والصلاحية
             </button>
         </div>
-
-
-
-        <div class="card module-card" data-module-id="staff_order">
-            <button class="nav-btn" onclick="location.href='staff_selection.html'">
-                <i class="fas fa-users-cog"></i> طلب موظفين
-            </button>
-        </div>
-
-        <div class="card module-card" data-module-id="delivery">
-            <button class="nav-btn" onclick="localStorage.removeItem('selected_table'); openDeliveryWindow()">
-                <i class="fas fa-phone"></i> توصيل
-            </button>
-        </div>
-       
-        <div class="card module-card" data-module-id="online_orders">
-            <button class="nav-btn" onclick="location.href='cashier_orders.html'">
-                <i class="fa-solid fa-bell-concierge" style="color: #f59e0b;"></i> الطلبات الواردة 
+        <div class="card module-card" data-module-id="inventory">
+            <button class="nav-btn" onclick="location.href='expiry_alerts.html'">
+                <i class="fas fa-bell"></i> شاشة التنبيهات
             </button>
         </div>
         <div class="card module-card" data-module-id="delivery_monitor">
             <button class="nav-btn" onclick="location.href='delevary.html'">
-                <i class="fas fa-truck"></i> متابعة التوصيل
+                <i class="fas fa-truck-fast"></i> متابعة توصيل الأدوية
+            </button>
+        </div>
+        <div class="card module-card" data-module-id="driver_reports">
+            <button class="nav-btn" onclick="location.href='driver_report.html'">
+                <i class="fas fa-clipboard-list"></i> تقارير المندوبين
             </button>
         </div>
 
@@ -1058,17 +1048,9 @@
             </button>
         </div>
 
-        <div class="card module-card" data-module-id="driver_reports">
-            <button class="nav-btn" onclick="location.href='driver_report.html'">
-                <i class="fas fa-clipboard-list"></i> تقارير السائقين
-            </button>
-        </div>
-
-
-
         <div class="card module-card" data-module-id="purchase">
             <button class="nav-btn" onclick="location.href='purchase_orders.html'">
-                <i class="fas fa-truck-loading"></i> المشتريات والتوريدات
+                <i class="fas fa-truck-loading"></i> المشتريات والموردون
             </button>
         </div>
 

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاشة التنبيهات</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="api.js"></script>
+    <script src="permissions.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            color-scheme: dark;
+            --page-bg: #0f172a;
+            --surface: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.12);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #818cf8;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body.theme-light3d2025,
+        body.theme-classic {
+            color-scheme: light;
+            --page-bg: #f1f5f9;
+            --surface: #fff;
+            --border: rgba(31, 41, 55, 0.12);
+            --text: #1f2937;
+            --muted: #64748b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px calc(var(--nav-drawer-width, 130px) + 20px) 20px 20px;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        main { max-width: 1250px; margin: 0 auto; }
+
+        .nav-drawer-container { box-shadow: none !important; }
+
+        .page-header, .toolbar, .stat-card, .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+        }
+
+        h1 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 1.8rem); }
+        .subtitle { margin: 4px 0 0; color: var(--muted); }
+        .header-actions, .toolbar, .filter-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 14px;
+            color: var(--text);
+            background: var(--surface);
+            cursor: pointer;
+        }
+
+        button:hover, button.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.18); }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card { padding: 12px 16px; border-right: 4px solid var(--accent); }
+        .stat-card.warning { border-right-color: var(--warning); }
+        .stat-card.danger { border-right-color: var(--danger); }
+        .stat-label { color: var(--muted); font-weight: 700; }
+        .stat-value { display: block; margin-top: 2px; font-size: 1.5rem; font-weight: 900; }
+
+        .toolbar { justify-content: space-between; padding: 10px 12px; margin-bottom: 12px; }
+        .toolbar label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; }
+        .toolbar input[type="number"], .toolbar input[type="search"] {
+            min-height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 10px;
+            color: var(--text);
+            background: var(--page-bg);
+        }
+        .toolbar input[type="number"] { width: 82px; }
+        .toolbar input[type="search"] { width: min(320px, 75vw); }
+
+        .table-wrap { overflow: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); background: rgba(127, 127, 127, 0.08); white-space: nowrap; }
+        tbody tr:hover { background: rgba(127, 127, 127, 0.07); }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .badge.expired { color: #fecaca; background: rgba(239, 68, 68, 0.18); }
+        .badge.soon { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
+        body.theme-light3d2025 .badge.expired,
+        body.theme-classic .badge.expired { color: #b91c1c; }
+        body.theme-light3d2025 .badge.soon,
+        body.theme-classic .badge.soon { color: #92400e; }
+
+        .empty, .error { padding: 38px 16px; text-align: center; color: var(--muted); }
+        .error { color: var(--danger); }
+        @media (max-width: 700px) {
+            body { padding: 12px calc(var(--nav-drawer-width, 130px) + 12px) 12px 10px; }
+            .page-header { padding: 12px; }
+            .stats { grid-template-columns: 1fr; gap: 9px; }
+            .stat-card { padding: 10px 14px; }
+            .stat-value { font-size: 1.4rem; }
+            .toolbar { align-items: stretch; }
+            .filter-group { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header class="page-header">
+            <div>
+                <h1><i class="fa-solid fa-bell" aria-hidden="true"></i> شاشة التنبيهات</h1>
+                <p class="subtitle">متابعة تشغيلات الأدوية المنتهية أو التي اقترب موعد انتهائها.</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="refreshAlerts"><i class="fa-solid fa-rotate"></i> تحديث البيانات</button>
+                <button type="button" onclick="location.href='inventory_management.html'"><i class="fa-solid fa-boxes-stacked"></i> المخزون</button>
+            </div>
+        </header>
+
+        <section class="stats" aria-label="ملخص التنبيهات">
+            <article class="stat-card">
+                <span class="stat-label">إجمالي التشغيلات التي تحتاج متابعة</span>
+                <strong class="stat-value" id="totalCount">0</strong>
+            </article>
+            <article class="stat-card danger">
+                <span class="stat-label">تشغيلات منتهية وبها رصيد</span>
+                <strong class="stat-value" id="expiredCount">0</strong>
+            </article>
+            <article class="stat-card warning">
+                <span class="stat-label">تشغيلات بدأ موعد التنبيه لها</span>
+                <strong class="stat-value" id="soonCount">0</strong>
+            </article>
+        </section>
+
+        <section class="toolbar" aria-label="خيارات التنبيهات">
+            <div class="filter-group" id="alertFilters">
+                <button type="button" class="active" data-filter="all">الكل</button>
+                <button type="button" data-filter="expired">منتهي</button>
+                <button type="button" data-filter="soon">قريب الانتهاء</button>
+            </div>
+            <div class="filter-group">
+                <input id="alertSearch" type="search" placeholder="ابحث باسم الدواء أو رقم التشغيلة أو الباركود">
+            </div>
+        </section>
+
+        <section class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>اسم الدواء</th>
+                        <th>العبوة / التركيز</th>
+                        <th>رقم التشغيلة</th>
+                        <th>الكمية المتبقية</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>بدء التنبيه</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody id="alertsBody">
+                    <tr><td class="empty" colspan="7">جارٍ تحميل بيانات التشغيلات...</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            const body = document.getElementById('alertsBody');
+            const searchInput = document.getElementById('alertSearch');
+            let currentFilter = 'all';
+            let allAlerts = [];
+
+            const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+
+            function daysUntil(dateText) {
+                const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateText || ''));
+                if (!match) return null;
+                const expiry = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                if (expiry.getFullYear() !== Number(match[1]) ||
+                    expiry.getMonth() !== Number(match[2]) - 1 ||
+                    expiry.getDate() !== Number(match[3])) return null;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return Math.round((expiry.getTime() - today.getTime()) / 86400000);
+            }
+
+            function collectAlerts() {
+                const products = JSON.parse(localStorage.getItem('products') || '[]');
+                if (!Array.isArray(products)) throw new Error('بيانات الأدوية المحفوظة غير صالحة.');
+                const alerts = [];
+
+                products.forEach(product => {
+                    if (!product || !product.name) return;
+                    const variantsWithBatches = Array.isArray(product.prices)
+                        ? product.prices.filter(price =>
+                            price && typeof price === 'object' &&
+                            Array.isArray(price.batches) && price.batches.length > 0
+                        )
+                        : [];
+                    const variants = variantsWithBatches.length > 0
+                        ? variantsWithBatches
+                        : [{ label: '', batches: product.batches }];
+
+                    variants.forEach(variant => {
+                        const batches = Array.isArray(variant?.batches) ? variant.batches : [];
+                        batches.forEach(batch => {
+                            const quantity = Number(batch?.quantity);
+                            const days = daysUntil(batch?.expiryDate);
+                            const alertDate = batch?.alertDate || '';
+                            const daysUntilAlert = alertDate ? daysUntil(alertDate) : null;
+                            const alertReached = days !== null && (days < 0 ||
+                                (alertDate && daysUntilAlert !== null && daysUntilAlert <= 0));
+                            if (!Number.isFinite(quantity) || quantity <= 0 || !alertReached) return;
+                            alerts.push({
+                                name: product.name,
+                                variant: variant.label || '',
+                                barcode: product.barcode || '',
+                                batchNumber: batch.batchNumber || '—',
+                                quantity,
+                                expiryDate: batch.expiryDate,
+                                alertDate: alertDate || '',
+                                days,
+                                state: days < 0 ? 'expired' : 'soon'
+                            });
+                        });
+                    });
+                });
+                return alerts.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'ar'));
+            }
+
+            function renderAlerts() {
+                const query = searchInput.value.trim().toLocaleLowerCase();
+                const visibleAlerts = allAlerts.filter(alert => {
+                    if (currentFilter !== 'all' && alert.state !== currentFilter) return false;
+                    return !query || `${alert.name} ${alert.variant} ${alert.batchNumber} ${alert.barcode}`
+                        .toLocaleLowerCase().includes(query);
+                });
+
+                document.getElementById('totalCount').textContent = String(allAlerts.length);
+                document.getElementById('expiredCount').textContent =
+                    String(allAlerts.filter(alert => alert.state === 'expired').length);
+                document.getElementById('soonCount').textContent =
+                    String(allAlerts.filter(alert => alert.state === 'soon').length);
+
+                if (!visibleAlerts.length) {
+                body.innerHTML = `<tr><td class="empty" colspan="7">${
+                        allAlerts.length ? 'لا توجد تشغيلات مطابقة لخيارات البحث.' : 'لا توجد تشغيلات منتهية أو قريبة الانتهاء وبها رصيد.'
+                    }</td></tr>`;
+                    return;
+                }
+
+                body.innerHTML = visibleAlerts.map(alert => {
+                    const status = alert.state === 'expired'
+                        ? `منتهي منذ ${Math.abs(alert.days)} يوم`
+                        : alert.days === 0 ? 'ينتهي اليوم' : `متبقي ${alert.days} يوم`;
+                    return `<tr>
+                        <td><strong>${escapeHtml(alert.name)}</strong></td>
+                        <td>${escapeHtml(alert.variant || 'أساسي')}</td>
+                        <td>${escapeHtml(alert.batchNumber)}</td>
+                        <td>${escapeHtml(alert.quantity)}</td>
+                        <td dir="ltr" style="text-align:right">${escapeHtml(alert.expiryDate)}</td>
+                        <td dir="ltr" style="text-align:right">${escapeHtml(alert.alertDate || 'لم يحدد')}</td>
+                        <td><span class="badge ${alert.state}">${escapeHtml(status)}</span></td>
+                    </tr>`;
+                }).join('');
+            }
+
+            let isRefreshing = false;
+            async function refreshAlerts() {
+                if (isRefreshing) return;
+                isRefreshing = true;
+                body.innerHTML = '<tr><td class="empty" colspan="7">جارٍ تحديث بيانات التشغيلات...</td></tr>';
+                try {
+                    if (window.DB && typeof window.DB.pull === 'function') await window.DB.pull();
+                    allAlerts = collectAlerts();
+                    renderAlerts();
+                } catch (error) {
+                    console.error('تعذر تحميل تنبيهات الصلاحية:', error);
+                    body.innerHTML = `<tr><td class="error" colspan="7">تعذر تحميل تنبيهات الصلاحية: ${escapeHtml(error.message)}</td></tr>`;
+                } finally {
+                    isRefreshing = false;
+                }
+            }
+
+            function refreshFromLocalData() {
+                try {
+                    allAlerts = collectAlerts();
+                    renderAlerts();
+                } catch (error) {
+                    console.error('تعذر قراءة تنبيهات الصلاحية من البيانات المحلية:', error);
+                    body.innerHTML = `<tr><td class="error" colspan="7">تعذر قراءة بيانات التنبيهات: ${escapeHtml(error.message)}</td></tr>`;
+                }
+            }
+
+            document.getElementById('alertFilters').addEventListener('click', event => {
+                const button = event.target.closest('button[data-filter]');
+                if (!button) return;
+                currentFilter = button.dataset.filter;
+                document.querySelectorAll('#alertFilters button').forEach(item =>
+                    item.classList.toggle('active', item === button)
+                );
+                renderAlerts();
+            });
+            searchInput.addEventListener('input', renderAlerts);
+            document.getElementById('refreshAlerts').addEventListener('click', refreshAlerts);
+            document.addEventListener('DOMContentLoaded', async () => {
+                if (typeof initPagePermission === 'function') initPagePermission('inventory');
+                await refreshAlerts();
+            });
+            window.addEventListener('storage', event => {
+                if (event.key === 'products') refreshFromLocalData();
+            });
+            window.addEventListener('db-updated', refreshFromLocalData);
+        })();
+    </script>
+</body>
+</html>

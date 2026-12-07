@@ -12,13 +12,18 @@
     <script src="api.js"></script>
     <script src="activation.js"></script>
     <script src="protection.js"></script>
-    <script src="auth-check.js"></script>
+           <script src="auth-check.js"></script>
     <script src="permissions.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             await initPagePermission('products', () => {
                 console.log('✅ تم منح الصلاحية للوصول إلى صفحة المنتجات');
             });
+            const expiryDaysInput = document.getElementById('ap_expiryWarningDays');
+            if (expiryDaysInput) {
+                const savedDays = Number(localStorage.getItem('expiryWarningDays'));
+                expiryDaysInput.value = Number.isFinite(savedDays) && savedDays >= 0 ? String(savedDays) : '90';
+            }
         });
     </script>
     <style>
@@ -548,7 +553,7 @@
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -638,8 +643,8 @@
 
             <section class="panel" style="flex: 1;">
                 <div class="panel-header">
-                    <i class="fas fa-shopping-basket"></i>
-                    <h3>إدارة قائمة المنتجات</h3>
+                    <i class="fas fa-capsules"></i>
+                    <h3>إدارة الأدوية والأصناف</h3>
                 </div>
 
                 <div class="form-section modern-product-form">
@@ -668,16 +673,11 @@
 
                     <!-- 2. بيانات الصنف الأساسية والمخزون -->
                     <div class="form-block">
-                        <div class="block-title"><i class="fas fa-tag"></i> البيانات الأساسية والمخزون</div>
+                        <div class="block-title"><i class="fas fa-tag"></i> بيانات الدواء والمخزون</div>
                         <div class="form-grid-4">
                             <div class="form-field" style="grid-column: span 2;">
-                                <label><i class="fas fa-signature"></i> اسم المنتج</label>
-                                <div class="input-with-color">
-                                    <input id="ap_newProductName" placeholder="اسم المنتج..." style="font-weight:700;">
-                                    <div class="color-picker-wrap" title="لون الزر">
-                                        <input id="ap_newProductColor" placeholder="color">
-                                    </div>
-                                </div>
+                                <label><i class="fas fa-signature"></i> الاسم التجاري</label>
+                                <input id="ap_newProductName" placeholder="اسم الدواء أو الصنف..." style="font-weight:700;">
                             </div>
                             <div class="form-field">
                                 <label><i class="fas fa-boxes-stacked"></i> رصيد البداية</label>
@@ -688,7 +688,48 @@
                                 <input id="ap_lowStockWarn" type="number" step="0.001" placeholder="5">
                             </div>
                         </div>
-                        <div style="margin-top: 10px;">
+                        <div class="form-grid-4" style="margin-top:12px;">
+                            <div class="form-field">
+                                <label><i class="fas fa-barcode"></i> الباركود</label>
+                                <input id="ap_productBarcode" inputmode="numeric" autocomplete="off" placeholder="امسح أو أدخل الباركود">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-flask"></i> المادة الفعالة</label>
+                                <input id="ap_activeIngredient" placeholder="الاسم العلمي">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-weight-hanging"></i> التركيز</label>
+                                <input id="ap_strength" placeholder="مثال: 500 مجم">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-pills"></i> الشكل الدوائي</label>
+                                <input id="ap_dosageForm" placeholder="أقراص، شراب، كريم">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-box"></i> وحدة البيع</label>
+                                <input id="ap_productUnit" placeholder="علبة، شريط، زجاجة">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-barcode"></i> رقم التشغيلة الافتتاحية</label>
+                                <input id="ap_initialBatchNumber" autocomplete="off" placeholder="رقم التشغيلة">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-calendar-xmark"></i> صلاحية الرصيد الافتتاحي</label>
+                                <input id="ap_initialExpiryDate" type="date">
+                            </div>
+                            <div class="form-field">
+                                <label><i class="fas fa-bell"></i> تنبيه قرب انتهاء الصلاحية (أيام)</label>
+                                <input id="ap_expiryWarningDays" type="number" min="0" step="1" value="90" onchange="localStorage.setItem('expiryWarningDays', this.value)">
+                            </div>
+                            <label class="custom-checkbox" style="display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:8px;">
+                                <input id="ap_requiresPrescription" type="checkbox">
+                                <span style="font-weight:800;">يتطلب وصفة طبية</span>
+                            </label>
+                        </div>
+                        <div style="display:none;">
+                            <input id="ap_newProductColor" value="#16a085">
+                        </div>
+                        <div style="display:none;">
                             <label class="custom-checkbox" style="display:inline-flex; padding:6px 14px; border-radius:8px;">
                                 <input id="ap_isRawMaterial" type="checkbox">
                                 <span style="font-weight:800; color:var(--success);"><i class="fas fa-leaf"></i> هذا الصنف مادة أولية / خامة (Raw Material)</span>
@@ -697,7 +738,7 @@
                     </div>
 
                     <!-- 3. المكونات والخصم من الخام (Recipe) -->
-                    <div class="form-block" id="ap_recipeSection">
+                    <div class="form-block" id="ap_recipeSection" style="display:none;">
                         <div class="block-title" style="display:flex; justify-content:space-between; align-items:center;">
                             <span><i class="fas fa-utensils"></i> مكونات المنتج والمواد الأولية (Recipe)</span>
                             <button type="button" id="ap_openRecipeBtn" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;">
@@ -721,7 +762,7 @@
                     </div>
 
                     <!-- 6. طابعات المطبخ والأوردر -->
-                    <div class="form-block">
+                    <div class="form-block" style="display:none;">
                         <div class="block-title"><i class="fas fa-print"></i> طابعات التشغيل والأقسام (اختياري)</div>
                         <div id="ap_printerLocationsContainer" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
                     </div>
@@ -814,8 +855,8 @@
 
         
     </script>
-    <script src="add.js?v=hide-product-images-20261118"></script>
-    <script src="script.js?v=hide-product-images-20261118"></script>
+    <script src="add.js?v=pharmacy-expiry-edit-20261206"></script>
+    <script src="script.js?v=pharmacy-save-feedback-20261206"></script>
 </body>
 
 </html>

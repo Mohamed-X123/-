@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة أزرار القائمة الجانبية</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg-color: #0f172a;
+            --surface: rgba(30, 41, 59, 0.88);
+            --card-bg: rgba(51, 65, 85, 0.72);
+            --primary: #f8fafc;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: rgba(148, 163, 184, 0.25);
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --hover: rgba(56, 189, 248, 0.12);
+            --shadow: 0 18px 45px rgba(2, 6, 23, 0.3);
+        }
+
+        body.theme-light {
+            color-scheme: light;
+            --bg-color: #f1f5f9;
+            --surface: #ffffff;
+            --card-bg: #f8fafc;
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --success: #059669;
+            --danger: #dc2626;
+            --border: #dbe3ee;
+            --text: #1e293b;
+            --muted: #64748b;
+            --hover: #eff6ff;
+            --shadow: 0 16px 38px rgba(15, 23, 42, 0.1);
+        }
+
+        body {
+            font-family: 'Cairo', Tahoma, sans-serif;
+            background: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 28px 20px;
+            direction: rtl;
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 22px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: clamp(1.2rem, 3vw, 1.7rem);
+        }
+
+        .actions-top {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font: inherit;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .btn-save {
+            background: var(--success);
+        }
+
+        .btn-reset {
+            background: var(--danger);
+        }
+
+        .btn-select {
+            background-color: var(--accent);
+        }
+
+        .theme-toggle {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.15rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            background: var(--hover);
+        }
+
+        .alert-box {
+            padding: 14px 16px;
+            background: var(--hover);
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--accent);
+            border-radius: 14px;
+            margin-bottom: 22px;
+            font-size: 0.95rem;
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .item-card:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-info i {
+            font-size: 1.2rem;
+            color: var(--accent);
+            width: 24px;
+            text-align: center;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--muted);
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(-22px);
+        }
+
+        #toast {
+            visibility: hidden;
+            max-width: calc(100vw - 32px);
+            background-color: #0f172a;
+            color: #fff;
+            text-align: center;
+            border-radius: 12px;
+            padding: 12px 18px;
+            position: fixed;
+            z-index: 999;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 0.95rem;
+            box-shadow: var(--shadow);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 14px; }
+            .container { padding: 18px; border-radius: 18px; }
+            .header { align-items: flex-start; flex-direction: column; }
+            .actions-top { justify-content: flex-start; }
+            .actions-top .btn { flex: 1 1 auto; justify-content: center; }
+        }
+
+        @media (max-width: 420px) {
+            .items-grid { grid-template-columns: 1fr; }
+            .actions-top { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2><i class="fa-solid fa-sliders"></i> التحكم في أزرار القائمة الجانبية</h2>
+        <div class="actions-top">
+            <button class="theme-toggle" id="themeToggle" type="button" onclick="togglePageTheme()" aria-label="تبديل الوضع النهاري والليلي" title="تبديل الوضع النهاري والليلي">☀️</button>
+            <button class="btn btn-select" onclick="toggleAll(true)"><i class="fa-solid fa-check-double"></i> إظهار الكل</button>
+            <button class="btn btn-select" onclick="toggleAll(false)"><i class="fa-solid fa-ban"></i> إخفاء الكل</button>
+            <button class="btn btn-save" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> حفظ التغييرات</button>
+        </div>
+    </div>
+
+    <div class="alert-box">
+        <i class="fa-solid fa-circle-info"></i> هذه الشاشة تتحكم فقط في الشاشات والأزرار الموجودة في القائمة الجانبية اليمنى. إعداداتها مستقلة عن أزرار الصفحة الرئيسية ولوحة المدير.
+    </div>
+
+    <div class="items-grid" id="itemsGrid">
+        <!-- سيتم ملء العناصر تلقائياً عبر JS -->
+    </div>
+</div>
+
+<div id="toast">تم حفظ الإعدادات بنجاح!</div>
+
+<script>
+    // قائمة العناصر المأخوذة من الزراير.html
+    const BASE_NAV_ITEMS = [
+        { id: 'home', name: 'الرئيسية', icon: 'fa-solid fa-house' },
+        { id: 'takeaway', name: 'نقطة البيع', icon: 'fa-solid fa-capsules' },
+        { id: 'invoice_monitor', name: 'مراقبة الفواتير', icon: 'fa-solid fa-file-invoice-dollar' },
+        { id: 'expenses', name: 'إضافة المصاريف', icon: 'fa-solid fa-money-bill-wave' },
+        { id: 'close_day', name: 'اغلاق اليوم', icon: 'fa-solid fa-lock' },
+        { id: 'add_client', name: 'اضافة عميل', icon: 'fa-solid fa-user-plus' },
+        { id: 'delivery', name: 'طلبات التوصيل', icon: 'fa-solid fa-truck-fast' },
+        { id: 'delivery_monitor', name: 'متابعة توصيل الأدوية', icon: 'fa-solid fa-truck' },
+        { id: 'driver_reports', name: 'تقارير المندوبين', icon: 'fa-solid fa-clipboard-list' },
+        { id: 'purchase', name: 'المشتريات والموردون', icon: 'fa-solid fa-truck-loading' },
+        { id: 'shift_handover', name: 'تسليم الوردية', icon: 'fa-solid fa-file-invoice' },
+        { id: 'sales_stats', name: 'احصائيات المبيعات', icon: 'fa-solid fa-chart-line' },
+        { id: 'items_status', name: 'تفعيل/توقف', icon: 'fa-solid fa-toggle-on' },
+        { id: 'admin_dashboard', name: 'مزيد', icon: 'fa-solid fa-sliders' }
+    ];
+
+    function getHiddenModules() {
+        try {
+            const raw = localStorage.getItem('drawer_hidden_modules');
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            console.error('تعذر قراءة إعدادات القائمة الجانبية:', e);
+            return [];
+        }
+    }
+
+    function renderItems() {
+        const hiddenModules = getHiddenModules();
+        const grid = document.getElementById('itemsGrid');
+        grid.innerHTML = '';
+
+        BASE_NAV_ITEMS.forEach(item => {
+            const isHidden = hiddenModules.includes(item.id);
+            const isVisible = !isHidden;
+
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <div class="item-info">
+                    <i class="${item.icon}"></i>
+                    <span class="item-name">${item.name}</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" data-id="${item.id}" ${isVisible ? 'checked' : ''}>
+                    <span class="slider"></span>
+                </label>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function toggleAll(show) {
+        const checkboxes = document.querySelectorAll('#itemsGrid input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = show);
+    }
+
+    async function saveSettings() {
+        const checkboxes = document.querySelectorAll('#itemsGrid input[type="checkbox"]');
+        const hiddenModules = [];
+
+        checkboxes.forEach(cb => {
+            if (!cb.checked) {
+                hiddenModules.push(cb.dataset.id);
+            }
+        });
+
+        const serialized = JSON.stringify(hiddenModules);
+        localStorage.setItem('drawer_hidden_modules', serialized);
+
+        try {
+            if (window.DB && typeof DB.push === 'function') {
+                await DB.push('drawer_hidden_modules', hiddenModules);
+            }
+            if (typeof window.rebuildDrawer === 'function') {
+                window.rebuildDrawer();
+            }
+            showToast('تم حفظ إعدادات القائمة الجانبية بنجاح');
+        } catch (error) {
+            console.error('تعذر حفظ إعدادات القائمة الجانبية:', error);
+            showToast('تعذر مزامنة الإعدادات مع قاعدة البيانات');
+        }
+    }
+
+    function applyPageTheme() {
+        const savedTheme = localStorage.getItem('selectedTheme');
+        const isLight = savedTheme === 'light3d2025' || savedTheme === 'classic';
+        document.body.classList.toggle('theme-light', isLight);
+        document.getElementById('themeToggle').textContent = isLight ? '🌙' : '☀️';
+    }
+
+    function togglePageTheme() {
+        const savedTheme = localStorage.getItem('selectedTheme');
+        const isLight = savedTheme === 'light3d2025' || savedTheme === 'classic';
+        localStorage.setItem('selectedTheme', isLight ? 'ultra3d2025' : 'light3d2025');
+        applyPageTheme();
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'show';
+        setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderItems();
+        applyPageTheme();
+    });
+</script>
+</body>
+</html>

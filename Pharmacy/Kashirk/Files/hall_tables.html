@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة طاولات الصالة</title>
+    <link rel="stylesheet" href="dd.css">
+    <link rel="stylesheet" href="cashier-system.css">
+    <link rel="stylesheet" href="icons.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="add.js"></script>
+
+    <script src="protection.js"></script>
+    <script src="license.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --glass-blur: blur(12px);
+            --premium-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --accent-color: #667eea;
+            --card-radius: 20px;
+            --adaptive-text: #fff;
+            --adaptive-subtext: rgba(255, 255, 255, 0.7);
+        }
+
+        body.theme-light3d2025,
+        body.theme-classic {
+            --premium-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --adaptive-text: #1a1a2e;
+            --adaptive-subtext: #444;
+        }
+
+        body {
+            padding: 0;
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+            background: var(--premium-gradient);
+            background-attachment: fixed;
+            color: var(--adaptive-text);
+            direction: rtl;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 40vw;
+            height: 40vw;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+
+        body::before {
+            top: -10vw;
+            right: -10vw;
+            background: #4e54c8;
+        }
+
+        body::after {
+            bottom: -10vw;
+            left: -10vw;
+            background: #8f94fb;
+        }
+ 
+/* === كود التحكم وتصغير زر الرجوع خصيصاً عند زوم 175% والشاشات العالية === */
+@media screen and (max-width: 1400px), screen and (max-height: 850px) {
+    
+   
+   
+         .back-btn {
+            position: fixed !important;
+            bottom: 15px !important;
+            left: 15px !important;
+            width: 42px !important;
+            height: 42px !important;
+             backdrop-filter: blur(15px) !important;
+            border: 1px solid var(--border-glass) !important;
+            border-radius: 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: var(--card-shadow) !important;
+            z-index: 1000 !important;
+            transition: 0.4s !important;
+            text-decoration: none !important;
+            color: white !important;
+            font-size: 1.2rem !important;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg) !important;
+         }
+}
+/* === التنسيق الشامل لضغط وترتيب الطاولات أفقياً عند زوم 175% === */
+ /* === التنسيق الشامل لضغط الطاولات وتصغير الأيقونات عند زوم 175% === */
+@media screen and (max-width: 1200px), screen and (max-height: 750px) {
+    body {
+        font-size: 0.85rem !important;
+        overflow: hidden !important; /* منع الشاشة من النزول لأسفل للحفاظ على الثبات */
+    }
+    
+
+    /* تصغير البار العلوي ليترك مساحة للطاولات */
+    .icon-bar {
+        padding: 4px 8px !important;
+    }
+    .icon-item {
+        gap: 0.2rem !important;
+        padding: 4px 6px !important;
+    }
+    .icon-item i {
+        font-size: 1.1rem !important; /* تصغير أيقونات شريط التنقل العلوي */
+    }
+    .icon-item span {
+        font-size: 0.72rem !important;
+    }
+
+    /* تصغير أزرار الصالات لجعلها صف واحد مضغوط */
+    .halls-tabs {
+        gap: 6px !important;
+        margin: 5px auto 10px !important;
+        padding: 4px !important;
+        max-width: 95% !important;
+    }
+    .tab-btn {
+        padding: 5px 12px !important;
+        font-size: 0.85rem !important;
+        border-radius: 8px !important;
+    }
+
+    /* توزيع الطاولات أفقياً بشكل ممتاز ومضغوط */
+    .tables-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)) !important; 
+        gap: 6px !important; /* تقليل المسافات البينية */
+        padding: 6px 15px !important;
+        max-height: calc(100vh - 110px) !important;
+        overflow-y: auto !important;
+    }
+
+    /* تصغير حجم كارت الطاولة وتنسيقه */
+    .table-card {
+        height: 75px !important;
+         padding: 5px !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15) !important;
+    }
+
+    /* === تصغير الأيقونات والرموز التعبيرية (Emoji) داخل الطاولات === */
+    .table-card i, .table-card .table-icon {
+        font-size: 1.1rem !important; /* تصغير حجم أيقونة الطاولة داخل الكارت */
+        margin-bottom: 2px !important;
+    }
+
+    /* تنسيق رقم الطاولة */
+    .table-number {
+        font-size: 0.7rem !important;
+        margin: 1px 0 !important;
+        font-weight: 700 !important;
+     }
+
+    /* تنسيق حالة الطاولة */
+    .table-status {
+        font-size: 0.68rem !important;
+        padding: 1px 4px !important;
+        border-radius: 5px !important;
+        width: 85% !important;
+        text-align: center !important;
+    }
+    
+
+   
+     
+    .add-table-card span {
+        font-size: 0.7rem !important;
+    }
+
+    /* تصغير النوافذ المنبثقة لمنع خروجها عن حدود الشاشة عند الزوم العالي */
+    .modal-content {
+        padding: 12px !important;
+        max-width: 340px !important;
+        border-radius: 15px !important;
+    }
+    .modal h2 {
+        font-size: 0.7rem !important;
+        margin-bottom: 12px !important;
+    }
+    .form-group label {
+        font-size: 0.8rem !important;
+        margin-bottom: 4px !important;
+    }
+    .form-group input, .form-group select {
+        padding: 6px 10px !important;
+        font-size: 0.85rem !important;
+        border-radius: 8px !important;
+    }
+    .modal-btns button {
+        padding: 6px !important;
+        font-size: 0.85rem !important;
+        border-radius: 8px !important;
+    }
+}
+        .header {
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--glass-border);
+             position: sticky;
+            top: 0;
+            margin-bottom: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        
+        .header h1 {
+            margin: 0;
+            font-size: 1.7rem;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-btn {
+            background: var(--accent-color);
+
+            border: 1px solid var(--glass-border);
+            color: var(--adaptive-text);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .tables-container {
+             
+            margin: 0 auto;
+        }
+
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .table-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .table-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: 0.5s;
+        }
+
+        .table-card:hover::before {
+            left: 100%;
+        }
+
+        .table-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .table-card.occupied {
+            background: linear-gradient(135deg, rgba(255, 59, 59, 0.2) 0%, rgba(255, 87, 87, 0.1) 100%);
+            border-color: rgba(255, 59, 59, 0.3);
+        }
+
+        .table-card.occupied .table-icon {
+            color: #ff3b3b;
+        }
+
+        .table-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+            transition: transform 0.3s;
+        }
+
+        .table-card:hover .table-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .table-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .table-status {
+            font-size: 0.9rem;
+            color: var(--adaptive-subtext);
+             border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .table-card.occupied .table-status {
+            background: rgba(255, 59, 59, 0.2);
+            color: #ff3b3b;
+        }
+
+        .add-table-btn {
+            border: none;
+             border-radius: var(--card-radius);
+                         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            
+            width: 100%;
+            height: 80px;
+        }
+
+       .add-table-btn span{
+        margin-top: 20px;
+        font-weight: bold;
+        font-size: 25px;
+        font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif ;
+       }
+      
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+            position: relative;
+            animation: slideUp 0.4s ease;
+            color: var(--adaptive-text);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            color: var(--accent-color);
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: #888;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ff3b3b;
+            transform: scale(1.2);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--adaptive-text);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .tables-container {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div class="header">
+        <h1><i class="fas fa-chair"></i> إدارة طاولات الصالة</h1>
+       
+
+    </div>
+ 
+    <div class="tables-container">
+        <div id="hallSelector"
+            style="display: flex; gap: 15px;   overflow-x: auto;   justify-content: center;">
+            <!-- Halls will be loaded here -->
+        </div>
+        <div class="tables-grid" id="tablesGrid">
+            <!-- Tables will be dynamically generated here -->
+        </div>
+    </div>
+
+    <!-- Add Table Modal -->
+    <div id="addTableModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeAddTableModal()">&times;</span>
+            <h2><i class="fas fa-plus-circle"></i> إضافة طاولة جديدة</h2>
+            <p style="text-align: center; color: var(--adaptive-subtext);">
+                هل تريد إضافة طاولة جديدة لهذه الصالة؟
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn btn-confirm" onclick="addNewTable()">نعم، إضافة</button>
+                <button class="modal-btn btn-cancel" onclick="closeAddTableModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Location Modal -->
+
+
+    <script src="script.js"></script>
+    <script>
+        let allTables = [];
+        let halls = [];
+        let selectedHallId = null;
+        sessionStorage.removeItem('invoiceEditHallSelection');
+
+        async function initTables() {
+            if (window.DB) {
+                await DB.pull(null, true);
+            }
+
+            // Load Halls
+            halls = JSON.parse(localStorage.getItem('restaurant_halls')) || [];
+
+            selectedHallId = halls.length ? String(halls[0].id) : null;
+
+            // Load all tables
+            allTables = JSON.parse(localStorage.getItem('all_hall_tables')) || [];
+
+            // Legacy support
+            const oldTables = JSON.parse(localStorage.getItem('hall_tables'));
+            if (oldTables && oldTables.length > 0 && allTables.length === 0) {
+                const legacyHallId = halls.length === 1 ? String(halls[0].id) : 'default';
+                allTables = oldTables.map(t => ({ ...t, hallId: legacyHallId }));
+                localStorage.setItem('all_hall_tables', JSON.stringify(allTables));
+                localStorage.removeItem('hall_tables');
+            }
+
+            renderHallSelector();
+            renderTables();
+        }
+
+        function renderHallSelector() {
+            const selector = document.getElementById('hallSelector');
+            if (!selector) return;
+            selector.innerHTML = '';
+
+            if (halls.length <= 1) {
+                selector.style.display = 'none';
+                return;
+            }
+            selector.style.display = 'flex';
+
+            halls.forEach(hall => {
+                const btn = document.createElement('button');
+                const isActive = String(hall.id) === String(selectedHallId);
+                btn.className = `modal-btn ${isActive ? 'btn-confirm' : 'btn-cancel'}`;
+                btn.style.flex = 'none';
+                btn.style.padding = '10px 25px';
+                btn.style.borderRadius = '30px';
+                btn.style.border = isActive ? '2px solid white' : '1px solid var(--glass-border)';
+                btn.textContent = hall.name;
+                btn.onclick = () => {
+                    selectedHallId = String(hall.id);
+                    renderHallSelector();
+                    renderTables();
+                };
+                selector.appendChild(btn);
+            });
+        }
+
+
+
+
+        function renderTables() {
+            const grid = document.getElementById('tablesGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            if (!selectedHallId) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted,#94a3b8)">أضف صالة أولاً لعرض الطاولات وإدارتها.</div>';
+                return;
+            }
+
+            // Get current pending orders to determine occupancy
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+
+            const filteredTables = allTables.filter(t => String(t.hallId) === String(selectedHallId));
+
+            if (filteredTables.length === 0) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.style.cssText = 'grid-column:1/-1;text-align:center;padding:20px;color:var(--adaptive-subtext)';
+                emptyMessage.textContent = 'لا توجد طاولات في هذه الصالة بعد. استخدم زر إضافة طاولة جديدة.';
+                grid.appendChild(emptyMessage);
+            }
+
+            filteredTables.forEach(table => {
+                // Check if this table has an active pending order
+                const isOccupied = pendingOrders.some(order => String(order.tableId) === String(table.id));
+
+                const card = document.createElement('div');
+                card.className = `table-card ${isOccupied ? 'occupied' : ''}`;
+                card.onclick = () => openTable(table.id);
+
+                card.innerHTML = `
+                    <i class="fas fa-chair table-icon"></i>
+                    <div class="table-number">طاولة ${table.number}</div>
+                    <div class="table-status">
+                        ${isOccupied ? 'مشغولة' : 'متاحة'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const addCard = document.createElement('div');
+            addCard.className = 'table-card';
+            addCard.innerHTML = `
+                <button class="add-table-btn" onclick="openAddTableModal()">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>  اضافة طاولة جديدة</span>
+                 </button>
+            `;
+            grid.appendChild(addCard);
+        }
+
+
+
+        function openTable(tableId) {
+            const table = allTables.find(t => t.id === tableId);
+            if (!table) return;
+
+            // Check if there's already a pending order to determine true occupancy
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            const existingOrder = pendingOrders.find(order => String(order.tableId) === String(table.id));
+            const isOccupied = !!existingOrder;
+
+            // Find the hall details for this table
+            const hall = halls.find(h => String(h.id) === String(table.hallId));
+            if (!hall) {
+                showPremiumAlert('تعذر العثور على الصالة المرتبطة بالطاولة.', 'error');
+                return;
+            }
+
+            const editingNumber = localStorage.getItem('editingInvoiceNumber');
+            const backup = editingNumber
+                ? JSON.parse(localStorage.getItem('tempInvoiceBackup') || 'null')
+                : null;
+            if (editingNumber && (!backup || String(backup.number) !== String(editingNumber))) {
+                showPremiumAlert('تعذر استعادة الفاتورة الجاري تعديلها. ارجع إلى شاشة المبيعات وحاول مرة أخرى.', 'error');
+                return;
+            }
+
+            // Direct redirect bypassing the modal
+            localStorage.setItem('selected_table', JSON.stringify({
+                type: 'hall',
+                tableNumber: table.number,
+                tableId: table.id,
+                occupied: isOccupied,
+                hallId: hall.id,
+                hallName: hall.name,
+                hallService: hall.service,
+                hallTax: hall.tax,
+                location: existingOrder ? (existingOrder.location || hall.name) : hall.name
+            }));
+
+            sessionStorage.setItem('isNavigatingInternal', 'true');
+            if (editingNumber) {
+                const invoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+                if (!invoices.some(invoice => String(invoice.number) === String(editingNumber))) {
+                    invoices.push(backup);
+                    localStorage.setItem('invoices', JSON.stringify(invoices));
+                }
+                sessionStorage.setItem('invoiceEditSelectedTableFor', editingNumber);
+                window.location.href = `Index1.html?editInvoice=${encodeURIComponent(editingNumber)}`;
+                return;
+            }
+
+            window.location.href = 'Index1.html';
+        }
+
+
+
+        function openAddTableModal() {
+            document.getElementById('addTableModal').style.display = 'block';
+        }
+
+        function closeAddTableModal() {
+            document.getElementById('addTableModal').style.display = 'none';
+        }
+
+        async function addNewTable() {
+            if (!selectedHallId) {
+                showPremiumAlert('أضف صالة أولاً قبل إضافة الطاولات.', 'warning');
+                return;
+            }
+            const filtered = allTables.filter(t => String(t.hallId) === String(selectedHallId));
+            const nextNum = filtered.length > 0 ? Math.max(...filtered.map(t => t.number)) + 1 : 1;
+
+            const newTable = {
+                id: Date.now(),
+                number: nextNum,
+                occupied: false,
+                hallId: selectedHallId
+            };
+
+            allTables.push(newTable);
+            localStorage.setItem('all_hall_tables', JSON.stringify(allTables));
+            let saved = true;
+            if (window.DB) {
+                saved = await DB.push('all_hall_tables', allTables);
+            }
+
+            closeAddTableModal();
+            renderTables();
+            if (!saved) {
+                showPremiumAlert('ظهرت الطاولة على هذه الشاشة، لكن تعذر تأكيد حفظها في قاعدة البيانات. تحقق من الاتصال.', 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('hall_tables');
+            }
+            await initTables();
+        });
+
+        window.addEventListener('db-updated', async () => {
+            console.log("♻️ Syncing tables...");
+            halls = JSON.parse(localStorage.getItem('restaurant_halls')) || [];
+            allTables = JSON.parse(localStorage.getItem('all_hall_tables')) || [];
+            if (!halls.some(hall => String(hall.id) === String(selectedHallId))) {
+                selectedHallId = halls.length ? String(halls[0].id) : null;
+            }
+            renderHallSelector();
+            renderTables();
+        });
+
+        window.onclick = function (event) {
+            const addModal = document.getElementById('addTableModal');
+            const locModal = document.getElementById('locationModal');
+            if (event.target === addModal) {
+                closeAddTableModal();
+            } else if (event.target === locModal) {
+                closeLocationModal();
+            }
+        }
+    </script>
+</body>
+
+</html>

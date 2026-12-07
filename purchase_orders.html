@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إدارة التوريدات والمخزون الذكي</title>
+    <title>مشتريات الصيدلية والموردون</title>
     <script src="api.js"></script>
     <script src="add.js"></script>
     <script src="protection.js"></script>
@@ -326,16 +326,23 @@
             z-index: 1000;
             align-items: center;
             justify-content: center;
+            padding: 20px;
+            overflow: hidden;
         }
 
         .modal.active { display: flex; }
 
         .modal-content {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
             background: #1e293b;
             border: 1px solid var(--glass-border);
             padding: 25px;
             border-radius: 20px;
             width: 420px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
             box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
         }
 
@@ -411,7 +418,7 @@
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -470,8 +477,29 @@
 
             <div style="display:flex; flex-direction:column; gap:12px; text-align:right; margin-bottom:15px;">
                 <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">اسم المورد:</label>
+                    <input type="text" id="supplySupplierName" class="modal-input" autocomplete="organization" placeholder="اسم المورد">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">رقم فاتورة المورد:</label>
+                    <input type="text" id="supplyInvoiceNumber" class="modal-input" autocomplete="off" placeholder="اختياري">
+                </div>
+                <div>
                     <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">الكمية الموردة الحالية:</label>
                     <input type="number" id="supplyQty" class="modal-input" placeholder="0" oninput="calculateLiveTotal()">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">رقم التشغيلة:</label>
+                    <input type="text" id="supplyBatchNumber" class="modal-input" autocomplete="off" placeholder="رقم التشغيلة">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">تاريخ انتهاء الصلاحية:</label>
+                    <input type="date" id="supplyExpiryDate" class="modal-input" onchange="updateSuggestedAlertDate()">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">تاريخ بدء التنبيه بقرب الانتهاء:</label>
+                    <input type="date" id="supplyAlertDate" class="modal-input" oninput="this.dataset.userEdited='true'">
+                    <small style="color:var(--text-muted);">يُقترح تلقائيًا حسب مدة التنبيه المحددة في شاشة المخزون، ويمكن تعديله.</small>
                 </div>
                 <div>
                     <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">سعر تكلفة الشراء الحالية (ج.م):</label>
@@ -522,6 +550,47 @@
         let products = [];
         let currentEditingId = null;
         let selectedCategory = null; // جعل الفئة المحددة null بشكل افتراضي لتكون مخفية عند الفتح
+
+        function isInventoryControlEnabled() {
+            return localStorage.getItem('inventoryControlEnabled') !== 'false';
+        }
+
+        function getExpiryWarningDays() {
+            const savedValue = localStorage.getItem('expiryWarningDays');
+            if (savedValue === null || savedValue.trim() === '') return 90;
+            const value = Number(savedValue);
+            return Number.isFinite(value) && value >= 0 ? value : 90;
+        }
+
+        function getSuggestedAlertDate(expiryDate) {
+            if (!expiryDate) return '';
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(expiryDate);
+            if (!match) return '';
+            const expiry = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            if (expiry.getFullYear() !== Number(match[1]) ||
+                expiry.getMonth() !== Number(match[2]) - 1 ||
+                expiry.getDate() !== Number(match[3])) return '';
+            expiry.setDate(expiry.getDate() - getExpiryWarningDays());
+            return `${expiry.getFullYear()}-${String(expiry.getMonth() + 1).padStart(2, '0')}-${String(expiry.getDate()).padStart(2, '0')}`;
+        }
+
+        function updateSuggestedAlertDate() {
+            const alertDateInput = document.getElementById('supplyAlertDate');
+            if (!alertDateInput.dataset.userEdited) {
+                alertDateInput.value = getSuggestedAlertDate(document.getElementById('supplyExpiryDate').value);
+            }
+        }
+
+        function getExpiryStatus(expiryDate) {
+            if (!expiryDate) return { state: 'missing', days: null };
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const expiry = new Date(`${expiryDate}T00:00:00`);
+            if (Number.isNaN(expiry.getTime())) return { state: 'invalid', days: null };
+            const days = Math.ceil((expiry.getTime() - today.getTime()) / 86400000);
+            if (days < 0) return { state: 'expired', days };
+            if (days <= getExpiryWarningDays()) return { state: 'warning', days };
+            return { state: 'valid', days };
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             initTheme(); // تطبيق نظام الثيمات المعتمد
@@ -963,7 +1032,24 @@
             }).join('');
         }
 
-        function closeModal(mId) { document.getElementById(mId).classList.remove('active'); }
+        function closeModal(mId) {
+            const modal = document.getElementById(mId);
+            if (!modal) return;
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) closeModal(modal.id);
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const activeModal = document.querySelector('.modal.active');
+            if (activeModal) closeModal(activeModal.id);
+        });
 
         function calculateLiveTotal() {
             const qty = parseFloat(document.getElementById('supplyQty').value) || 0;
@@ -984,12 +1070,19 @@
             document.getElementById('hiddenItemName').value = product.name;
 
             document.getElementById('supplyModalTitle').innerText = `إرسال توريد: ${product.name}`;
+            document.getElementById('supplySupplierName').value = product.lastSupplierName || '';
+            document.getElementById('supplyInvoiceNumber').value = '';
             document.getElementById('supplyCost').value = product.costPrice || '';
             document.getElementById('supplyQty').value = '';
+            document.getElementById('supplyBatchNumber').value = '';
+            document.getElementById('supplyExpiryDate').value = '';
+            document.getElementById('supplyAlertDate').value = '';
+            delete document.getElementById('supplyAlertDate').dataset.userEdited;
             document.getElementById('supplyPrice').value = product.price || '';
 
             calculateLiveTotal();
             document.getElementById('supplyModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
             setTimeout(() => document.getElementById('supplyQty').focus(), 300);
         }
 
@@ -1003,13 +1096,20 @@
             document.getElementById('hiddenItemName').value = `${product.name} (${variantLabel})`;
 
             document.getElementById('supplyModalTitle').innerText = `إرسال توريد: ${product.name} (${variantLabel})`;
+            document.getElementById('supplySupplierName').value = product.lastSupplierName || '';
+            document.getElementById('supplyInvoiceNumber').value = '';
             
             const v = product.prices[variantIdx];
             document.getElementById('supplyQty').value = '';
+            document.getElementById('supplyBatchNumber').value = '';
+            document.getElementById('supplyExpiryDate').value = '';
+            document.getElementById('supplyAlertDate').value = '';
+            delete document.getElementById('supplyAlertDate').dataset.userEdited;
             document.getElementById('supplyPrice').value = v ? (v.price || '') : '';
 
             calculateLiveTotal();
             document.getElementById('supplyModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
             setTimeout(() => document.getElementById('supplyQty').focus(), 300);
         }
 
@@ -1017,6 +1117,11 @@
             const costInput = document.getElementById('supplyCost');
             const qtyInput = document.getElementById('supplyQty');
             const priceInput = document.getElementById('supplyPrice');
+            const batchNumber = document.getElementById('supplyBatchNumber').value.trim();
+            const expiryDate = document.getElementById('supplyExpiryDate').value;
+            const alertDate = document.getElementById('supplyAlertDate').value;
+            const supplierName = document.getElementById('supplySupplierName').value.trim();
+            const supplierInvoiceNumber = document.getElementById('supplyInvoiceNumber').value.trim();
 
             const supplyCost = parseFloat(costInput.value) || 0;
             const qty = parseFloat(qtyInput.value) || 0;
@@ -1025,6 +1130,32 @@
 
             if (qty <= 0) {
                 alert('⚠️ يرجى إدخال كمية توريد صحيحة أكبر من الصفر');
+                return;
+            }
+            if (isInventoryControlEnabled() && (!batchNumber || !expiryDate)) {
+                alert('أدخل رقم التشغيلة وتاريخ انتهاء الصلاحية قبل حفظ التوريد لأن المخزون مربوط.');
+                return;
+            }
+            if (expiryDate && (!alertDate || alertDate > expiryDate)) {
+                alert('حدد تاريخ بدء التنبيه، ويجب أن يكون في يوم انتهاء الصلاحية أو قبله.');
+                document.getElementById('supplyAlertDate').focus();
+                return;
+            }
+            if (expiryDate) {
+                const expiryStatus = getExpiryStatus(expiryDate);
+                if (isInventoryControlEnabled() && (expiryStatus.state === 'expired' || expiryStatus.state === 'invalid')) {
+                    alert('تعذر التوريد: تاريخ صلاحية التشغيلة منتهي أو غير صحيح.');
+                    return;
+                }
+                if (isInventoryControlEnabled() && expiryStatus.state === 'warning') {
+                    if (typeof showPremiumAlert === 'function') {
+                        showPremiumAlert(`تنبيه صلاحية: يبقى على انتهاء التشغيلة ${expiryStatus.days} يومًا.`, 'warning');
+                    }
+                }
+            }
+            if (!supplierName) {
+                alert('أدخل اسم المورد قبل حفظ التوريد.');
+                document.getElementById('supplySupplierName').focus();
                 return;
             }
 
@@ -1036,14 +1167,43 @@
             const finalFullTitle = document.getElementById('hiddenItemName').value;
 
             product.lastSupplyDate = new Date().toISOString();
- 
+            product.lastSupplierName = supplierName;
+            const inventoryTarget = hasVariantsAttr && product.prices && product.prices[variantIdxAttr]
+                ? product.prices[variantIdxAttr]
+                : product;
+            const previousStock = Number(inventoryTarget.stockQuantity) || 0;
+            if (!Array.isArray(inventoryTarget.batches)) {
+                inventoryTarget.batches = previousStock > 0
+                    ? [{ batchNumber: 'رصيد سابق غير متتبع', expiryDate: '', quantity: previousStock, untracked: true }]
+                    : [];
+            }
+            const matchingBatch = inventoryTarget.batches.find(batch => batch.batchNumber === batchNumber && batch.expiryDate === expiryDate);
+            if (matchingBatch) {
+                matchingBatch.quantity = (Number(matchingBatch.quantity) || 0) + qty;
+                matchingBatch.alertDate = alertDate;
+            } else {
+                inventoryTarget.batches.push({
+                    batchNumber,
+                    expiryDate,
+                    alertDate,
+                    quantity: qty,
+                    purchasePrice: supplyCost,
+                    receivedAt: new Date().toISOString()
+                });
+            }
+            inventoryTarget.stockQuantity = inventoryTarget.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+
             if (hasVariantsAttr && product.prices && product.prices[variantIdxAttr]) {
                 const v = product.prices[variantIdxAttr];
-                v.stockQuantity = (parseFloat(v.stockQuantity) || 0) + qty;
+                v.stockQuantity = inventoryTarget.stockQuantity;
                 if (newSalePrice > 0) v.price = newSalePrice;
                 product.stockQuantity = product.prices.reduce((sum, pr) => sum + (parseFloat(pr.stockQuantity) || 0), 0);
             } else {
-                product.stockQuantity = (parseFloat(product.stockQuantity) || 0) + qty;
+                product.stockQuantity = inventoryTarget.stockQuantity;
+                if (Array.isArray(product.prices) && product.prices.length > 0) {
+                    const basePrice = product.prices.find(price => !price.label) || product.prices[0];
+                    basePrice.stockQuantity = product.stockQuantity;
+                }
                 if (newSalePrice > 0) product.price = newSalePrice;
             }
 
@@ -1054,6 +1214,11 @@
                 name: finalFullTitle,
                 quantity: qty,
                 costPrice: supplyCost,
+                supplierName,
+                supplierInvoiceNumber,
+                batchNumber,
+                expiryDate,
+                alertDate,
                 total: totalCost
             });
             localStorage.setItem('procurement_logs', JSON.stringify(logs));
@@ -1216,26 +1381,30 @@
 
             let totalReportSum = 0;
             const rowsHtml = filteredLogs.map((log, index) => {
-                totalReportSum += log.total;
+                totalReportSum += Number(log.total) || 0;
                 return `
                     <tr>
-                        <td style="width: 8%; text-align: center; font-weight: bold;">${index + 1}</td>
-                        <td style="width: 32%; text-align: right; font-weight: bold; word-break: break-word;">${log.name}</td>
-                        <td style="width: 12%; text-align: center; font-weight: bold;">${log.quantity}</td>
-                        <td style="width: 15%; text-align: center; font-weight: bold;">${parseFloat(log.costPrice).toFixed(1)}</td>
-                        <td style="width: 18%; text-align: center; font-weight: bold;">${parseFloat(log.total).toFixed(1)}</td>
+                        <td style="width: 6%; text-align: center; font-weight: bold;">${index + 1}</td>
+                        <td style="width: 20%; text-align: right; font-weight: bold; word-break: break-word;">${log.name}</td>
+                        <td style="width: 16%; text-align: center; font-weight: bold;">${log.supplierName || '-' }${log.supplierInvoiceNumber ? `<br>فاتورة: ${log.supplierInvoiceNumber}` : ''}</td>
+                        <td style="width: 13%; text-align: center; font-weight: bold;">${log.batchNumber || '-'}</td>
+                        <td style="width: 11%; text-align: center; font-weight: bold;">${log.expiryDate || '-'}</td>
+                        <td style="width: 10%; text-align: center; font-weight: bold;">${log.alertDate || '-'}</td>
+                        <td style="width: 8%; text-align: center; font-weight: bold;">${log.quantity}</td>
+                        <td style="width: 8%; text-align: center; font-weight: bold;">${(Number(log.costPrice) || 0).toFixed(2)}</td>
+                        <td style="width: 8%; text-align: center; font-weight: bold;">${(Number(log.total) || 0).toFixed(2)}</td>
                      </tr>
                 `;
             }).join('');
 
-            const shopName = localStorage.getItem('shopName') || 'نظام إدارة المطاعم';
+            const shopName = localStorage.getItem('shopName') || 'نظام إدارة الصيدلية';
 
             const reportContent = `
                 <!DOCTYPE html>
                 <html lang="ar" dir="rtl">
                 <head>
                     <meta charset="UTF-8">
-                    <title>بون توريدات ${targetDate}</title>
+                    <title>مشتريات الصيدلية ${targetDate}</title>
                     <style>
                         @import url('lib/google-fonts/cairo.css');
                         
@@ -1344,11 +1513,15 @@
                         <table>
                             <thead>
                                  <tr>
-                                    <th style="width: 8%;">#</th>
-                                    <th style="width: 32%;">الصنف</th>
-                                    <th style="width: 12%;">الكمية</th>
-                                    <th style="width: 15%;">سعر الشراء</th>
-                                    <th style="width: 18%;">الإجمالي</th>
+                                    <th style="width: 6%;">#</th>
+                                    <th style="width: 20%;">الدواء/الصنف</th>
+                                    <th style="width: 16%;">المورد</th>
+                                    <th style="width: 13%;">التشغيلة</th>
+                                    <th style="width: 11%;">الصلاحية</th>
+                                    <th style="width: 10%;">بدء التنبيه</th>
+                                    <th style="width: 8%;">الكمية</th>
+                                    <th style="width: 8%;">التكلفة</th>
+                                    <th style="width: 8%;">الإجمالي</th>
                                  </tr>
                             </thead>
                             <tbody>
@@ -1374,6 +1547,10 @@
             // قراءة الطابعة المحددة للتوريدات
             const selEl = document.getElementById('procurementPrinterSelect');
             const selectedPrinter = (selEl ? selEl.value : '') || localStorage.getItem('procurement_printer') || localStorage.getItem('cashierPrinterName') || '';
+            if (selectedPrinter.toLowerCase().includes('pdf')) {
+                showPremiumAlert('⚠️ طابعات PDF غير مدعومة. اختر طابعة فعلية لتقرير التوريدات.', 'warning');
+                return;
+            }
 
             // محاولة الطباعة الصامتة
             let printDone = false;
@@ -1466,12 +1643,21 @@
                 const vInputs = document.querySelectorAll('.variant-stock-input');
                 vInputs.forEach(input => {
                     const idx = input.dataset.idx;
-                    product.prices[idx].stockQuantity = parseFloat(input.value) || 0;
+                    const variation = product.prices[idx];
+                    if (Array.isArray(variation.batches)) {
+                        variation.stockQuantity = variation.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                    } else {
+                        variation.stockQuantity = parseFloat(input.value) || 0;
+                    }
                 });
                 product.stockQuantity = product.prices.reduce((sum, pr) => sum + (parseFloat(pr.stockQuantity) || 0), 0);
             } else {
                 product.price = parseFloat(document.getElementById('editPrice').value) || 0;
-                product.stockQuantity = parseFloat(document.getElementById('editStock').value) || 0;
+                if (Array.isArray(product.batches)) {
+                    product.stockQuantity = product.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                } else {
+                    product.stockQuantity = parseFloat(document.getElementById('editStock').value) || 0;
+                }
             }
 
             localStorage.setItem('products', JSON.stringify(products));

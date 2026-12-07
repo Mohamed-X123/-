@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة ظهور الشاشات | نظام الكاشير الذكي</title>
+    <script src="touch-keyboard.js?v=focus-trigger-20261206"></script>
     <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="lib/google-fonts/cairo.css">
     <script src="api.js"></script>
@@ -280,15 +281,15 @@
     <div class="container">
         <div class="header">
             <h1><i class="fa-solid fa-eye-slash"></i> تخصيص واجهة النظام</h1>
-            <p>قم بالتحكم في الشاشات التي تظهر في اللوحة الرئيسية ولوحة المدير والقائمة الجانبية.</p>
+            <p>تحكم في الأزرار والاختصارات الظاهرة داخل الشاشة الرئيسية ولوحة المدير. إعداد القائمة الجانبية اليمنى موجود في شاشة مستقلة.</p>
         </div>
 
-        <div class="section-title">شاشات البيع والقائمة الجانبية</div>
+        <div class="section-title">أزرار الشاشة الرئيسية</div>
         <div class="modules-grid" id="mainModules">
             <!-- Main modules will be loaded here -->
         </div>
 
-        <div class="section-title">شاشات المدير (إعدادات)</div>
+        <div class="section-title">اختصارات لوحة المدير</div>
         <div class="modules-grid" id="adminModules">
             <!-- Admin modules will be loaded here -->
         </div>
@@ -314,18 +315,15 @@
 
         const BASE_MAIN_MODULES = [
             { id: 'home', name: 'الرئيسية', icon: 'fa-house' },
-            { id: 'takeaway', name: 'تيك اواي', icon: 'fa-utensils' },
-            { id: 'dine_in', name: 'طلبات الصالة', icon: 'fa-chair' },
-            { id: 'staff_order', name: 'طلب موظفين', icon: 'fa-users-cog' },
-            { id: 'delivery', name: 'توصيل', icon: 'fa-phone' },
-            { id: 'online_orders', name: 'الطلبات الواردة', icon: 'fa-bell-concierge' },
-            { id: 'delivery_monitor', name: 'متابعة التوصيل', icon: 'fa-truck' },
+            { id: 'takeaway', name: 'نقطة البيع', icon: 'fa-capsules' },
             { id: 'invoice_monitor', name: 'مراقبة الفواتير', icon: 'fa-file-invoice-dollar' },
             { id: 'expenses', name: 'إضافة المصاريف', icon: 'fa-money-bill-wave' },
             { id: 'close_day', name: 'اغلاق اليوم', icon: 'fa-lock' },
             { id: 'add_client', name: 'اضافة عميل جديد', icon: 'fa-user-plus' },
-            { id: 'driver_reports', name: 'تقارير السائقين', icon: 'fa-clipboard-list' },
-            { id: 'purchase', name: 'المشتريات والتوريدات', icon: 'fa-truck-loading' },
+            { id: 'delivery', name: 'طلبات التوصيل', icon: 'fa-truck-fast' },
+            { id: 'delivery_monitor', name: 'متابعة توصيل الأدوية', icon: 'fa-truck' },
+            { id: 'driver_reports', name: 'تقارير المندوبين', icon: 'fa-clipboard-list' },
+            { id: 'purchase', name: 'المشتريات والموردون', icon: 'fa-truck-loading' },
             { id: 'shift_handover', name: 'تسليم الوردية', icon: 'fa-file-invoice' },
             { id: 'sales_stats', name: 'احصائيات المبيعات', icon: 'fa-chart-line' },
             { id: 'items_status', name: 'تفعيل/توقف المنتجات', icon: 'fa-toggle-on' },
@@ -362,9 +360,9 @@
             { id: 'structure', name: 'المستخدمين والصلاحيات', icon: 'fa-user-shield' },
             { id: 'jobs', name: 'إدارة الوظائف', icon: 'fa-user-tie' },
             { id: 'workers', name: 'إدارة العمال', icon: 'fa-people-group' },
-            { id: 'add_product', name: 'إضافة المنتجات', icon: 'fa-cart-plus' },
-            { id: 'inventory', name: 'إدارة المخازن والجرد', icon: 'fa-warehouse' },
-            { id: 'drivers', name: 'إضافة سائق جديد', icon: 'fa-id-card' },
+            { id: 'add_product', name: 'إدارة الأدوية والأصناف', icon: 'fa-capsules' },
+            { id: 'inventory', name: 'المخزون والتشغيلات والصلاحية', icon: 'fa-warehouse' },
+            { id: 'drivers', name: 'إدارة مندوبي التوصيل', icon: 'fa-id-card' },
             { id: 'printer', name: 'إعدادات الطابعات', icon: 'fa-print' },
             { id: 'backup', name: 'النسخ الاحتياطي', icon: 'fa-database' },
             { id: 'notes', name: 'إضافة الملاحظات', icon: 'fa-note-sticky' },
@@ -372,9 +370,10 @@
             { id: 'monthly_reports', name: 'التقارير الشهرية الشاملة', icon: 'fa-file-invoice-dollar' },
             { id: 'client_history', name: 'سجل فواتير العميل', icon: 'fa-clock-rotate-left' },
             { id: 'customers_analytics', name: 'تحليل بيانات العملاء', icon: 'fa-magnifying-glass-chart' },
-            { id: 'area_pricing', name: 'تسعير المناطق', icon: 'fa-map-location-dot' },
-            { id: 'halls', name: 'إدارة الصالات/الأماكن', icon: 'fa-hotel' },
+            { id: 'area_pricing', name: 'مناطق ورسوم التوصيل', icon: 'fa-map-location-dot' },
             { id: 'clear_data', name: 'مسح البيانات', icon: 'fa-trash-can' },
+            { id: 'visibility_settings', name: 'إظهار وإخفاء الأزرار', icon: 'fa-eye-slash' },
+            { id: 'drawer_visibility', name: 'إظهار وإخفاء القائمة الجانبية', icon: 'fa-bars' },
             { id: 'activation', name: 'تجديد التفعيل', icon: 'fa-key' }
         ];
 
@@ -463,4 +462,3 @@
 </body>
 
 </html>
-

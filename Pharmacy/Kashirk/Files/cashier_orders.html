@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="auth-check.js"></script>
+<title>📥 الطلبات الواردة — نظام الكاشير الحديث</title>
+<link rel="stylesheet" href="lib/google-fonts/cairo.css">
+ <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="api.js"></script>
+<script src="script.js"></script>
+<style>
+:root {
+  --bg: #0b0f19;
+  --card: rgba(15, 23, 42, 0.75);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card2: rgba(30, 41, 59, 0.7);
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --accent: #fbbf24;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+}
+
+body.theme-ultra3d2025,
+body.theme-light3d2025,
+body.theme-classic {
+  --bg: var(--main-bg);
+  --card: var(--container-bg);
+  --card-border: var(--input-border);
+  --card2: var(--sidebar-bg);
+  --primary: var(--accent-color);
+  --primary-hover: var(--accent-color);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+body {
+  background: var(--bg);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+body.theme-ultra3d2025,
+body.theme-light3d2025,
+body.theme-classic {
+  background-color: var(--main-bg);
+  color: var(--text-primary);
+}
+
+.header {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--card-border);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+body.theme-ultra3d2025 .header,
+body.theme-light3d2025 .header,
+body.theme-classic .header {
+  background: var(--container-bg);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.header-icon {
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--primary), var(--info));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.header h1 { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; }
+.header p { font-size: 0.8rem; color: var(--muted); }
+.header-right { display: flex; gap: 12px; align-items: center; }
+.branch-filter { min-width: 190px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--card2); color: var(--text); font-weight: 700; }
+.branch-context { color: var(--accent); font-weight: 900; }
+.branch-link-btn { white-space: nowrap; }
+
+.new-badge {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff; border-radius: 50px;
+  padding: 8px 18px; font-size: 0.85rem; font-weight: 900;
+  display: none; align-items: center; gap: 8px;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+  animation: alarmPulse 1s infinite alternate;
+}
+.new-badge.show { display: flex; }
+@keyframes alarmPulse {
+  0% { transform: scale(0.98); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+  100% { transform: scale(1.05); box-shadow: 0 0 25px rgba(239, 68, 68, 0.9); }
+}
+
+.sound-btn {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+  color: var(--text); border-radius: 12px; padding: 10px 18px;
+  font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+}
+.sound-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+.sound-btn.on { color: var(--accent); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.1); }
+
+.tabs {
+  display: flex; padding: 0 32px; gap: 12px;
+  border-bottom: 1px solid var(--card-border);
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(10px);
+  margin-top: 10px;
+}
+body.theme-ultra3d2025 .tabs,
+body.theme-light3d2025 .tabs,
+body.theme-classic .tabs {
+  background: var(--sidebar-bg);
+}
+.tab {
+  padding: 16px 24px; font-size: 0.95rem; font-weight: 800;
+  color: var(--muted); border-bottom: 3px solid transparent;
+  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text-primary); border-bottom-color: var(--primary); }
+.tab-count {
+  background: rgba(255,255,255,0.1); border-radius: 50px;
+  padding: 2px 10px; font-size: 0.78rem; min-width: 24px; text-align: center;
+}
+.tab.active .tab-count { background: var(--primary); color: #fff; }
+.tab-count.red { background: var(--danger); color: #fff; }
+.tab-count.green { background: var(--success); color: #fff; }
+
+.orders-container { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+.refresh-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px; flex-wrap: wrap; gap: 12px;
+}
+.refresh-bar p { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.refresh-btn {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+  color: var(--text); border-radius: 10px; padding: 8px 16px;
+  font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+}
+.refresh-btn:hover { background: rgba(255,255,255,0.1); }
+.refresh-btn.spinning i { animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.orders-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 24px;
+}
+.order-card {
+  background: var(--card); backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border); border-radius: 20px; overflow: hidden;
+  transition: all 0.3s ease; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.order-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.2); }
+.order-card.pending { border-top: 4px solid var(--warning); }
+.order-card.accepted { border-top: 4px solid var(--success); }
+.order-card.rejected { border-top: 4px solid var(--danger); opacity: 0.6; }
+
+.order-card-header {
+  padding: 18px 20px; display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 12px;
+  background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--card-border);
+}
+.order-num { font-size: 1.6rem; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+.order-customer { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+.order-phone { font-size: 0.8rem; color: var(--muted); }
+.order-time { font-size: 0.75rem; color: var(--muted); }
+
+.status-pill {
+  padding: 5px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 900;
+  display: inline-block; white-space: nowrap;
+}
+.status-pill.pending { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+.status-pill.accepted { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+.status-pill.preparing { background: rgba(59,130,246,0.15); color: var(--info); border: 1px solid rgba(59,130,246,0.3); }
+.status-pill.ready { background: rgba(16,185,129,0.25); color: #34d399; border: 1px solid rgba(52,211,153,0.5); }
+.status-pill.rejected { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+
+.type-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; margin-top: 4px;
+}
+.type-tag.t-takeaway { background: rgba(99,102,241,0.2); color: #818cf8; }
+.type-tag.t-delivery { background: rgba(245,158,11,0.2); color: #fbbf24; }
+.type-tag.t-hall { background: rgba(16,185,129,0.2); color: #34d399; }
+
+.order-card-body { padding: 18px 20px; flex: 1; }
+.order-item-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); font-size: 0.9rem;
+}
+.order-item-row:last-child { border-bottom: none; }
+.oi-name { font-weight: 700; color: var(--text); }
+.oi-qty { color: var(--muted); font-size: 0.85rem; font-weight: 800; }
+.oi-price { color: var(--accent); font-weight: 800; }
+
+.order-total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--card-border);
+}
+.ot-label { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+.ot-val { font-size: 1.3rem; font-weight: 900; color: var(--accent); }
+
+.order-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.action-btn {
+  flex: 1; padding: 11px 14px; border: none; border-radius: 12px;
+  font-size: 0.88rem; font-weight: 800; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.action-btn:hover { transform: translateY(-2px); }
+.btn-accept {
+  background: linear-gradient(135deg, var(--success), #059669);
+  color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+}
+.btn-reject {
+  background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: var(--danger);
+}
+.btn-view {
+  background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); color: var(--primary);
+}
+.btn-prep {
+  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--warning);
+}
+.btn-ready {
+  background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: var(--success);
+}
+.btn-prep.active { background: var(--warning); color: #000; }
+.btn-ready.active { background: var(--success); color: #fff; }
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: #0f172a; border: 1px solid var(--card-border);
+  border-radius: 24px; padding: 28px; width: 100%;
+  max-width: 520px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+}
+body.theme-ultra3d2025 .modal-box,
+body.theme-light3d2025 .modal-box,
+body.theme-classic .modal-box {
+  background: var(--container-bg);
+  color: var(--text-primary);
+}
+.modal-close {
+  display: block; width: 100%; margin-top: 18px; padding: 12px;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--card-border);
+  border-radius: 12px; color: var(--text); font-size: 0.9rem;
+  font-weight: 700; cursor: pointer; text-align: center;
+}
+body.theme-ultra3d2025 .modal-close,
+body.theme-light3d2025 .modal-close,
+body.theme-classic .modal-close {
+  background: var(--numpad-btn-bg);
+  color: var(--numpad-btn-text);
+}
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: #1e293b; border: 1px solid var(--card-border); border-radius: 14px;
+  padding: 14px 28px; font-size: 0.92rem; font-weight: 800; z-index: 500;
+  transition: transform 0.4s cubic-bezier(.18,.89,.32,1.28);
+  white-space: nowrap; box-shadow: 0 10px 35px rgba(0,0,0,0.5);
+}
+body.theme-ultra3d2025 .toast,
+body.theme-light3d2025 .toast,
+body.theme-classic .toast {
+  background: var(--container-bg);
+  color: var(--text-primary);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: rgba(16,185,129,0.4); color: var(--success); }
+.toast.error { border-color: rgba(239,68,68,0.4); color: var(--danger); }
+</style>
+<style>
+.header-right .branch-filter,
+.header-right .branch-context,
+.header-right .branch-link-btn { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-icon"><i class="fas fa-receipt"></i></div>
+    <div>
+      <h1>الطلبات الواردة</h1>
+      <p>تحديث مباشر ومزامنة تلقائية مع شاشة الفواتير</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <select class="branch-filter" id="orderBranchSelect" aria-label="فرع الطلبات" onchange="changeOrdersBranch()">
+      <option value="">جاري تحميل الفروع...</option>
+    </select>
+    <span class="branch-context" id="branchContextLabel" hidden></span>
+    <button class="sound-btn branch-link-btn" id="addBranchBtn" type="button" onclick="createBranchAndCopyLink()">
+      <i class="fas fa-plus"></i> فرع جديد
+    </button>
+    <button class="sound-btn branch-link-btn" id="copyBranchLinkBtn" type="button" onclick="copyBranchLink()">
+      <i class="fas fa-link"></i> نسخ رابط الكاشير
+    </button>
+    <div class="new-badge" id="newBadge">
+      <i class="fas fa-bell fa-bounce"></i> طلب جديد وارد!
+    </div>
+    <button class="sound-btn on" id="notificationBtn" onclick="enableDesktopNotifications()">
+      <i class="fas fa-desktop"></i> تفعيل إشعارات الشاشة
+    </button>
+    <button class="sound-btn on" id="soundBtn" onclick="toggleSound()">
+      <i class="fas fa-bell"></i> الصوت مفعّل
+    </button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-pending" onclick="switchTab('pending')">
+    <i class="fas fa-clock"></i> قيد الانتظار
+    <span class="tab-count red" id="count-pending">0</span>
+  </div>
+  <div class="tab" id="tab-accepted" onclick="switchTab('accepted')">
+    <i class="fas fa-check-circle"></i> المقبولة
+    <span class="tab-count green" id="count-accepted">0</span>
+  </div>
+  <div class="tab" id="tab-rejected" onclick="switchTab('rejected')">
+    <i class="fas fa-times-circle"></i> المرفوضة
+    <span class="tab-count" id="count-rejected">0</span>
+  </div>
+</div>
+
+<div class="orders-container">
+  <div class="refresh-bar">
+    <p id="lastRefreshText">⏱ آخر تحديث: الآن</p>
+    <button class="refresh-btn" id="refreshBtn" onclick="loadOrders(true)">
+      <i class="fas fa-sync-alt" id="refreshIcon"></i> تحديث
+    </button>
+  </div>
+  <div class="orders-grid" id="ordersGrid">
+    <div style="grid-column:1/-1; text-align:center; padding:60px 0;">
+      <i class="fas fa-circle-notch fa-spin" style="font-size:2rem; color:var(--primary)"></i>
+      <p style="margin-top:12px; color:var(--muted)">جاري جلب الطلبات...</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModal" onclick="closeDetail(event)">
+  <div class="modal-box" id="detailBox">
+    <h2 id="detailTitle" style="font-size:1.25rem; font-weight:900; margin-bottom:18px; text-align:center;">تفاصيل الطلب</h2>
+    <div id="detailContent"></div>
+    <button class="modal-close" onclick="stopRingtone(); document.getElementById('detailModal').classList.remove('open')">إغلاق</button>
+  </div>
+</div>
+
+ 
+<div class="toast" id="toast"></div>
+
+<script>
+let currentTab = 'pending';
+let pendingOrders = [];
+let acceptedOrders = [];
+let rejectedOrders = [];
+let soundEnabled = localStorage.getItem('incomingOrderSoundEnabled') !== 'false';
+let soundPreferenceReady = false;
+let lastPendingOrderIds = new Set();
+let lastKnownPendingCount = 0;
+let hasLoadedPendingOrders = false;
+let ringtoneUnlocked = false;
+let autoRefreshTimer = null;
+let isLoadingOrders = false;
+let soundPreferenceWritePromise = Promise.resolve(true);
+let orderBranches = [];
+let activeOrdersBranchId = '';
+let branchLinkIsFixed = false;
+let incomingOrderAudio = new Audio(new URL('mp3.mp3', document.baseURI).href);
+let titleAttentionTimer = null;
+const originalOrdersPageTitle = document.title;
+incomingOrderAudio.loop = true;
+incomingOrderAudio.preload = 'auto';
+incomingOrderAudio.muted = !soundEnabled;
+
+const API = (window.location.protocol === 'file:' ? 'http://localhost:3001' : '') + '/api';
+
+async function syncSoundPreferenceFromServer() {
+  try {
+    const response = await fetch(`${API}/settings/incomingOrderSoundEnabled`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const setting = await response.json();
+    if (setting && (setting.value === 'true' || setting.value === 'false')) {
+      soundEnabled = setting.value === 'true';
+      localStorage.setItem('incomingOrderSoundEnabled', String(soundEnabled));
+    }
+  } catch (error) {
+    console.warn('تعذر مزامنة إعداد كتم الصوت من الخادم:', error);
+  } finally {
+    soundPreferenceReady = true;
+    incomingOrderAudio.muted = !soundEnabled;
+  }
+}
+
+function persistSoundPreference(enabled) {
+  soundPreferenceWritePromise = soundPreferenceWritePromise
+    .catch(() => false)
+    .then(async () => {
+      if (!window.DB || typeof DB.request !== 'function') return false;
+      const result = await DB.request('/settings', 'POST', {
+        key: 'incomingOrderSoundEnabled',
+        value: String(enabled)
+      });
+      return !!(result && result.success === true);
+    });
+
+  return soundPreferenceWritePromise;
+}
+
+function startContinuousRingtone() {
+  if (!soundPreferenceReady || !soundEnabled) return;
+  stopRingtone();
+  startTitleAttention();
+  incomingOrderAudio.muted = false;
+  incomingOrderAudio.currentTime = 0;
+  incomingOrderAudio.play().then(() => {
+    ringtoneUnlocked = true;
+  }).catch(error => {
+    ringtoneUnlocked = false;
+    console.warn('تعذر تشغيل ملف جرس الطلبات mp3.mp3:', error);
+  });
+}
+
+function unlockRingtoneFromGesture() {
+  if (ringtoneUnlocked) {
+    if (soundPreferenceReady && soundEnabled && pendingOrders.length > 0 && incomingOrderAudio.paused) {
+      startContinuousRingtone();
+    }
+    return;
+  }
+
+  incomingOrderAudio.muted = true;
+  incomingOrderAudio.currentTime = 0;
+  incomingOrderAudio.play().then(() => {
+    ringtoneUnlocked = true;
+    if (soundPreferenceReady && soundEnabled && pendingOrders.length > 0) {
+      incomingOrderAudio.muted = false;
+    } else {
+      stopRingtone();
+      incomingOrderAudio.muted = !soundEnabled;
+    }
+  }).catch(error => {
+    incomingOrderAudio.muted = !soundEnabled;
+    if (pendingOrders.length > 0 && soundEnabled) {
+      console.warn('تعذر تهيئة ملف جرس الطلبات mp3.mp3:', error);
+    }
+  });
+}
+
+function stopRingtone() {
+  incomingOrderAudio.pause();
+  incomingOrderAudio.currentTime = 0;
+  stopTitleAttention();
+}
+
+function stopTitleAttention() {
+  if (titleAttentionTimer) {
+    clearInterval(titleAttentionTimer);
+    titleAttentionTimer = null;
+  }
+  document.title = originalOrdersPageTitle;
+}
+
+function startTitleAttention() {
+  if (!document.hidden) {
+    document.title = originalOrdersPageTitle;
+    return;
+  }
+  if (titleAttentionTimer) return;
+  let alternate = false;
+  titleAttentionTimer = setInterval(() => {
+    alternate = !alternate;
+    document.title = alternate ? '🔔 طلب جديد وارد!' : originalOrdersPageTitle;
+  }, 1000);
+}
+
+async function enableDesktopNotifications() {
+  if (!('Notification' in window)) {
+    showToast('⚠️ هذا المتصفح لا يدعم إشعارات سطح المكتب', 'error');
+    return false;
+  }
+
+  try {
+    const permission = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+
+    updateNotificationButton(permission);
+    if (permission === 'granted') {
+      showToast('✅ تم تفعيل إشعارات الطلبات الواردة', 'success');
+      return true;
+    }
+
+    showToast('⚠️ اسمح بالإشعارات من إعدادات المتصفح', 'error');
+    return false;
+  } catch (error) {
+    showToast('⚠️ تعذر تفعيل إشعارات سطح المكتب', 'error');
+    return false;
+  }
+}
+
+function updateNotificationButton(permission = ('Notification' in window ? Notification.permission : 'unsupported')) {
+  const button = document.getElementById('notificationBtn');
+  if (!button) return;
+  if (permission === 'granted') {
+    button.classList.add('on');
+    button.innerHTML = '<i class="fas fa-desktop"></i> إشعارات الشاشة مفعلة';
+  } else {
+    button.classList.remove('on');
+    button.innerHTML = '<i class="fas fa-desktop"></i> تفعيل إشعارات الشاشة';
+  }
+}
+
+function showIncomingOrderNotification(count, orders = []) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const first = orders[0];
+    const title = count > 1 ? `${count} طلبات جديدة واردة` : 'طلب جديد وارد!';
+    const customer = first?.customer_name ? `العميل: ${first.customer_name}` : 'راجع الطلبات الواردة الآن';
+    const notification = new Notification(title, {
+      body: customer,
+      icon: new URL('pwa-icon-192.png', document.baseURI).href,
+      tag: 'incoming-online-order',
+      renotify: true,
+      requireInteraction: true
+    });
+    notification.onclick = () => {
+      window.focus();
+      notification.close();
+    };
+  }
+}
+
+function updateSoundButton() {
+  const btn = document.getElementById('soundBtn');
+  if (!btn) return;
+  btn.classList.toggle('on', soundEnabled);
+  btn.innerHTML = soundEnabled
+    ? '<i class="fas fa-bell"></i> الصوت مفعّل'
+    : '<i class="fas fa-bell-slash"></i> الصوت مكتوم';
+}
+
+async function toggleSound() {
+  soundEnabled = !soundEnabled;
+  soundPreferenceReady = true;
+  localStorage.setItem('incomingOrderSoundEnabled', String(soundEnabled));
+  incomingOrderAudio.muted = !soundEnabled;
+  updateSoundButton();
+  if (!soundEnabled) {
+    stopRingtone();
+  } else {
+    if (pendingOrders.length > 0) startContinuousRingtone();
+  }
+  showToast(soundEnabled ? '🔔 الصوت مفعّل' : '🔕 تم كتم الصوت', 'success');
+
+  const saved = await persistSoundPreference(soundEnabled);
+  if (!saved) {
+    console.error('تعذر حفظ إعداد الصوت المشترك على الخادم.');
+    showToast('⚠️ تم تطبيق الإعداد هنا، لكن تعذرت مزامنته مع باقي الشاشات', 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await syncSoundPreferenceFromServer();
+  updateSoundButton();
+  updateNotificationButton();
+  await loadOrderBranches();
+  await loadOrders(true);
+
+  const highlightOrderId = new URL(window.location.href).searchParams.get('highlight_order');
+  if (highlightOrderId) {
+    setTimeout(() => {
+      document.getElementById('tab-pending')?.click();
+      const matchingCard = document.querySelector(`[data-order-id="${CSS.escape(String(highlightOrderId))}"]`);
+      if (matchingCard) {
+        matchingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        matchingCard.style.outline = '3px solid #10b981';
+        setTimeout(() => { matchingCard.style.outline = ''; }, 4000);
+      }
+    }, 350);
+  }
+
+  startAutoRefresh();
+});
+
+async function loadOrderBranches(preferredBranchId = '') {
+  const select = document.getElementById('orderBranchSelect');
+  try {
+    const response = await fetch(`${API}/branches?active_only=1`);
+    if (!response.ok) throw new Error(`تعذر تحميل الفروع (HTTP ${response.status})`);
+    orderBranches = await response.json();
+    if (!Array.isArray(orderBranches) || !orderBranches.length) throw new Error('لا توجد فروع مفعلة');
+    const requestedBranchId = new URLSearchParams(window.location.search).get('branch_id') || '';
+    branchLinkIsFixed = requestedBranchId !== '';
+    if (branchLinkIsFixed && !orderBranches.some(branch => String(branch.id) === requestedBranchId)) {
+      throw new Error('الرابط يشير إلى فرع غير موجود أو غير مفعل');
+    }
+    const savedId = localStorage.getItem('activeOrdersBranchId') || '';
+    activeOrdersBranchId = branchLinkIsFixed ? requestedBranchId
+      : (orderBranches.some(branch => String(branch.id) === String(preferredBranchId))
+        ? String(preferredBranchId)
+        : (orderBranches.some(branch => String(branch.id) === savedId)
+          ? savedId : String(orderBranches[0].id)));
+    select.innerHTML = orderBranches.map(branch =>
+      `<option value="${escHtml(branch.id)}">${escHtml(branch.name)}</option>`
+    ).join('');
+    select.value = activeOrdersBranchId;
+    select.hidden = branchLinkIsFixed;
+    const selectedBranch = orderBranches.find(branch => String(branch.id) === activeOrdersBranchId);
+    const contextLabel = document.getElementById('branchContextLabel');
+    contextLabel.textContent = `طلبات ${selectedBranch.name}`;
+    contextLabel.hidden = !branchLinkIsFixed;
+    document.getElementById('addBranchBtn').hidden = branchLinkIsFixed;
+    localStorage.setItem('activeOrdersBranchId', activeOrdersBranchId);
+  } catch (error) {
+    console.error('تعذر تجهيز فرع شاشة الطلبات:', error);
+    activeOrdersBranchId = '';
+    document.getElementById('branchContextLabel').hidden = !branchLinkIsFixed;
+    document.getElementById('addBranchBtn').hidden = branchLinkIsFixed;
+    select.innerHTML = '<option value="">تعذر تحميل الفروع</option>';
+    select.disabled = true;
+    document.getElementById('addBranchBtn').disabled = true;
+    document.getElementById('copyBranchLinkBtn').disabled = true;
+    showToast('❌ تعذر تحميل الفروع؛ لن يتم عرض أو معالجة الطلبات', 'error');
+  }
+}
+
+function changeOrdersBranch() {
+  if (branchLinkIsFixed) return;
+  activeOrdersBranchId = document.getElementById('orderBranchSelect').value;
+  localStorage.setItem('activeOrdersBranchId', activeOrdersBranchId);
+  lastPendingOrderIds.clear();
+  hasLoadedPendingOrders = false;
+  loadOrders(true);
+}
+
+async function copyBranchLink() {
+  if (!activeOrdersBranchId) {
+    showToast('❌ اختر الفرع أولاً', 'error');
+    return;
+  }
+  let baseUrl;
+  try {
+    const response = await fetch(`${API}/server_info?branch_id=${encodeURIComponent(activeOrdersBranchId)}`, {cache:'no-store'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const serverInfo = await response.json();
+    const lanIpv4 = String(serverInfo.lan_ipv4 || '');
+    if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(lanIpv4) ||
+        lanIpv4.split('.').some(part => Number(part) > 255)) {
+      throw new Error('LAN IPv4 unavailable');
+    }
+    const configuredUrl = new URL(serverInfo.base_url);
+    if (configuredUrl.hostname !== lanIpv4) {
+      throw new Error('Server URL is not the LAN address');
+    }
+    baseUrl = configuredUrl.origin;
+  } catch (error) {
+    console.error('تعذر تجهيز رابط الكاشير على الشبكة المحلية:', error);
+    showToast('❌ لم يتم اكتشاف عنوان LAN. تأكد من اتصال الخادم بشبكة Wi-Fi المحلية.', 'error');
+    return;
+  }
+  const link = new URL('cashier_orders.html', `${baseUrl}/`);
+  link.searchParams.set('branch_id', activeOrdersBranchId);
+  try {
+    await navigator.clipboard.writeText(link.href);
+    showToast('✅ تم نسخ رابط الكاشير الخاص بهذا الفرع', 'success');
+  } catch (error) {
+    window.prompt('انسخ رابط الكاشير الخاص بهذا الفرع:', link.href);
+  }
+}
+
+async function createBranchAndCopyLink() {
+  if (branchLinkIsFixed) return;
+  const name = window.prompt('اكتب اسم الفرع الجديد:');
+  if (name === null) return;
+  if (!name.trim()) {
+    showToast('❌ اسم الفرع مطلوب', 'error');
+    return;
+  }
+  const button = document.getElementById('addBranchBtn');
+  button.disabled = true;
+  try {
+    const response = await fetch(`${API}/branches`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name:name.trim(),is_active:1})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+    const newBranchId = String(result.id || '');
+    if (!newBranchId) throw new Error('الخادم لم يُرجع رقم الفرع');
+    localStorage.setItem('activeOrdersBranchId', newBranchId);
+    await loadOrderBranches(newBranchId);
+    if (activeOrdersBranchId !== newBranchId) {
+      throw new Error('تم إنشاء الفرع لكن تعذر تحديده في القائمة');
+    }
+    changeOrdersBranch();
+    showToast('✅ تم إنشاء الفرع. أضف مناطق التوصيل ثم استخدم الرابط المنسوخ', 'success');
+    await copyBranchLink();
+  } catch (error) {
+    console.error('تعذر إنشاء الفرع:', error);
+    showToast(`❌ تعذر إنشاء الفرع: ${error.message}`, 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.addEventListener('pointerdown', event => {
+  if (event.target instanceof Element && event.target.closest('#soundBtn')) return;
+  unlockRingtoneFromGesture();
+});
+document.addEventListener('keydown', unlockRingtoneFromGesture);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && pendingOrders.length > 0 && soundEnabled) {
+    unlockRingtoneFromGesture();
+  }
+});
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  renderOrders();
+}
+
+function startAutoRefresh() {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(() => loadOrders(false), 1500);
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === 'offline_online_order_ping' || event.key === 'offline_online_orders') {
+    loadOrders(false);
+  } else if (event.key === 'incomingOrderSoundEnabled') {
+    soundEnabled = event.newValue !== 'false';
+    soundPreferenceReady = true;
+    incomingOrderAudio.muted = !soundEnabled;
+    updateSoundButton();
+    if (soundEnabled && pendingOrders.length > 0) startContinuousRingtone();
+    else stopRingtone();
+  }
+});
+
+function normalizeOnlineOrder(order) {
+  let payload = {};
+  try {
+    payload = typeof order.order_data === 'string'
+      ? JSON.parse(order.order_data)
+      : (order.order_data || {});
+  } catch (error) {
+    console.error('تعذر قراءة تفاصيل الطلب الوارد:', error);
+  }
+  return {
+    ...payload,
+    ...order,
+    _fromServer: true,
+    order_number: order.order_number ?? payload.order_number,
+    status: order.status ?? payload.status,
+    items: order.items ?? payload.items ?? [],
+    total: order.total ?? payload.total,
+    customer_name: order.customer_name || payload.customer_name,
+    customer_phone: order.customer_phone || payload.customer_phone,
+    customer_note: order.customer_note || payload.customer_note
+  };
+}
+
+async function loadOrders(showSpin = false) {
+  if (isLoadingOrders) return;
+  isLoadingOrders = true;
+  if (showSpin) {
+    const icon = document.getElementById('refreshIcon');
+    icon.classList.add('fa-spin');
+    setTimeout(() => icon.classList.remove('fa-spin'), 600);
+  }
+
+  let serverPending = [], serverAccepted = [], serverRejected = [];
+
+  try {
+    if (!activeOrdersBranchId) throw new Error('فرع الطلبات غير محدد');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+    const [pendRes, accRes, rejRes] = await Promise.all([
+      fetch(`${API}/online_orders?status=pending&branch_id=${encodeURIComponent(activeOrdersBranchId)}`, { signal: controller.signal }).catch(() => null),
+      fetch(`${API}/online_orders?status=accepted&branch_id=${encodeURIComponent(activeOrdersBranchId)}`, { signal: controller.signal }).catch(() => null),
+      fetch(`${API}/online_orders?status=rejected&branch_id=${encodeURIComponent(activeOrdersBranchId)}`, { signal: controller.signal }).catch(() => null)
+    ]);
+    clearTimeout(timeoutId);
+
+    if (pendRes && pendRes.ok) serverPending = await pendRes.json();
+    if (accRes && accRes.ok) serverAccepted = await accRes.json();
+    if (rejRes && rejRes.ok) serverRejected = await rejRes.json();
+  } catch(e) {}
+
+  pendingOrders = (serverPending || []).map(normalizeOnlineOrder);
+  acceptedOrders = (serverAccepted || []).map(normalizeOnlineOrder);
+  rejectedOrders = (serverRejected || []).map(normalizeOnlineOrder);
+
+  try {
+    const offlineList = JSON.parse(localStorage.getItem('offline_online_orders') || '[]');
+    offlineList.filter(order => String(order.branch_id || '') === activeOrdersBranchId).forEach(offOrder => {
+      const exists = [...pendingOrders, ...acceptedOrders, ...rejectedOrders].some(
+        o => o.id === offOrder.id || o.order_number === offOrder.order_number
+      );
+      if (!exists) {
+        if (offOrder.status === 'pending') pendingOrders.unshift(offOrder);
+        else if (offOrder.status === 'accepted') acceptedOrders.unshift(offOrder);
+        else if (offOrder.status === 'rejected') rejectedOrders.unshift(offOrder);
+      }
+    });
+  } catch(e) {}
+
+  document.getElementById('count-pending').textContent = pendingOrders.length;
+  document.getElementById('count-accepted').textContent = acceptedOrders.length;
+  document.getElementById('count-rejected').textContent = rejectedOrders.length;
+
+  const currentPendingOrderIds = new Set(pendingOrders
+    .map(order => order.id ?? order.order_number ?? order.orderNumber ?? order.number)
+    .filter(id => id !== undefined && id !== null && id !== '')
+    .map(String));
+  const newOrderCount = [...currentPendingOrderIds].filter(id => !lastPendingOrderIds.has(id)).length;
+  const hasNewOrders = hasLoadedPendingOrders
+    ? newOrderCount > 0 || pendingOrders.length > lastKnownPendingCount
+    : pendingOrders.length > 0;
+
+  if (hasNewOrders) {
+    const diff = newOrderCount || Math.max(1, pendingOrders.length - lastKnownPendingCount);
+    const newOrders = pendingOrders.filter(order => {
+      const id = String(order.id ?? order.order_number ?? order.orderNumber ?? order.number ?? '');
+      return id && !lastPendingOrderIds.has(id);
+    });
+    showToast(`🔔 ${diff > 1 ? diff + ' طلبات جديدة!' : 'طلب جديد وارد!'}`, 'success');
+    showIncomingOrderNotification(diff, newOrders);
+    document.getElementById('newBadge').classList.add('show');
+    startContinuousRingtone();
+  } else if (pendingOrders.length === 0) {
+    document.getElementById('newBadge').classList.remove('show');
+    stopRingtone();
+  }
+  lastPendingOrderIds = currentPendingOrderIds;
+  lastKnownPendingCount = pendingOrders.length;
+  hasLoadedPendingOrders = true;
+
+  document.getElementById('lastRefreshText').textContent = `⏱ آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`;
+  renderOrders();
+  isLoadingOrders = false;
+}
+
+function renderOrders() {
+  const grid = document.getElementById('ordersGrid');
+  let orders;
+  if (currentTab === 'pending') orders = pendingOrders;
+  else if (currentTab === 'accepted') orders = acceptedOrders;
+  else orders = rejectedOrders;
+
+  if (!orders.length) {
+    const msgs = {
+      pending: { icon:'📭', title:'لا توجد طلبات قيد الانتظار', sub:'سيتم تشغيل التنبيه فور وصول طلب عميل جديد' },
+      accepted: { icon:'✅', title:'لا توجد طلبات مقبولة حالياً', sub:'الطلبات التي يتم قبولها وتخزينها بالسيستم تظهر هنا' },
+      rejected: { icon:'🚫', title:'لا توجد طلبات مرفوضة', sub:'' }
+    };
+    const m = msgs[currentTab];
+    grid.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:80px 20px; color:var(--muted);">
+        <div style="font-size:3.5rem; margin-bottom:12px; opacity:0.5;">${m.icon}</div>
+        <h3 style="font-size:1.1rem; color:var(--text); font-weight:800;">${m.title}</h3>
+        <p style="font-size:0.85rem; margin-top:4px;">${m.sub}</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = orders.map(order => buildOrderCard(order)).join('');
+}
+
+function buildOrderCard(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const total = parseFloat(order.total || 0).toFixed(2);
+  const time = order.created_at ? formatTime(order.created_at) : '—';
+  
+  let prepStatus = order.prep_status || localStorage.getItem(`prep_status_${order.id}`) || 'normal';
+  let statusPillHtml = `<span class="status-pill pending">⏳ قيد الانتظار</span>`;
+  
+  if (order.status === 'accepted') {
+    if (prepStatus === 'preparing') {
+      statusPillHtml = `<span class="status-pill preparing">🍳 قيد التجهيز</span>`;
+    } else if (prepStatus === 'ready') {
+      statusPillHtml = `<span class="status-pill ready">🎉 الطلب جاهز</span>`;
+    } else {
+      statusPillHtml = `<span class="status-pill accepted">✅ مقبول ومسجل بالسيستم</span>`;
+    }
+  } else if (order.status === 'rejected') {
+    statusPillHtml = `<span class="status-pill rejected">❌ مرفوض</span>`;
+  }
+
+  const saleType = order.saleType || 'تيك اواي';
+  let typeTagClass = 't-takeaway';
+  if (saleType === 'توصيل') typeTagClass = 't-delivery';
+  else if (saleType === 'صالة') typeTagClass = 't-hall';
+
+  let subInfoHtml = '';
+  if (order.timing === 'scheduled' && order.scheduledAt) {
+    subInfoHtml += `
+      <div style="font-size:0.78rem; color:#fbbf24; font-weight:900; margin-top:4px;">
+        🕒 موعد محدد: ${escHtml(order.scheduledAt.replace('T',' '))}
+      </div>`;
+  }
+  if (saleType === 'توصيل') {
+    subInfoHtml = `
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+        <i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> <strong>العنوان:</strong> ${escHtml(order.customer_address || '—')}
+      </div>`;
+  } else if (saleType === 'صالة') {
+    subInfoHtml = `
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+        <i class="fas fa-chair" style="color:var(--success)"></i> <strong>طاولة:</strong> ${escHtml(order.table_number || '—')} 
+        <small style="color:var(--muted)">(${escHtml(order.location || 'الصالة الرئيسية')})</small>
+      </div>`;
+  }
+
+  const itemsHtml = items.map(it =>
+    `<div class="order-item-row">
+      <div>
+        ${getProductImage(it.name) ? `<img src="${escHtml(getProductImage(it.name))}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-left:7px;">` : ''}
+        <span class="oi-name">${escHtml(it.name)}${it.label ? ` <small style="color:var(--muted)">(${escHtml(it.label)})</small>` : ''}</span>
+        ${getDealComponentsHtml(it, true)}
+        ${it.note ? `<div style="color:var(--warning); font-size:0.75rem; font-weight:700; margin-top:2px;">📝 ${escHtml(it.note)}</div>` : ''}
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="oi-qty">× ${it.qty || 1}</span>
+        <span class="oi-price">${(it.price * (it.qty || 1)).toFixed(2)} جم</span>
+      </div>
+    </div>`
+  ).join('');
+
+  const noteHtml = order.customer_note
+    ? `<div style="margin-top:10px; background:rgba(245,158,11,0.08); padding:8px 12px; border-radius:10px; border:1px solid rgba(245,158,11,0.2); font-size:0.8rem; color:var(--accent);">💬 <strong>ملاحظة:</strong> ${escHtml(order.customer_note)}</div>` : '';
+  const cancellationHtml = order.cancellation_reason
+    ? `<div style="margin-top:10px; background:rgba(239,68,68,0.10); padding:8px 12px; border-radius:10px; border:1px solid rgba(239,68,68,0.28); font-size:0.8rem; color:#f87171;">🚫 <strong>سبب الإلغاء:</strong> ${escHtml(order.cancellation_reason)}</div>` : '';
+
+  let actionsHtml = '';
+  if (order.status === 'pending') {
+    actionsHtml = `
+      <button class="action-btn btn-accept" onclick="acceptIncomingOrder(${order.id || order.order_number})"><i class="fas fa-print"></i> قبول وطباعة</button>
+      <button class="action-btn btn-view" style="flex:0.4;" onclick="showDetail(${order.id || order.order_number})"><i class="fas fa-eye"></i></button>
+      <button class="action-btn btn-reject" style="flex:0.4;" onclick="rejectOrder(${order.id || order.order_number})"><i class="fas fa-times"></i></button>
+    `;
+  } else if (order.status === 'accepted') {
+    actionsHtml = `
+      <button class="action-btn btn-prep ${prepStatus==='preparing'?'active':''}" onclick="setPrepStatus(${order.id || order.order_number}, 'preparing')"><i class="fas fa-fire"></i> قيد التجهيز</button>
+      <button class="action-btn btn-ready ${prepStatus==='ready'?'active':''}" onclick="setPrepStatus(${order.id || order.order_number}, 'ready')"><i class="fas fa-check-double"></i> الطلب جاهز</button>
+      <button class="action-btn btn-view" style="flex:0.3;" onclick="showDetail(${order.id || order.order_number})"><i class="fas fa-eye"></i></button>
+    `;
+  } else {
+    actionsHtml = `<button class="action-btn btn-view" onclick="showDetail(${order.id || order.order_number})"><i class="fas fa-eye"></i> عرض التفاصيل</button>`;
+  }
+
+  return `
+    <div class="order-card ${order.status}" id="ocard-${order.id}" data-order-id="${escHtml(String(order.id || order.order_number || ''))}">
+      <div class="order-card-header">
+        <div>
+          <div class="order-num">#${order.order_number}</div>
+          <div class="order-customer"><i class="fas fa-user" style="color:var(--muted); font-size:0.75rem;"></i> ${escHtml(order.customer_name || 'زائر')}</div>
+          ${order.customer_phone ? `<div class="order-phone"><i class="fas fa-phone" style="color:var(--muted); font-size:0.75rem;"></i> ${escHtml(order.customer_phone)}</div>` : ''}
+          <span class="type-tag ${typeTagClass}">${saleType}</span>
+          ${subInfoHtml}
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          ${statusPillHtml}
+          ${order.system_invoice_number ? `<span class="status-pill accepted">🧾 فاتورة السيستم #${escHtml(order.system_invoice_number)}</span>` : ''}
+          <span class="order-time">${time}</span>
+        </div>
+      </div>
+      <div class="order-card-body">
+        <div>${itemsHtml}</div>
+        ${noteHtml}
+        ${cancellationHtml}
+        <div class="order-total-row">
+          <span class="ot-label">الإجمالي النهائي</span>
+          <span class="ot-val">${total} <small style="font-size:0.75rem; color:var(--muted)">جم</small></span>
+        </div>
+        <div class="order-actions">${actionsHtml}</div>
+      </div>
+    </div>`;
+}
+
+function getDealComponentsHtml(item, compact = false) {
+  if (!item || item.isDeal !== true && !item.dealId) return '';
+  const components = Array.isArray(item.components) ? item.components : [];
+  if (!components.length) return '';
+  const fontSize = compact ? '0.76rem' : '0.82rem';
+  return `<div style="margin-top:5px;color:var(--muted);font-size:${fontSize};line-height:1.65">${components.map(component => `<div>• ${escHtml(component.quantity || 1)} × ${escHtml(component.productName || '')}</div>`).join('')}</div>`;
+}
+
+function getProductImage(productName) {
+  try {
+    const products = JSON.parse(localStorage.getItem('products') || '[]');
+    const product = Array.isArray(products) ? products.find(item => item.name === productName) : null;
+    return product && typeof product.image === 'string' ? product.image : '';
+  } catch (error) {
+    console.error('تعذر قراءة صور المنتجات:', error);
+    return '';
+  }
+}
+
+function acceptIncomingOrder(orderId) {
+    const orders = [...pendingOrders, ...acceptedOrders, ...rejectedOrders];
+    let order = orders.find(o => o.id == orderId || o.order_number == orderId);
+
+    if (!order) {
+      try {
+        const offlineList = JSON.parse(localStorage.getItem('offline_online_orders') || '[]');
+        order = offlineList.find(o => o.id == orderId || o.order_number == orderId);
+      } catch(e) {}
+    }
+
+    if (!order) return;
+
+    if (order.saleType === 'توصيل' && !order.delivery_area_id) {
+        showDeliveryAreaSelectionModal(order);
+    } else {
+        acceptAndPrintOrder(order.id || order.order_number, order.delivery_area || order.delivery_pricing_area || null, Number(order.delivery_fee) || 0);
+    }
+}
+
+async function showDeliveryAreaSelectionModal(order) {
+    let systemAreas = [];
+    try {
+      if (!order.branch_id) throw new Error('الطلب لا يحمل معرّف الفرع');
+      const response = await fetch(`${API}/area_pricing?branch_id=${encodeURIComponent(order.branch_id)}&active_only=1`);
+      if (!response.ok) throw new Error(`تعذر تحميل مناطق الفرع (HTTP ${response.status})`);
+      systemAreas = await response.json();
+    } catch (error) {
+      console.error('تعذر قراءة مناطق التوصيل:', error);
+      showToast('❌ تعذر قراءة أسعار مناطق التوصيل', 'error');
+      return;
+    }
+    if (systemAreas.length === 0) {
+      showToast('⚠️ أضف مناطق وأسعار التوصيل من شاشة تسعير المناطق أولاً', 'error');
+      return;
+    }
+
+    let modalHtml = `
+        <div id="areaSelectionModal" class="modal-overlay open" style="z-index:9999;">
+            <div class="modal-box" style="max-width:420px;">
+                <h3 style="font-size:1.2rem; font-weight:900; margin-bottom:16px; text-align:center;">اختر منطقة التوصيل للأوردر #${order.order_number}</h3>
+                <div style="margin-bottom:14px;">
+                    <label style="color:var(--muted); font-weight:bold;">المنطقة (من إعدادات السيستم):</label>
+                    <select id="modalAreaSelect" style="width:100%; padding:10px; background:#1e293b; color:#fff; border:1px solid var(--card-border); border-radius:10px; margin-top:6px;">
+                        <option value="">-- اختر المنطقة --</option>
+                        ${systemAreas.map(area => `<option value="${escHtml(area.name)}" data-price="${Number(area.price) || 0}">${escHtml(area.name)} (رسوم التوصيل: ${Number(area.price) || 0} جم)</option>`).join('')}
+                    </select>
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="color:var(--muted); font-weight:bold;">سعر خدمة التوصيل:</label>
+                    <input type="text" id="modalDeliveryFee" readonly style="width:100%; padding:10px; background:rgba(255,255,255,0.05); color:var(--accent); font-weight:bold; border:1px solid var(--card-border); border-radius:10px; margin-top:6px;" value="0.00">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="closeAreaModal()" class="action-btn btn-reject" style="flex:1;">إلغاء</button>
+                    <button onclick="confirmAreaAndAcceptOrder('${order.id || order.order_number}')" class="action-btn btn-accept" style="flex:1;">إرسال وقبول الطلب</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    document.getElementById('modalAreaSelect').onchange = function() {
+        const selectedOpt = this.options[this.selectedIndex];
+        const price = selectedOpt.getAttribute('data-price') || 0;
+        document.getElementById('modalDeliveryFee').value = price;
+    };
+}
+
+function closeAreaModal() {
+    const modal = document.getElementById('areaSelectionModal');
+    if (modal) modal.remove();
+}
+
+function confirmAreaAndAcceptOrder(orderId) {
+    const areaSelect = document.getElementById('modalAreaSelect');
+    const selectedArea = areaSelect.value;
+    const deliveryFee = parseFloat(document.getElementById('modalDeliveryFee').value) || 0;
+
+    if (!selectedArea) {
+        alert('⚠️ يرجى اختيار منطقة التوصيل من السيستم أولاً.');
+        return;
+    }
+
+    closeAreaModal();
+    acceptAndPrintOrder(orderId, selectedArea, deliveryFee);
+}
+
+async function acceptAndPrintOrder(id, selectedArea, deliveryFee) {
+  stopRingtone();
+  
+  const allCurrent = [...pendingOrders, ...acceptedOrders, ...rejectedOrders];
+  let order = allCurrent.find(o => o.id == id || o.order_number == id);
+
+  if (!order) {
+    const offlineList = JSON.parse(localStorage.getItem('offline_online_orders') || '[]');
+    order = offlineList.find(o => o.id == id || o.order_number == id);
+  }
+
+  if (!order) {
+    showToast('⚠️ تعذر العثور على بيانات الطلب', 'error');
+    return;
+  }
+
+  if (selectedArea) {
+    order.delivery_pricing_area = selectedArea;
+    order.delivery_fee = deliveryFee;
+  }
+
+  let mainInvoices = [];
+  try {
+    mainInvoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+  } catch(error) {
+    console.error('تعذر قراءة الفواتير المحفوظة:', error);
+    showToast('❌ تعذر قراءة الفواتير الحالية، لم يتم قبول الطلب', 'error');
+    return;
+  }
+
+  const existingOrderInvoice = mainInvoices.find(invoice =>
+    String(invoice.original_customer_order_num) === String(order.order_number)
+  );
+  let nextSystemInvoiceNum = existingOrderInvoice
+    ? (parseInt(existingOrderInvoice.number, 10) || 1)
+    : 1;
+  if (!existingOrderInvoice && mainInvoices.length > 0) {
+    const validNums = mainInvoices.map(inv => parseInt(inv.number) || 0).filter(n => n > 0);
+    if (validNums.length > 0) {
+      nextSystemInvoiceNum = Math.max(...validNums) + 1;
+    } else {
+      nextSystemInvoiceNum = mainInvoices.length + 1;
+    }
+  }
+
+  const saleType = order.saleType || 'تيك اواي';
+  const invoiceItems = (order.items || []).map(i => ({
+    name: i.name,
+    label: i.label || '',
+    qty: parseInt(i.qty) || 1,
+    price: parseFloat(i.price) || 0,
+    total: (parseFloat(i.price) || 0) * (parseInt(i.qty) || 1),
+    note: i.note || '',
+    isDeal: i.isDeal === true || !!i.dealId,
+    dealId: i.dealId || '',
+    components: i.isDeal === true && Array.isArray(i.components) ? i.components : (i.components || [])
+  }));
+  const subtotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
+  const finalDeliveryFee = saleType === 'توصيل'
+    ? (selectedArea ? (parseFloat(deliveryFee) || 0) : (parseFloat(order.delivery_fee) || 0))
+    : 0;
+  const hallServicePercent = saleType === 'صالة' ? (parseFloat(order.hall_service) || 0) : 0;
+  const hallTaxPercent = saleType === 'صالة' ? (parseFloat(order.hall_tax) || 0) : 0;
+  const hallServiceAmount = subtotal * hallServicePercent / 100;
+  const hallTaxAmount = subtotal * hallTaxPercent / 100;
+  const finalTotal = subtotal + finalDeliveryFee + hallServiceAmount + hallTaxAmount;
+
+  const systemInvoice = {
+    number: nextSystemInvoiceNum,
+    original_customer_order_num: order.order_number,
+    timestamp: new Date().toLocaleString('ar-EG'),
+    date: new Date().toISOString(),
+    saleType: saleType,
+    paymentMethod: order.paymentMethod || 'كاش',
+    status: 'paid',
+    clientName: order.customer_name || 'عميل أونلاين',
+    clientPhone: order.customer_phone || '',
+    clientAddress: order.customer_address || '',
+    tableNumber: order.table_number || '',
+    tableId: order.table_id || '',
+    hallId: order.hall_id || '',
+    location: order.location || '',
+    hallServicePercent: hallServicePercent,
+    hallTaxPercent: hallTaxPercent,
+    branch_id: order.branch_id,
+    branch_name: order.branch_name || '',
+    hallServiceAmount: hallServiceAmount,
+    hallTaxAmount: hallTaxAmount,
+    client: {
+      name: order.customer_name || 'عميل أونلاين',
+      phone: order.customer_phone || '',
+      address: order.customer_address || '',
+      building: order.customer_building || '',
+      floor: order.customer_floor || '',
+      apartment: order.customer_apartment || '',
+      street: order.customer_street || '',
+      deliveryFee: finalDeliveryFee,
+      deliveryArea: order.delivery_pricing_area || ''
+    },
+    deliveryArea: order.delivery_pricing_area || '',
+    items: invoiceItems,
+    subtotal: subtotal,
+    deliveryFee: finalDeliveryFee,
+    amountPaid: finalTotal,
+    change: 0,
+    total: finalTotal
+  };
+
+  try {
+    mainInvoices = mainInvoices.filter(inv =>
+      inv.number != systemInvoice.number &&
+      String(inv.original_customer_order_num) !== String(order.order_number)
+    );
+    mainInvoices.unshift(systemInvoice);
+    localStorage.setItem('invoices', JSON.stringify(mainInvoices));
+    localStorage.setItem('lastInvoiceNumber', String(nextSystemInvoiceNum));
+  } catch(error) {
+    console.error('تعذر حفظ فاتورة الطلب محلياً:', error);
+    showToast('❌ تعذر حفظ الفاتورة، لم يتم قبول الطلب', 'error');
+    return;
+  }
+
+  const invoiceSyncResult = await DB.push('invoices', systemInvoice);
+  if (!invoiceSyncResult) {
+    showToast('⚠️ حُفظت الفاتورة محلياً لكن تعذرت مزامنتها مع الخادم؛ سيظل الطلب قيد الانتظار', 'error');
+    return;
+  }
+  await DB.request('/settings', 'POST', {
+    key: 'lastInvoiceNumber',
+    value: String(nextSystemInvoiceNum)
+  });
+
+  if (saleType === 'توصيل' && systemInvoice.clientPhone) {
+    try {
+      let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+      if (!Array.isArray(clients)) clients = [];
+      const normalizedPhone = String(systemInvoice.clientPhone).trim();
+      const existingIndex = clients.findIndex(client => String(client.phone || '').trim() === normalizedPhone);
+      const customerRecord = {
+        name: systemInvoice.clientName,
+        phone: normalizedPhone,
+        address: systemInvoice.clientAddress,
+        building: systemInvoice.client.building,
+        floor: systemInvoice.client.floor,
+        apartment: systemInvoice.client.apartment,
+        street: systemInvoice.client.street,
+        deliveryFee: finalDeliveryFee,
+        timestamp: new Date().toISOString(),
+        notes: order.customer_note || ''
+      };
+      if (existingIndex >= 0) clients[existingIndex] = { ...clients[existingIndex], ...customerRecord };
+      else clients.unshift(customerRecord);
+      localStorage.setItem('clients', JSON.stringify(clients));
+      await DB.push('clients', clients);
+    } catch (error) {
+      console.error('تعذر حفظ بيانات عميل التوصيل:', error);
+    }
+  }
+
+  if (order._fromServer) {
+    try {
+      const acceptResponse = await fetch(`${API}/online_orders/${id}/accept`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ systemInvoiceNumber: String(nextSystemInvoiceNum), branch_id: String(order.branch_id || '') })
+      });
+      if (!acceptResponse.ok) {
+        showToast('⚠️ حُفظت الفاتورة لكن تعذر تحديث حالة الطلب على الخادم؛ أعد المحاولة', 'error');
+        return;
+      }
+    } catch (error) {
+      console.error('تعذر تحديث حالة الطلب على الخادم:', error);
+      showToast('⚠️ حُفظت الفاتورة لكن تعذر تحديث حالة الطلب على الخادم؛ أعد المحاولة', 'error');
+      return;
+    }
+  }
+
+  let cashierPrinted = false;
+  let kitchenPrinted = false;
+  if (typeof printInvoiceContentAuto === 'function') {
+    cashierPrinted = await printInvoiceContentAuto(systemInvoice, false, {
+      branch_id: String(order.branch_id || ''),
+      print_role: 'invoice',
+      file: 'cashier_orders.html',
+      action: 'requestAction:cashier'
+    });
+  }
+  if (typeof printKitchenInvoiceAuto === 'function') {
+    kitchenPrinted = await printKitchenInvoiceAuto(systemInvoice, false, {
+      branch_id: String(order.branch_id || ''),
+      print_role: 'kitchen',
+      file: 'cashier_orders.html',
+      action: 'requestAction:kitchen'
+    });
+  }
+
+  if (cashierPrinted || kitchenPrinted) {
+    showToast(`🖨️ تم قبول الطلب وإرسال ${cashierPrinted ? 'فاتورة الكاشير ' : ''}${cashierPrinted && kitchenPrinted ? 'وتذكرة المطبخ ' : (!cashierPrinted && kitchenPrinted ? 'تذكرة المطبخ ' : '')} للطباعة`, 'success');
+  } else {
+    showToast('⚠️ تم قبول الطلب، لكن لم يتم تأكيد إرسال الفاتورة للطابعة. راجع مواقع البرنترات.', 'error');
+  }
+
+  try {
+    const offlineList = JSON.parse(localStorage.getItem('offline_online_orders') || '[]');
+    const offItem = offlineList.find(o => o.id == id || o.order_number == id);
+    if (offItem) {
+      offItem.status = 'accepted';
+      offItem.system_invoice_number = nextSystemInvoiceNum;
+      offItem.total = systemInvoice.total;
+      offItem.customer_address = systemInvoice.clientAddress;
+      offItem.delivery_fee = systemInvoice.deliveryFee;
+      offItem.delivery_pricing_area = systemInvoice.deliveryArea;
+    }
+    localStorage.setItem('offline_online_orders', JSON.stringify(offlineList));
+    localStorage.setItem('offline_online_order_ping', String(Date.now()));
+  } catch(e) {}
+
+  showToast(`✅ تم قبول الطلب وترحيله للفاتورة رقم #${nextSystemInvoiceNum} في السيستم!`, 'success');
+  loadOrders(false);
+}
+
+async function setPrepStatus(orderId, status) {
+  localStorage.setItem(`prep_status_${orderId}`, status);
+  
+  const allCurrent = [...pendingOrders, ...acceptedOrders, ...rejectedOrders];
+  const order = allCurrent.find(o => o.id == orderId || o.order_number == orderId);
+  if (order) {
+    localStorage.setItem(`prep_status_${order.order_number}`, status);
+    try {
+      const offlineList = JSON.parse(localStorage.getItem('offline_online_orders') || '[]');
+      const offItem = offlineList.find(o => o.id == orderId || o.order_number == orderId);
+      if (offItem) {
+        offItem.prep_status = status;
+        localStorage.setItem('offline_online_orders', JSON.stringify(offlineList));
+      }
+    } catch(e) {}
+  }
+
+  localStorage.setItem('offline_online_order_ping', String(Date.now()));
+
+  try {
+    await fetch(`${API}/online_orders/${orderId}/prep`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, branch_id: String(order && order.branch_id || activeOrdersBranchId) })
+    });
+  } catch (error) {
+    console.warn('تعذر مزامنة حالة التجهيز مع الخادم:', error);
+  }
+
+  showToast(status === 'preparing' ? '🍳 تم تغيير الحالة إلى قيد التجهيز' : '🎉 تم إكمال الطلب، وأصبح جاهزاً للعميل!', 'success');
+  renderOrders();
+}
+
+async function rejectOrder(id) {
+  stopRingtone();
+  if (!window.showPremiumPrompt) {
+    const fallbackReason = prompt('اكتب سبب إلغاء الطلب:', 'نفد الصنف أو تعذر تنفيذ الطلب');
+    if (fallbackReason === null) return;
+    const reason = fallbackReason.trim() || 'تم إلغاء الطلب من الكاشير';
+    await sendRejectReason(id, reason);
+    return;
+  }
+
+  const reason = await showPremiumPrompt(
+    'سبب إلغاء الطلب',
+    'اكتب سبب الإلغاء ليظهر للعميل:',
+    'نفد الصنف أو تعذر تنفيذ الطلب'
+  );
+  if (!reason || !reason.trim()) return;
+  await sendRejectReason(id, reason.trim());
+}
+
+async function sendRejectReason(id, reason) {
+  const order = [...pendingOrders, ...acceptedOrders, ...rejectedOrders]
+    .find(item => item.id == id || item.order_number == id);
+  try {
+    await fetch(`${API}/online_orders/${id}/reject`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, branch_id: String(order && order.branch_id || activeOrdersBranchId) })
+    });
+
+    const offlineList = JSON.parse(localStorage.getItem('offline_online_orders') || '[]');
+    const offlineOrder = offlineList.find(order => order.id == id || order.order_number == id);
+    if (offlineOrder) {
+      offlineOrder.status = 'rejected';
+      offlineOrder.cancellation_reason = reason;
+      localStorage.setItem('offline_online_orders', JSON.stringify(offlineList));
+      localStorage.setItem('offline_online_order_ping', String(Date.now()));
+    }
+
+    showToast('🚫 تم إلغاء الطلب وإرسال السبب للعميل', 'error');
+    loadOrders(false);
+  } catch(e) {
+    showToast('❌ حدث خطأ أثناء الإلغاء', 'error');
+  }
+}
+
+function showDetail(id) {
+  stopRingtone();
+  const order = [...pendingOrders, ...acceptedOrders, ...rejectedOrders].find(o => o.id === id || o.order_number === id);
+  if (!order) return;
+  const items = Array.isArray(order.items) ? order.items : [];
+  const saleType = order.saleType || 'تيك اواي';
+  
+  let subDetailsHtml = '';
+  if (saleType === 'توصيل') {
+    subDetailsHtml = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted)">رقم الهاتف:</span> <strong>${escHtml(order.customer_phone || '—')}</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted)">العنوان بالتفصيل:</span> <strong style="max-width:60%; text-align:left;">${escHtml(order.customer_address || '—')}</strong></div>`;
+  } else if (saleType === 'صالة') {
+    subDetailsHtml = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted)">رقم الطاولة:</span> <strong>طاولة ${escHtml(order.table_number || '—')}</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted)">الصالة:</span> <strong>${escHtml(order.location || 'الصالة الرئيسية')}</strong></div>`;
+  }
+
+  document.getElementById('detailTitle').textContent = `تفاصيل الطلب #${order.order_number}`;
+  document.getElementById('detailContent').innerHTML = `
+    <div style="background:var(--card2); border-radius:14px; padding:16px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="color:var(--muted)">نوع الطلب:</span> <strong style="color:var(--accent);">${saleType}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="color:var(--muted)">طريقة الدفع:</span> <strong>${escHtml(order.paymentMethod || 'كاش')}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="color:var(--muted)">العميل:</span> <strong>${escHtml(order.customer_name||'زائر')}</strong>
+      </div>
+      ${subDetailsHtml}
+      <div style="display:flex; justify-content:space-between;"><span style="color:var(--muted)">وقت الطلب:</span> <strong>${formatTime(order.created_at)}</strong></div>
+    </div>
+    
+    <div style="background:var(--card2); border-radius:14px; padding:16px; margin-bottom:16px;">
+      <div style="color:var(--muted); font-size:0.8rem; font-weight:800; margin-bottom:10px;">الأصناف المطلوبة (${items.length})</div>
+      ${items.map((it, idx) => `
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+          <div>
+            ${getProductImage(it.name) ? `<img src="${escHtml(getProductImage(it.name))}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-left:7px;">` : ''}
+            <div style="font-weight:700;">#${idx + 1} - ${escHtml(it.name)}${it.label?` (${escHtml(it.label)})`:''}</div>
+            ${getDealComponentsHtml(it, false)}
+            ${it.note ? `<div style="color:var(--warning); font-size:12px; font-weight:bold; margin-top:2px;">✏️ ${escHtml(it.note)}</div>` : ''}
+          </div>
+          <span style="color:var(--accent); font-weight:800;">${(parseFloat(it.price) * (it.qty||1)).toFixed(2)} جم</span>
+        </div>`).join('')}
+      <div style="display:flex; justify-content:space-between; padding-top:12px; font-weight:900; font-size:1.1rem;">
+        <span>الإجمالي النهائي</span>
+        <span style="color:var(--accent);">${parseFloat(order.total).toFixed(2)} جم</span>
+      </div>
+    </div>
+    ${order.status === 'pending' ? `
+      <button class="action-btn btn-accept" style="width:100%;" onclick="document.getElementById('detailModal').classList.remove('open'); acceptIncomingOrder(${order.id || order.order_number})">
+        <i class="fas fa-print"></i> قبول وطباعة الطلب فوراً
+      </button>` : ''}
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetail(e) {
+  if (e.target === document.getElementById('detailModal')) {
+    stopRingtone();
+    document.getElementById('detailModal').classList.remove('open');
+  }
+}
+
+function formatTime(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }) +
+           ' ' + d.toLocaleDateString('ar-EG', { day:'numeric', month:'short' });
+  } catch(e) { return iso; }
+}
+
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

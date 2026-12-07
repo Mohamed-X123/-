@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الموظفين والصلاحيات | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --body-bg: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-inner-bg: rgba(255, 255, 255, 0.03);
+            --input-bg: rgba(255, 255, 255, 0.07);
+            --input-text: #ffffff;
+            --box-bg: rgba(0, 0, 0, 0.25);
+            --box-border: rgba(255, 255, 255, 0.08);
+            --table-header-bg: rgba(255, 255, 255, 0.06);
+            --table-row-hover: rgba(255, 255, 255, 0.03);
+            --table-td-border: rgba(255, 255, 255, 0.05);
+            --select-dropdown-bg: #1e1b4b;
+            --badge-manager-bg: rgba(16, 185, 129, 0.2);
+            --badge-manager-color: #34d399;
+            --badge-cashier-bg: rgba(99, 102, 241, 0.2);
+            --badge-cashier-color: #818cf8;
+            --cat-header-bg: rgba(99, 102, 241, 0.12);
+        }
+
+        body.theme-light,
+        body.theme-light3d2025,
+        body.theme-classic {
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(99, 102, 241, 0.2);
+            --accent-primary: #4f46e5;
+            --accent-secondary: #7c3aed;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --body-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --card-bg: #ffffff;
+            --card-inner-bg: #f8fafc;
+            --input-bg: #ffffff;
+            --input-text: #0f172a;
+            --box-bg: #f1f5f9;
+            --box-border: rgba(99, 102, 241, 0.15);
+            --table-header-bg: #f1f5f9;
+            --table-row-hover: rgba(99, 102, 241, 0.05);
+            --table-td-border: rgba(0, 0, 0, 0.07);
+            --select-dropdown-bg: #ffffff;
+            --badge-manager-bg: rgba(16, 185, 129, 0.15);
+            --badge-manager-color: #059669;
+            --badge-cashier-bg: rgba(99, 102, 241, 0.15);
+            --badge-cashier-color: #4f46e5;
+            --cat-header-bg: rgba(99, 102, 241, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--body-bg);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-main);
+            direction: rtl;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 18px 30px;
+            margin-bottom: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .header-title-box h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title-box p {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-top: 4px;
+        }
+
+        .theme-toggle-btn {
+            padding: 10px 22px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-main);
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: var(--glass-bg);
+            padding: 10px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 800;
+            transition: 0.4s;
+            color: var(--text-muted);
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-group label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-right: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .target-select {
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: var(--input-text);
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group select option,
+        .target-select option {
+            background: var(--select-dropdown-bg);
+            color: var(--text-main);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .target-select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: var(--card-shadow);
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 450px;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            padding: 18px 20px;
+            color: var(--accent-primary);
+            font-weight: 800;
+            background: var(--table-header-bg);
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--table-td-border);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: var(--table-row-hover);
+        }
+
+        .role-badge {
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .role-manager {
+            background: var(--badge-manager-bg);
+            color: var(--badge-manager-color);
+        }
+
+        .role-cashier {
+            background: var(--badge-cashier-bg);
+            color: var(--badge-cashier-color);
+        }
+
+        .permissions-intro {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 22px;
+            padding: 18px 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.13), rgba(168, 85, 247, 0.07));
+        }
+
+        .permissions-intro > i {
+            display: grid;
+            place-items: center;
+            flex: 0 0 44px;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .permissions-intro h3 {
+            color: var(--accent-primary);
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .permissions-intro p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 0.92rem;
+        }
+
+        .permissions-toolbar {
+            display: grid;
+            grid-template-columns: minmax(230px, 1fr) auto;
+            align-items: end;
+            gap: 18px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            background: var(--card-inner-bg);
+        }
+
+        .permissions-toolbar label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .permissions-toolbar .target-select {
+            width: 100%;
+            min-height: 52px;
+            padding: 12px 15px;
+            border: 1px solid var(--glass-border);
+            border-radius: 13px;
+            color: var(--input-text);
+            background: var(--input-bg);
+            font: inherit;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .permission-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .permission-toolbar-actions .btn {
+            min-height: 44px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+        }
+
+        .category-group {
+            margin-bottom: 30px;
+            padding: 18px;
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            background: var(--card-inner-bg);
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .category-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 13px 15px;
+            border: 1px solid var(--box-border);
+            border-radius: 15px;
+            background: var(--cat-header-bg);
+        }
+
+        .category-heading > i {
+            color: var(--accent-primary);
+            font-size: 1.35rem;
+        }
+
+        .category-heading h2 {
+            padding: 0;
+            color: var(--accent-primary);
+            font-size: 1.16rem;
+            font-weight: 900;
+        }
+
+        .screens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+            gap: 14px;
+        }
+
+        .screen-card {
+            position: relative;
+            overflow: hidden;
+            padding: 17px;
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            background: var(--card-bg);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .screen-card::before {
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            content: "";
+        }
+
+        .screen-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 12px 26px rgba(99, 102, 241, 0.16);
+        }
+
+        .screen-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .screen-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .screen-card h3 i {
+            color: var(--accent-primary);
+        }
+
+        .screen-card p {
+            min-height: 42px;
+            margin: 0 0 14px;
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+
+        .screen-select-all {
+            flex: 0 0 auto;
+            padding: 6px 9px;
+            border: 1px solid var(--glass-border);
+            border-radius: 9px;
+            color: var(--accent-primary);
+            background: var(--box-bg);
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .permission-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--box-border);
+        }
+
+        .perm-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 7px 10px;
+            border: 1px solid var(--box-border);
+            border-radius: 10px;
+            color: var(--text-main);
+            background: var(--box-bg);
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .perm-label:hover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .perm-label input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            margin: 0;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+        }
+
+        .permissions-save {
+            position: sticky;
+            bottom: 14px;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            padding: 12px;
+            pointer-events: none;
+        }
+
+        .permissions-save .btn {
+            width: min(100%, 420px);
+            min-height: 52px;
+            box-shadow: 0 12px 28px rgba(30, 41, 59, 0.3);
+            pointer-events: auto;
+        }
+
+        @media (max-width: 760px) {
+            .permissions-toolbar {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+
+            .permission-toolbar-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .permission-toolbar-actions .btn {
+                padding: 8px;
+                font-size: 0.8rem;
+            }
+
+            .category-group {
+                padding: 12px;
+                border-radius: 17px;
+            }
+
+            .screens-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .screen-card p {
+                min-height: 0;
+            }
+
+            .permissions-save {
+                bottom: 6px;
+            }
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 65px;
+            height: 65px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            z-index: 1000;
+            transition: 0.3s;
+            text-decoration: none;
+            color: white;
+            font-size: 1.6rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent-secondary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            font-weight: 900;
+            display: none;
+            animation: slideDown 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        .alert-success { background: rgba(16, 185, 129, 0.95); color: white; }
+        .alert-error { background: rgba(239, 68, 68, 0.95); color: white; }
+
+        @keyframes slideDown {
+            from { top: -100px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div id="alertMessage" class="alert"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-title-box">
+                <h1><i class="fa-solid fa-user-lock"></i> إدارة الموظفين والصلاحيات</h1>
+                <p>ضبط بيانات الموظفين وصلاحيات الوصول لكل شاشة في النظام</p>
+            </div>
+            <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="theme-toggle-btn" title="تبديل الوضع النهاري / الليلي">
+                <span id="themeToggleIcon">☀️</span>
+                <span id="themeToggleText">الوضع النهاري</span>
+            </button>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(event, 'employees')"><i class="fa-solid fa-users"></i> إدارة
+                الموظفين</button>
+            <button class="tab" onclick="switchTab(event, 'screens')"><i class="fa-solid fa-shield-halved"></i> الشاشات
+                والصلاحيات</button>
+        </div>
+
+        <div id="employees" class="tab-content active">
+            <h3 style="margin-bottom:20px; text-align: center; color:var(--accent-primary);"><i
+                    class="fa-solid fa-user-plus"></i> <span id="formTitle">إضافة موظف جديد</span></h3>
+            <form id="employeeForm">
+                <input type="hidden" id="editUsername">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>اختر الموظف (اسم المستخدم)</label>
+                        <select id="username" required onchange="handleUserSelection()">
+                            <option value="">اختر موظف...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الاسم الكامل</label>
+                        <input type="text" id="fullName" required placeholder="مثال: محمد أحمد">
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <div style="position: relative; display: flex; align-items: center;">
+                            <input type="text" id="p-word" required placeholder="أدخل كلمة المرور" autocomplete="off"
+                                style="-webkit-text-security: disc; width: 100%;">
+                            <i class="fa-solid fa-eye" id="togglePassword" onclick="togglePasswordVisibility()"
+                                style="position: absolute; left: 15px; cursor: pointer; color: var(--text-muted);"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>الدور الوظيفي</label>
+                        <select id="role" required>
+                            <option value="">اختر الدور</option>
+                            <option value="manager">مدير - صلاحيات كاملة</option>
+                            <option value="assistant">مساعد مدير - صلاحيات متوسطة</option>
+                            <option value="cashier">كاشير - صلاحيات محدودة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary" id="saveBtn"><i class="fa-solid fa-user-check"></i>
+                        حفظ
+                        الموظف</button>
+                    <button type="button" class="btn btn-primary" id="resetBtn" onclick="resetForm()"><i
+                            class="fa-solid fa-eraser"></i> مسح الحقول</button>
+                </div>
+            </form>
+            <div style="margin-top: 40px;">
+                <h3 style="color:var(--accent-primary); text-align: center; gap:10px; margin-bottom: 20px;">
+                    <i class="fa-solid fa-address-book"></i> قائمة الموظفين المسجلين
+                </h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم المستخدم</th>
+                                <th>الاسم الكامل</th>
+                                <th>الدور</th>
+                                <th>تاريخ الإضافة</th>
+                                <th style="text-align:center;">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="screens" class="tab-content">
+            <div class="glass-card">
+                <div class="permissions-intro">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <h3>صلاحيات الوصول لكل شاشة</h3>
+                        <p>اختر الموظف ثم فعّل الإجراءات المتاحة فعلياً لكل شاشة. الخيارات غير المستخدمة في الشاشة لن تظهر هنا.</p>
+                    </div>
+                </div>
+
+                <div class="permissions-toolbar">
+                    <div>
+                        <label for="targetSelector">اختر الموظف</label>
+                        <select id="targetSelector" onchange="loadScreens()" class="target-select">
+                            <optgroup label="الموظفون المسجلون" id="employeesOptGroup"></optgroup>
+                        </select>
+                    </div>
+                    <div class="permission-toolbar-actions">
+                        <button class="btn btn-primary" onclick="bulkPerm('grant')">
+                            <i class="fa-solid fa-check-double"></i> منح الكل
+                        </button>
+                        <button class="btn btn-primary" onclick="bulkPerm('revoke')">
+                            <i class="fa-solid fa-ban"></i> سحب الكل
+                        </button>
+                        <button id="resetTargetBtn" class="btn btn-warning" onclick="resetTargetPerms()" style="display: none;">
+                            <i class="fa-solid fa-rotate-left"></i> استعادة الافتراضي
+                        </button>
+                    </div>
+                </div>
+
+                <div id="screensGrid"></div>
+
+                <div class="permissions-save">
+                    <button class="btn btn-primary" data-permission-action="edit" onclick="saveScreenPermissions()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> حفظ تغييرات الصلاحيات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  
+
+    <script>
+        const EMPLOYEES_KEY = 'pos_employees_data';
+        const SCREEN_PERMISSIONS_KEY = 'pos_permissions_matrix';
+
+        const screens = [
+            // Sales & Hall
+            { id: 'pos', name: 'شاشة البيع', icon: 'fa-solid fa-cash-register', category: 'sales', description: 'شاشة المبيعات الرئيسية', actions: SCREEN_ACTIONS.pos },
+            { id: 'hall_tables', name: 'إدارة الطاولات', icon: 'fa-solid fa-table', category: 'sales', description: 'إدارة وإشغال طاولات الصالة', actions: SCREEN_ACTIONS.hall_tables },
+            { id: 'invoices', name: 'مراقبة الفواتير', icon: 'fa-solid fa-file-invoice', category: 'sales', description: 'مراجعة وتتبع الفواتير', actions: SCREEN_ACTIONS.invoices },
+            { id: 'delevary', name: 'متابعة التوصيل', icon: 'fa-solid fa-truck', category: 'sales', description: 'تحميل الفواتير على السائقين', actions: SCREEN_ACTIONS.delevary },
+            { id: 'manage_halls', name: 'إدارة القاعات', icon: 'fa-solid fa-building-user', category: 'sales', description: 'إضافة وتعديل قاعات المطعم', actions: SCREEN_ACTIONS.manage_halls },
+
+            // Data Management
+            { id: 'products', name: 'المنتجات', icon: 'fa-solid fa-box-open', category: 'data', description: 'إضافة وتعديل قائمة الطعام', actions: SCREEN_ACTIONS.products },
+            { id: 'inventory', name: 'إدارة المخزن', icon: 'fa-solid fa-warehouse', category: 'data', description: 'ضبط المخزون والأقسام وطباعة تقرير الجرد', actions: SCREEN_ACTIONS.inventory },
+            { id: 'purchase_orders', name: 'التوريدات والمشتريات', icon: 'fa-solid fa-cart-flatbed', category: 'data', description: 'تسجيل التوريدات وتعديلها وطباعة تقاريرها', actions: SCREEN_ACTIONS.purchase_orders },
+            { id: 'customers', name: 'العملاء', icon: 'fa-solid fa-users', category: 'data', description: 'إضافة بيانات العملاء وتعديلها', actions: SCREEN_ACTIONS.customers },
+            { id: 'area_pricing', name: 'تسعير المناطق', icon: 'fa-solid fa-map-location-dot', category: 'data', description: 'إدارة أسعار توصيل المناطق', actions: SCREEN_ACTIONS.area_pricing },
+            { id: 'driver_register', name: 'تسجيل السائقين', icon: 'fa-solid fa-id-card', category: 'data', description: 'إضافة وإدارة السائقين', actions: SCREEN_ACTIONS.driver_register },
+            { id: 'expenses', name: 'إدارة المصاريف', icon: 'fa-solid fa-money-bill-transfer', category: 'data', description: 'تسجيل المصاريف اليومية والرواتب', actions: SCREEN_ACTIONS.expenses },
+            { id: 'module_visibility', name: 'إظهار وإخفاء الشاشات', icon: 'fa-solid fa-eye', category: 'data', description: 'تحديد الشاشات الظاهرة في لوحة النظام', actions: SCREEN_ACTIONS.module_visibility },
+
+            // Reports
+            { id: 'monthly_reports', name: 'التقارير الشهرية', icon: 'fa-solid fa-file-invoice-dollar', category: 'reports', description: 'التقارير المالية الشهرية', actions: SCREEN_ACTIONS.monthly_reports },
+            { id: 'products_report', name: 'تقرير المنتجات', icon: 'fa-solid fa-chart-pie', category: 'reports', description: 'تحليل مبيعات كل صنف', actions: SCREEN_ACTIONS.products_report },
+            { id: 'sales_stats', name: 'إحصائيات البيع', icon: 'fa-solid fa-chart-column', category: 'reports', description: 'رسوم بيانية للمبيعات', actions: SCREEN_ACTIONS.sales_stats },
+            { id: 'driver_reports', name: 'تقارير السائقين', icon: 'fa-solid fa-chart-line', category: 'reports', description: 'عرض وطباعة تقارير السائقين وإزالة تقرير', actions: SCREEN_ACTIONS.driver_reports },
+            { id: 'client_history', name: 'سجل فواتير العميل', icon: 'fa-solid fa-clock-rotate-left', category: 'reports', description: 'سجل فواتير العملاء', actions: SCREEN_ACTIONS.client_history },
+            { id: 'customers_analytics', name: 'تحليل العملاء', icon: 'fa-solid fa-user-gear', category: 'reports', description: 'إحصائيات مبيعات العملاء', actions: SCREEN_ACTIONS.customers_analytics },
+
+            // System & Tools
+            { id: 'close_day', name: 'إغلاق اليوم', icon: 'fa-solid fa-calendar-check', category: 'system', description: 'إقفال حسابات اليوم', actions: SCREEN_ACTIONS.close_day },
+            { id: 'shift_handover', name: 'تسليم الوردية', icon: 'fa-solid fa-handshake-angle', category: 'system', description: 'تقرير تسليم الوردية للموظف التالي', actions: SCREEN_ACTIONS.shift_handover },
+            { id: 'employees', name: 'الموظفون والصلاحيات', icon: 'fa-solid fa-user-lock', category: 'system', description: 'إضافة الموظفين وتعديلهم وحذفهم وإدارة صلاحياتهم', actions: SCREEN_ACTIONS.employees },
+            { id: 'jobs', name: 'إدارة الوظائف', icon: 'fa-solid fa-user-tie', category: 'system', description: 'تسجيل الوظائف وتعديلها وحذفها', actions: SCREEN_ACTIONS.jobs },
+            { id: 'workers', name: 'إدارة العمال', icon: 'fa-solid fa-people-group', category: 'system', description: 'إضافة بيانات العمال وتعديلها وحذفها', actions: SCREEN_ACTIONS.workers },
+            { id: 'printer_settings', name: 'إعدادات الطابعات', icon: 'fa-solid fa-print', category: 'system', description: 'إضافة مواقع الطباعة وتعديلها وحذفها', actions: SCREEN_ACTIONS.printer_settings },
+            { id: 'manage_notes', name: 'إدارة الملاحظات', icon: 'fa-solid fa-note-sticky', category: 'system', description: 'إضافة الملاحظات وتعديلها وحذفها', actions: SCREEN_ACTIONS.manage_notes },
+            { id: 'backup_restore', name: 'النسخ الاحتياطي', icon: 'fa-solid fa-database', category: 'system', description: 'إنشاء نسخة احتياطية واستعادة البيانات وتعديل إعداداتها', actions: SCREEN_ACTIONS.backup_restore, actionLabels: { add: 'إنشاء / استعادة', edit: 'تعديل الإعدادات' } },
+            { id: 'transfer_data', name: 'نقل البيانات', icon: 'fa-solid fa-right-left', category: 'system', description: 'تصدير واستيراد البيانات بين الأجهزة', actions: SCREEN_ACTIONS.transfer_data, actionLabels: { add: 'تصدير / استيراد' } },
+            { id: 'clear_data', name: 'مسح البيانات', icon: 'fa-solid fa-eraser', category: 'system', description: 'تفريغ قواعد البيانات (تحذير!)', actions: SCREEN_ACTIONS.clear_data, actionLabels: { delete: 'مسح البيانات' } },
+            { id: 'system_diagnostics', name: 'تشخيص النظام', icon: 'fa-solid fa-stethoscope', category: 'system', description: 'فحص حالة السيرفر واستجابة النظام', actions: SCREEN_ACTIONS.system_diagnostics }
+        ];
+
+        const permissionActionLabels = {
+            view: 'دخول',
+            add: 'إضافة',
+            edit: 'تعديل',
+            delete: 'حذف',
+            print: 'طباعة'
+        };
+
+        const categories = {
+            'sales': { name: 'المبيعات والصالة', icon: 'fa-solid fa-shop' },
+            'data': { name: 'إدارة البيانات والمنتجات', icon: 'fa-solid fa-database' },
+            'reports': { name: 'التقارير والإحصائيات', icon: 'fa-solid fa-chart-bar' },
+            'system': { name: 'الإعدادات والأمان', icon: 'fa-solid fa-gear' }
+        };
+
+        function populateTargetSelector() {
+            const employees = JSON.parse(localStorage.getItem(EMPLOYEES_KEY)) || [];
+            const select = document.getElementById('targetSelector');
+            const group = document.getElementById('employeesOptGroup');
+            const selectedTarget = select.value;
+            group.innerHTML = employees.map(emp => `<option value="${emp.username}">${emp.fullName} (${emp.username})</option>`).join('');
+            select.value = employees.some(emp => emp.username === selectedTarget)
+                ? selectedTarget
+                : (employees[0]?.username || '');
+        }
+
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showAlert(message, type = 'success') {
+            if (typeof showPremiumAlert === 'function') {
+                showPremiumAlert(message, type);
+            } else {
+                const alert = document.getElementById('alertMessage');
+                alert.textContent = message;
+                alert.className = `alert alert-${type}`;
+                alert.style.display = 'block';
+                setTimeout(() => alert.style.display = 'none', 3000);
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('p-word');
+            const toggleIcon = document.getElementById('togglePassword');
+            if (passwordInput.style.webkitTextSecurity === 'disc') {
+                passwordInput.style.webkitTextSecurity = 'none';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.style.webkitTextSecurity = 'disc';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function loadEmployees() {
+            const employees = JSON.parse(localStorage.getItem(EMPLOYEES_KEY)) || [];
+            const tbody = document.getElementById('employeesTableBody');
+            populateMemberDropdown(); // Ensure dropdown is fresh
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; opacity:0.5;">لا يوجد موظفين حالياً</td></tr>';
+                return;
+            }
+            tbody.innerHTML = employees.map((emp, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td style="color:var(--accent-primary)">${emp.username}</td>
+                    <td>${emp.fullName}</td>
+                    <td><span class="role-badge role-${emp.role}">${emp.role === 'manager' ? 'مدير' : 'كاشير'}</span></td>
+                    <td>${emp.createdAt || '-'}</td>
+                    <td style="text-align:center; display: flex; justify-content: center; gap: 8px;">
+                        <button class="btn btn-primary" onclick="prepareEditEmployee('${emp.username}')" style="padding: 8px 15px; font-size: 14px; flex: 0 1 auto;">
+                            <i class="fa-solid fa-user-pen"></i> تعديل
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteEmployee('${emp.username}')" style="padding: 8px 15px; font-size: 14px; flex: 0 1 auto;">
+                            <i class="fa-solid fa-trash-can"></i> حذف
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateMemberDropdown(includeValue = null) {
+            const workers = JSON.parse(localStorage.getItem('workers')) || [];
+            const select = document.getElementById('username');
+            const currentVal = includeValue || select.value;
+            select.innerHTML = '<option value="">اختر موظف...</option>';
+
+            // Collect all potential options
+            const options = new Set();
+
+            workers.forEach(w => options.add(w.name));
+            if (includeValue) options.add(includeValue);
+
+            options.forEach(optVal => {
+                const opt = document.createElement('option');
+                opt.value = optVal;
+                opt.textContent = optVal;
+                select.appendChild(opt);
+            });
+
+            select.value = currentVal;
+        }
+
+        function handleUserSelection() {
+            const workers = JSON.parse(localStorage.getItem('workers')) || [];
+            const selectedName = document.getElementById('username').value;
+            const worker = workers.find(w => w.name === selectedName);
+            if (worker) {
+                document.getElementById('fullName').value = worker.name;
+            }
+        }
+
+        document.getElementById('employeeForm').onsubmit = function (e) {
+            e.preventDefault();
+            const editUser = document.getElementById('editUsername').value;
+            const username = document.getElementById('username').value.trim();
+            const fullName = document.getElementById('fullName').value.trim();
+            const password = document.getElementById('p-word').value;
+            const role = document.getElementById('role').value;
+
+            let employees = JSON.parse(localStorage.getItem(EMPLOYEES_KEY)) || [];
+
+            if (editUser) {
+                // Update mode
+                const index = employees.findIndex(emp => emp.username === editUser);
+                if (index !== -1) {
+                    // Check if new username already exists (and it's not the same user)
+                    if (username !== editUser && employees.some(emp => emp.username === username)) {
+                        showAlert('اسم المستخدم الجديد مسجل مسبقاً!', 'error');
+                        return;
+                    }
+                    employees[index] = {
+                        ...employees[index],
+                        username, fullName, password, role
+                    };
+                    showAlert(`تم تحديث بيانات الموظف ${fullName} بنجاح`);
+                }
+            } else {
+                // Add mode
+                if (employees.some(emp => emp.username === username)) {
+                    showAlert('اسم المستخدم هذا مسجل مسبقاً!', 'error');
+                    return;
+                }
+                employees.push({
+                    username, fullName, password, role, active: true,
+                    createdAt: new Date().toLocaleDateString('ar-EG')
+                });
+                showAlert(`تم تسجيل الموظف ${fullName} بنجاح`);
+            }
+
+            localStorage.setItem(EMPLOYEES_KEY, JSON.stringify(employees));
+            if (window.DB) DB.push('employees', employees).catch(err => console.error("Database Save Failed:", err));
+            resetForm(); loadEmployees(); populateTargetSelector();
+        };
+
+        function prepareEditEmployee(username) {
+            const employees = JSON.parse(localStorage.getItem(EMPLOYEES_KEY)) || [];
+            const emp = employees.find(e => e.username === username);
+            if (!emp) return;
+
+            populateMemberDropdown(emp.username);
+            document.getElementById('editUsername').value = emp.username;
+            document.getElementById('username').value = emp.username;
+            document.getElementById('fullName').value = emp.fullName;
+            document.getElementById('p-word').value = emp.password;
+            document.getElementById('role').value = emp.role;
+
+            document.getElementById('formTitle').textContent = 'تعديل بيانات الموظف';
+            document.getElementById('saveBtn').innerHTML = '<i class="fa-solid fa-user-check"></i> تحديث البيانات';
+            document.getElementById('resetBtn').innerHTML = '<i class="fa-solid fa-xmark"></i> إلغاء التعديل';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteEmployee(username) {
+            showPremiumConfirm(`هل أنت متأكد من حذف الموظف ${username}؟`, function () {
+                let employees = JSON.parse(localStorage.getItem(EMPLOYEES_KEY)) || [];
+                employees = employees.filter(emp => emp.username !== username);
+                localStorage.setItem(EMPLOYEES_KEY, JSON.stringify(employees));
+                if (window.DB) DB.push('employees', employees).catch(err => console.error("Database Save Failed:", err));
+                showAlert('تم حذف الموظف بنجاح');
+                loadEmployees(); populateTargetSelector();
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('employeeForm').reset();
+            document.getElementById('editUsername').value = '';
+            document.getElementById('formTitle').textContent = 'إضافة موظف جديد';
+            document.getElementById('saveBtn').innerHTML = '<i class="fa-solid fa-user-check"></i> حفظ الموظف';
+            document.getElementById('resetBtn').innerHTML = '<i class="fa-solid fa-eraser"></i> مسح الحقول';
+
+            const passwordInput = document.getElementById('p-word');
+            const toggleIcon = document.getElementById('togglePassword');
+            if (passwordInput && toggleIcon) {
+                passwordInput.style.webkitTextSecurity = 'disc';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function loadScreens() {
+            const permissions = getStoredScreenPermissions();
+            const target = document.getElementById('targetSelector').value;
+            const grid = document.getElementById('screensGrid');
+            grid.innerHTML = '';
+
+            // Show reset button for any selected target
+            document.getElementById('resetTargetBtn').style.display = target ? 'block' : 'none';
+
+            if (!target) {
+                grid.innerHTML = '<div style="text-align:center; padding: 50px; opacity:0.5; background: rgba(0,0,0,0.2); border-radius: 20px; border: 1px dashed var(--accent-primary);">📢 الرجاء اختيار موظف من القائمة أعلاه لعرض وتعديل صلاحياته</div>';
+                return;
+            }
+
+            Object.entries(categories).forEach(([catId, cat]) => {
+                const catGroup = document.createElement('div');
+                catGroup.className = 'category-group';
+                catGroup.innerHTML = `
+                    <div class="category-heading">
+                        <i class="${cat.icon}"></i>
+                        <h2>${cat.name}</h2>
+                    </div>
+                    <div class="screens-grid"></div>
+                `;
+
+                const cardsContainer = catGroup.querySelector('.screens-grid');
+                const catScreens = screens.filter(s => s.category === catId);
+
+                catScreens.forEach(s => {
+                    let perms = permissions[s.id]?.[target];
+                    if (!perms || typeof perms !== 'object') {
+                        const employees = JSON.parse(localStorage.getItem(EMPLOYEES_KEY)) || [];
+                        const emp = employees.find(e => e.username === target);
+                        const role = emp ? emp.role : 'manager';
+                        perms = permissions[s.id]?.[role] || { view: role === 'manager', add: role === 'manager', edit: role === 'manager', delete: role === 'manager', print: role === 'manager' };
+                    }
+
+                    const actions = s.actions.filter(action => Object.prototype.hasOwnProperty.call(permissionActionLabels, action));
+                    const actionOptions = actions.map(action => `
+                        <label class="perm-label">
+                            <input type="checkbox" data-screen="${s.id}" data-action="${action}" ${perms[action] === true ? 'checked' : ''}>
+                            <span>${s.actionLabels?.[action] || permissionActionLabels[action]}</span>
+                        </label>
+                    `).join('');
+
+                    const card = document.createElement('div');
+                    card.className = 'screen-card';
+                    card.innerHTML = `
+                        <div class="screen-card-header">
+                            <h3><i class="${s.icon}"></i> ${s.name}</h3>
+                            <button class="screen-select-all" type="button" onclick="toggleScreenPerms('${s.id}')">تحديد الكل</button>
+                        </div>
+                        <p>${s.description}</p>
+                        <div class="permission-actions">${actionOptions}</div>
+                    `;
+                    cardsContainer.appendChild(card);
+                });
+
+                if (catScreens.length > 0) grid.appendChild(catGroup);
+            });
+        }
+
+        function toggleScreenPerms(screenId) {
+            const checks = document.querySelectorAll(`input[data-screen="${screenId}"]`);
+            const allChecked = Array.from(checks).every(c => c.checked);
+            checks.forEach(c => c.checked = !allChecked);
+        }
+
+        function bulkPerm(type) {
+            document.querySelectorAll('#screensGrid input[type="checkbox"]').forEach(c => {
+                c.checked = (type === 'grant');
+            });
+        }
+
+        async function resetTargetPerms() {
+            const target = document.getElementById('targetSelector').value;
+            if (!target) return;
+
+            const confirmed = await showPremiumConfirm('استعادة الافتراضي', 'هل تريد حذف الصلاحيات المخصصة لهذا الموظف والعودة لصلاحيات دوره الافتراضية؟');
+            if (confirmed) {
+                const permissions = getStoredScreenPermissions();
+                screens.forEach(s => {
+                    if (permissions[s.id]) {
+                        delete permissions[s.id][target];
+                    }
+                });
+                localStorage.setItem(SCREEN_PERMISSIONS_KEY, JSON.stringify(permissions));
+                const saved = window.DB && await DB.persistLocalStorageKey(SCREEN_PERMISSIONS_KEY);
+                if (!saved) {
+                    showAlert('تم تحديث الصلاحيات محلياً، لكن تعذر تأكيد حفظها في قاعدة البيانات. تحقق من اتصال السيرفر ثم أعد المحاولة.', 'error');
+                    loadScreens();
+                    return;
+                }
+                showAlert('تمت استعادة الصلاحيات الافتراضية بنجاح');
+                loadScreens();
+            }
+        }
+
+        function getDefault() {
+            const d = {};
+            screens.forEach(s => {
+                const rolePermissions = actions => Object.fromEntries(
+                    s.actions.map(action => [action, actions(action)])
+                );
+                const assistantAllowed = !['clear_data', 'system_diagnostics'].includes(s.id);
+                d[s.id] = {
+                    manager: rolePermissions(() => true),
+                    assistant: rolePermissions(action => assistantAllowed && action !== 'delete'),
+                    cashier: rolePermissions(action => action === 'view' && ['pos', 'hall_tables'].includes(s.id))
+                };
+            });
+            return d;
+        }
+
+        function getStoredScreenPermissions() {
+            const stored = localStorage.getItem(SCREEN_PERMISSIONS_KEY);
+            if (!stored) return getDefault();
+
+            try {
+                const permissions = JSON.parse(stored);
+                return permissions && typeof permissions === 'object' && !Array.isArray(permissions)
+                    ? permissions
+                    : getDefault();
+            } catch (error) {
+                console.error('تعذر قراءة مصفوفة الصلاحيات المحفوظة:', error);
+                showAlert('تعذر قراءة الصلاحيات المحفوظة؛ يتم عرض الصلاحيات الافتراضية مؤقتاً.', 'error');
+                return getDefault();
+            }
+        }
+
+        async function saveScreenPermissions() {
+            const permissions = getStoredScreenPermissions();
+            const target = document.getElementById('targetSelector').value;
+            if (!target) {
+                showAlert('اختر موظفاً أولاً لحفظ صلاحياته.', 'error');
+                return;
+            }
+
+            screens.forEach(s => {
+                if (!permissions[s.id]) permissions[s.id] = {};
+
+                permissions[s.id][target] = {
+                    view: document.querySelector(`input[data-screen="${s.id}"][data-action="view"]`)?.checked || false,
+                    add: document.querySelector(`input[data-screen="${s.id}"][data-action="add"]`)?.checked || false,
+                    edit: document.querySelector(`input[data-screen="${s.id}"][data-action="edit"]`)?.checked || false,
+                    delete: document.querySelector(`input[data-screen="${s.id}"][data-action="delete"]`)?.checked || false,
+                    print: document.querySelector(`input[data-screen="${s.id}"][data-action="print"]`)?.checked || false
+                };
+            });
+
+            localStorage.setItem(SCREEN_PERMISSIONS_KEY, JSON.stringify(permissions));
+            const saveButton = document.querySelector('.permissions-save button');
+            if (saveButton) saveButton.disabled = true;
+            try {
+                if (!window.DB || !await DB.persistLocalStorageKey(SCREEN_PERMISSIONS_KEY)) {
+                    showAlert('تعذر تأكيد حفظ الصلاحيات في قاعدة البيانات. ستظل التغييرات على هذا الجهاز فقط حتى يتصل السيرفر.', 'error');
+                    return;
+                }
+                const savedSetting = await DB.request(`/settings/${encodeURIComponent(SCREEN_PERMISSIONS_KEY)}`);
+                if (!savedSetting || typeof savedSetting.value !== 'string') {
+                    throw new Error('الخادم لم يُرجع مصفوفة الصلاحيات المحفوظة');
+                }
+                const sortObjectKeys = value => {
+                    if (Array.isArray(value)) return value.map(sortObjectKeys);
+                    if (!value || typeof value !== 'object') return value;
+                    return Object.keys(value).sort().reduce((sorted, key) => {
+                        sorted[key] = sortObjectKeys(value[key]);
+                        return sorted;
+                    }, {});
+                };
+                let savedPermissions;
+                try {
+                    savedPermissions = JSON.parse(savedSetting.value);
+                } catch (error) {
+                    throw new Error('الخادم أعاد بيانات صلاحيات غير صالحة');
+                }
+                let latestLocalPermissions;
+                try {
+                    latestLocalPermissions = JSON.parse(localStorage.getItem(SCREEN_PERMISSIONS_KEY) || '{}');
+                } catch (error) {
+                    throw new Error('تعذر قراءة الصلاحيات بعد الحفظ');
+                }
+                const mismatchedScreens = screens.filter(screen =>
+                    JSON.stringify(sortObjectKeys(savedPermissions[screen.id]?.[target] || null)) !==
+                    JSON.stringify(sortObjectKeys(latestLocalPermissions[screen.id]?.[target] || null))
+                );
+                if (mismatchedScreens.length > 0) {
+                    throw new Error(`الخادم لم يؤكد حفظ صلاحيات الموظف في: ${mismatchedScreens.map(screen => screen.name).join('، ')}`);
+                }
+            } catch (error) {
+                console.error('تعذر حفظ مصفوفة الصلاحيات:', error);
+                showAlert('تعذر حفظ الصلاحيات في قاعدة البيانات: ' + error.message, 'error');
+                return;
+            } finally {
+                if (saveButton) saveButton.disabled = false;
+            }
+            showAlert(`تم تحديث صلاحيات (${document.getElementById('targetSelector').options[document.getElementById('targetSelector').selectedIndex].text}) بنجاح!`);
+        }
+
+        
+        function applyTheme(themeKey) {
+            document.body.classList.remove('theme-light', 'theme-light3d2025', 'theme-classic', 'theme-ultra3d2025', 'theme-dark');
+            const isLight = (themeKey === 'light' || themeKey === 'light3d2025' || themeKey === 'classic');
+            if (isLight) {
+                document.body.classList.add('theme-light');
+                document.body.classList.add('theme-light3d2025');
+                localStorage.setItem('selectedTheme', 'light3d2025');
+                const icon = document.getElementById('themeToggleIcon');
+                const text = document.getElementById('themeToggleText');
+                if (icon) icon.textContent = '🌙';
+                if (text) text.textContent = 'الوضع الليلي';
+            } else {
+                document.body.classList.add('theme-ultra3d2025');
+                localStorage.setItem('selectedTheme', 'ultra3d2025');
+                const icon = document.getElementById('themeToggleIcon');
+                const text = document.getElementById('themeToggleText');
+                if (icon) icon.textContent = '☀️';
+                if (text) text.textContent = 'الوضع النهاري';
+            }
+        }
+
+        function toggleTheme() {
+            const current = localStorage.getItem('selectedTheme') || 'ultra3d2025';
+            const isLight = (current === 'light3d2025' || current === 'classic' || current === 'light');
+            applyTheme(isLight ? 'ultra3d2025' : 'light3d2025');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            applyTheme(localStorage.getItem('selectedTheme') || 'ultra3d2025');
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('employees');
+            }
+            if (window.DB) {
+                await DB.pull();
+            }
+            loadEmployees();
+            populateTargetSelector();
+            loadScreens();
+        });
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing employee/permissions data...");
+            loadEmployees();
+            populateTargetSelector();
+            loadScreens();
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>

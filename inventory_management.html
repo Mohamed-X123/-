@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <title>مخزون الأدوية والصلاحية</title>
     <script src="api.js"></script>
     <script src="protection.js"></script>
     <script src="activation.js"></script>
@@ -60,6 +61,54 @@
             color: var(--text-main);
             direction: rtl;
             padding: 40px 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 920px;
+            padding: 22px;
+            border-radius: 18px;
+            background: #1e293b;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+        }
+
+        body.theme-light3d2025 .modal-content,
+        body.theme-classic .modal-content {
+            background: #ffffff;
+        }
+
+        .batch-manager-row {
+            display: grid;
+            grid-template-columns: 2fr 1.3fr 1.3fr 1fr 44px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .batch-manager-row input {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 10px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-main);
+            background: var(--surface-input);
         }
 
         .container {
@@ -506,7 +555,7 @@
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -516,7 +565,7 @@
                 <div class="dot"></div>
                 <span id="statusText">النظام متصل</span>
             </div>
-            <h1>إدارة المخازن والجرد</h1>
+            <h1>مخزون الأدوية والتشغيلات والصلاحية</h1>
          </div>
 
         <div class="stats-grid">
@@ -542,6 +591,13 @@
                 </div>
                 <div class="card-icon" style="color:var(--accent-warning)"><i class="fa-solid fa-bell"></i></div>
             </div>
+            <div class="premium-card" style="border-right: 5px solid var(--accent-danger);">
+                <div class="card-info">
+                    <h3 style="color:var(--accent-danger)">تنبيهات الصلاحية</h3>
+                    <div id="expiryAlertsCount" class="val" style="color:var(--accent-danger)">0</div>
+                </div>
+                <div class="card-icon" style="color:var(--accent-danger)"><i class="fa-solid fa-calendar-xmark"></i></div>
+            </div>
         </div>
 
         <div class="controls-row no-print">
@@ -564,7 +620,12 @@
                     <div class="tab" onclick="setFilter('low')">انخفاض</div>
                     <div class="tab" onclick="setFilter('out')">نفذت</div>
                 </div>
-                <div style="display:flex; gap:12px;">
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <label style="display:flex; align-items:center; gap:8px; color:var(--text-muted); font-weight:800;">
+                        تنبيه الصلاحية خلال
+                        <input id="expiryWarningDays" type="number" min="0" step="1" value="90" onchange="saveExpiryWarningDays(this.value)" style="width:72px; padding:8px; border-radius:10px; border:1px solid var(--glass-border); background:var(--surface-input); color:var(--text-main);">
+                        يوم
+                    </label>
                     <button class="btn-premium" onclick="printInventoryReport()" data-print-route="printInventoryReport">
                         <i class="fa-solid fa-print"></i> طباعة
                     </button>
@@ -587,6 +648,22 @@
             </table>
         </div>
 
+        <div id="batchManagerModal" class="modal">
+            <div class="modal-content" style="width:min(920px, 96vw); max-height:90vh; overflow:auto;">
+                <h3 id="batchManagerTitle" style="color:var(--text-main); margin-bottom:8px; font-weight:800; text-align:center;"></h3>
+                <p style="color:var(--text-muted); margin-bottom:14px;">الكميات المنتهية لا تُتاح للبيع. حدّث بيانات الرصيد السابق غير المتتبع قبل صرفه.</p>
+                <div style="display:grid; grid-template-columns:2fr 1.3fr 1.3fr 1fr 44px; gap:8px; margin-bottom:8px; font-weight:800;">
+                    <span>رقم التشغيلة</span><span>تاريخ الانتهاء</span><span>بدء التنبيه</span><span>الكمية</span><span></span>
+                </div>
+                <div id="batchManagerRows" style="display:grid; gap:8px;"></div>
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button class="btn-premium" type="button" onclick="addBatchManagerRow()"><i class="fa-solid fa-plus"></i> دفعة جديدة</button>
+                    <button class="btn-premium btn-gradient" type="button" onclick="saveBatchManager()">حفظ الدفعات</button>
+                    <button class="btn-premium" type="button" onclick="closeModal('batchManagerModal')">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Logs Section -->
 
     </div>
@@ -599,6 +676,32 @@
         let subcategories = JSON.parse(localStorage.getItem('subcategories')) || [];
         let currentFilter = 'all';
         let currentView = 'products';
+
+        function getExpiryWarningDays() {
+            const savedValue = localStorage.getItem('expiryWarningDays');
+            if (savedValue === null || savedValue.trim() === '') return 90;
+            const value = Number(savedValue);
+            return Number.isFinite(value) && value >= 0 ? value : 90;
+        }
+
+        function getSuggestedAlertDate(expiryDate) {
+            if (!expiryDate) return '';
+            const expiry = new Date(`${expiryDate}T00:00:00`);
+            if (Number.isNaN(expiry.getTime())) return '';
+            expiry.setDate(expiry.getDate() - getExpiryWarningDays());
+            return `${expiry.getFullYear()}-${String(expiry.getMonth() + 1).padStart(2, '0')}-${String(expiry.getDate()).padStart(2, '0')}`;
+        }
+
+        window.saveExpiryWarningDays = async (value) => {
+            const days = Math.max(0, Math.floor(Number(value) || 0));
+            localStorage.setItem('expiryWarningDays', String(days));
+            const input = document.getElementById('expiryWarningDays');
+            if (input) input.value = String(days);
+            if (window.DB) {
+                await DB.push('settings', { key: 'expiryWarningDays', value: String(days) });
+            }
+            renderInventory();
+        };
 
         function switchManagementView(view) {
             currentView = view;
@@ -637,6 +740,7 @@
                         <th style="padding-right:30px;">المنتج</th>
                         <th>القسم</th>
                         <th style="text-align:center;">الكمية</th>
+                        <th style="text-align:center;">أقرب صلاحية</th>
                         <th style="text-align:center;">حد التنبيه</th>
                         <th>الحالة</th>
                         <th style="text-align:center; " class="no-print">إجراءات المخزون</th>
@@ -666,10 +770,10 @@
         }
 
         function renderProducts(body, search) {
-            let stats = { total: 0, low: 0, out: 0 };
+            let stats = { total: 0, low: 0, out: 0, expiry: 0 };
             
             if (products.length === 0) {
-                body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:50px; color:var(--text-muted); font-weight:800;">' +
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:50px; color:var(--text-muted); font-weight:800;">' +
                     '<i class="fa-solid fa-boxes-packing" style="font-size:3rem; display:block; margin-bottom:15px; opacity:0.3;"></i>' +
                     'لا يوجد منتجات مسجلة. قم بإضافتها من شاشة الإضافة.' +
                     '<br><button class="btn-premium btn-gradient" onclick="DB.pull().then(renderInventory)" style="margin-top:20px;">' +
@@ -695,8 +799,35 @@
 
                     const displayName = hasSplitStock ? `${p.name} (${v.label || '-'})` : p.name;
                     const category = p.category || 'غير مصنف';
+                    const batches = hasSplitStock ? v.batches : p.batches;
+                    const today = new Date().toISOString().slice(0, 10);
+                    const datedBatches = Array.isArray(batches)
+                        ? batches.filter(batch => batch.expiryDate && Number(batch.quantity) > 0).sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
+                        : [];
+                    const expiredQuantity = datedBatches
+                        .filter(batch => batch.expiryDate < today)
+                        .reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                    const trackedQuantity = Array.isArray(batches)
+                        ? batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0)
+                        : 0;
+                    const untrackedQuantity = Array.isArray(batches)
+                        ? batches.filter(batch => !batch.expiryDate).reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0) + Math.max(0, stock - trackedQuantity)
+                        : stock;
+                    const nextBatch = datedBatches.find(batch => batch.expiryDate >= today);
+                    const daysToExpiry = nextBatch
+                        ? Math.ceil((new Date(`${nextBatch.expiryDate}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) / 86400000)
+                        : Infinity;
+                    const inventoryLinked = localStorage.getItem('inventoryControlEnabled') !== 'false';
+                    const hasExpiryAlert = inventoryLinked && (expiredQuantity > 0 || untrackedQuantity > 0 || daysToExpiry <= getExpiryWarningDays());
+                    if (hasExpiryAlert) stats.expiry++;
+                    const expiryText = !Array.isArray(batches)
+                        ? 'غير متتبع'
+                        : (nextBatch
+                            ? `${nextBatch.expiryDate}${expiredQuantity > 0 ? ` (منتهي: ${expiredQuantity})` : ''}${untrackedQuantity > 0 ? ` (غير متتبع: ${untrackedQuantity})` : ''}`
+                            : (expiredQuantity > 0 ? `منتهي (${expiredQuantity})${untrackedQuantity > 0 ? `، غير متتبع: ${untrackedQuantity}` : ''}` : (untrackedQuantity > 0 ? `سجّل الصلاحية (${untrackedQuantity})` : 'لا توجد دفعات')));
 
-                    if (search && !displayName.toLowerCase().includes(search) && !category.toLowerCase().includes(search)) return;
+                    if (search && !displayName.toLowerCase().includes(search) && !category.toLowerCase().includes(search) &&
+                        !String(p.barcode || '').toLowerCase().includes(search) && !String(p.activeIngredient || '').toLowerCase().includes(search)) return;
                     if (currentFilter === 'low' && !isLow && !isOut) return;
                     if (currentFilter === 'out' && !isOut) return;
 
@@ -711,14 +842,15 @@
                         <td style="padding-right:30px; font-weight:900; color:var(--accent-primary)">${displayName}</td>
                         <td><span style="color:var(--text-muted)">${category}</span></td>
                         <td style="text-align:center;"><span style="font-size:1.3rem; font-weight:900; color:${isOut ? 'var(--accent-danger)' : 'var(--accent-primary)'}">${parseFloat(stock.toFixed(3))}</span></td>
+                        <td style="text-align:center; color:${expiredQuantity > 0 && !nextBatch ? 'var(--accent-danger)' : 'var(--text-muted)'}">${expiryText}</td>
                         <td style="text-align:center;">
                             <input type="number" class="qty-input-small" value="${threshold}" onchange="updateThreshold(${pIndex}, this.value)">
                         </td>
                         <td>${statusBadge}</td>
                         <td class="no-print" style="text-align:center">
-                            <div style="display:flex; gap:8px; justify-content:center">
-                                  <button class="btn-premium" onclick="setStock(${pIndex}, ${hasSplitStock ? vIndex : 'null'})" style="padding:10px 15px; ">ضبط حد التنبية</button>
-                             </div>
+                            <span style="color:var(--text-muted); font-weight:700; font-size:0.85rem;">
+                                التعديل من الأدوية والأصناف أو المشتريات
+                            </span>
                         </td>
                     `;
                     fragment.appendChild(tr);
@@ -729,6 +861,7 @@
             document.getElementById('totalProducts').textContent = stats.total;
             document.getElementById('outOfStockCount').textContent = stats.out;
             document.getElementById('lowStockCount').textContent = stats.low;
+            document.getElementById('expiryAlertsCount').textContent = stats.expiry;
             renderLogs();
         }
 
@@ -737,6 +870,126 @@
             if (isNaN(v)) return;
             products[idx].lowStockThreshold = v;
             await saveAll();
+        };
+
+        let currentBatchProductIndex = null;
+        let currentBatchVariantIndex = null;
+
+        function renderBatchRows(batches) {
+            const container = document.getElementById('batchManagerRows');
+            container.innerHTML = '';
+            batches.forEach(batch => {
+                const row = document.createElement('div');
+                row.className = 'batch-manager-row';
+                row.dataset.untracked = batch.untracked === true ? 'true' : 'false';
+                row.innerHTML = `
+                    <input class="batch-number" placeholder="رقم التشغيلة" aria-label="رقم التشغيلة">
+                    <input class="batch-expiry" type="date" aria-label="تاريخ الانتهاء">
+                    <input class="batch-alert-date" type="date" aria-label="تاريخ بدء التنبيه">
+                    <input class="batch-quantity" type="number" min="0" step="0.001" placeholder="الكمية" aria-label="الكمية">
+                    <button class="btn-premium batch-remove" type="button" title="حذف الدفعة" aria-label="حذف الدفعة"><i class="fa-solid fa-trash"></i></button>
+                `;
+                row.querySelector('.batch-number').value = batch.batchNumber || '';
+                row.querySelector('.batch-expiry').value = batch.expiryDate || '';
+                const alertDateInput = row.querySelector('.batch-alert-date');
+                alertDateInput.value = batch.alertDate || getSuggestedAlertDate(batch.expiryDate);
+                alertDateInput.dataset.userEdited = batch.alertDateUserEdited === true ||
+                    (batch.alertDate && batch.alertDateUserEdited !== false) ? 'true' : 'false';
+                alertDateInput.addEventListener('input', () => {
+                    alertDateInput.dataset.userEdited = 'true';
+                });
+                row.querySelector('.batch-expiry').addEventListener('input', event => {
+                    if (alertDateInput.dataset.userEdited !== 'true') {
+                        alertDateInput.value = getSuggestedAlertDate(event.target.value);
+                    }
+                });
+                row.querySelector('.batch-quantity').value = Number(batch.quantity) || 0;
+                row.querySelector('.batch-remove').onclick = () => row.remove();
+                container.appendChild(row);
+            });
+        }
+
+        window.closeModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('active');
+        };
+
+        window.openBatchManager = (productIndex, variantIndex = null) => {
+            const product = products[productIndex];
+            if (!product) return;
+            currentBatchProductIndex = productIndex;
+            currentBatchVariantIndex = variantIndex;
+            const target = variantIndex !== null ? product.prices[variantIndex] : product;
+            if (!Array.isArray(target.batches)) {
+                const existingQuantity = Number(target.stockQuantity ?? product.stockQuantity) || 0;
+                target.batches = existingQuantity > 0
+                    ? [{ batchNumber: 'رصيد سابق غير متتبع', expiryDate: '', quantity: existingQuantity, untracked: true }]
+                    : [];
+            }
+            document.getElementById('batchManagerTitle').textContent = `دفعات ${product.name}${variantIndex !== null ? ` (${target.label || ''})` : ''}`;
+            renderBatchRows(target.batches);
+            document.getElementById('batchManagerModal').classList.add('active');
+        };
+
+        window.addBatchManagerRow = () => {
+            const rows = Array.from(document.querySelectorAll('#batchManagerRows .batch-manager-row')).map(row => ({
+                batchNumber: row.querySelector('.batch-number').value,
+                expiryDate: row.querySelector('.batch-expiry').value,
+                alertDate: row.querySelector('.batch-alert-date').value,
+                alertDateUserEdited: row.querySelector('.batch-alert-date').dataset.userEdited === 'true',
+                quantity: row.querySelector('.batch-quantity').value,
+                untracked: row.dataset.untracked === 'true'
+            }));
+            rows.push({ batchNumber: '', expiryDate: '', quantity: 0 });
+            renderBatchRows(rows);
+        };
+
+        window.saveAndRefresh = async () => {
+            localStorage.setItem('products', JSON.stringify(products));
+
+            if (window.DB && typeof DB.push === 'function') {
+                try {
+                    await DB.push('products', products);
+                } catch (error) {
+                    console.warn('تعذر مزامنة الدفعات مع قاعدة البيانات، تم حفظها محلياً:', error);
+                }
+            }
+
+            renderInventory();
+        };
+
+        window.saveBatchManager = async () => {
+            const rows = Array.from(document.querySelectorAll('#batchManagerRows .batch-manager-row'));
+            const batches = rows.map(row => ({
+                batchNumber: row.querySelector('.batch-number').value.trim(),
+                expiryDate: row.querySelector('.batch-expiry').value,
+                alertDate: row.querySelector('.batch-alert-date').value,
+                quantity: Number(row.querySelector('.batch-quantity').value) || 0,
+                untracked: row.dataset.untracked === 'true' && !row.querySelector('.batch-expiry').value
+            }));
+            if (batches.some(batch => batch.quantity < 0 || (batch.quantity > 0 && (!batch.batchNumber || (!batch.expiryDate && !batch.untracked))))) {
+                return showPremiumAlert('أدخل رقم التشغيلة والصلاحية والكمية لكل دفعة، أو حدّث بيانات الرصيد السابق غير المتتبع.', 'error');
+            }
+            if (batches.some(batch => batch.expiryDate && (!batch.alertDate || batch.alertDate > batch.expiryDate))) {
+                return showPremiumAlert('حدد تاريخ بدء التنبيه، ويجب أن يكون في يوم انتهاء الصلاحية أو قبله.', 'error');
+            }
+
+            const product = products[currentBatchProductIndex];
+            if (!product) return;
+            const target = currentBatchVariantIndex !== null ? product.prices[currentBatchVariantIndex] : product;
+            target.batches = batches.filter(batch => batch.batchNumber || batch.expiryDate || batch.quantity > 0);
+            target.stockQuantity = target.batches.reduce((sum, batch) => sum + batch.quantity, 0);
+            if (currentBatchVariantIndex !== null) {
+                product.stockQuantity = product.prices.reduce((sum, price) => sum + (Number(price.stockQuantity) || 0), 0);
+            } else if (Array.isArray(product.prices) && product.prices.length > 0) {
+                const basePrice = product.prices.find(price => !price.label) || product.prices[0];
+                basePrice.stockQuantity = target.stockQuantity;
+            }
+
+            logAction(`تحديث دفعات الصنف [${product.name}${currentBatchVariantIndex !== null ? ` - ${target.label || ''}` : ''}]`);
+            await saveAndRefresh();
+            document.getElementById('batchManagerModal').classList.remove('active');
+            showPremiumAlert('تم حفظ الدفعات وتحديث الرصيد بنجاح.', 'success');
         };
 
         function renderCategories(body, search) {
@@ -801,6 +1054,10 @@
             if (isNaN(val) || val < 0) return;
 
             const p = products[pIdx];
+            const stockTarget = vIndex !== null && p.prices ? p.prices[vIndex] : p;
+            if (Array.isArray(stockTarget.batches)) {
+                return showPremiumAlert('عدّل الكمية من شاشة التشغيلات حتى يظل رصيد المخزون مطابقًا للدفعات.', 'error');
+            }
             if (vIndex !== null && p.prices && p.prices[vIndex]) {
                 p.prices[vIndex].stockQuantity = val;
                 // Sync main stock
@@ -874,6 +1131,7 @@
 
         function renderLogs() {
             const body = document.getElementById('logsBody');
+            if (!body) return;
             const logs = JSON.parse(localStorage.getItem('inventory_logs')) || [];
             if (!logs.length) return;
             body.innerHTML = logs.map(l => `
@@ -1025,6 +1283,8 @@
                 initPagePermission('inventory');
             }
             updateSystemLinkUI(); // Show cached status immediately
+            const expiryInput = document.getElementById('expiryWarningDays');
+            if (expiryInput) expiryInput.value = String(getExpiryWarningDays());
             renderInventory(); // Render cached data immediately
             if (window.DB) {
                 await DB.migrateInitial();

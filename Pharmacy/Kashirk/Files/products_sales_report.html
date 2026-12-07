@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير مبيعات المنتجات - 2026</title>
+    <link rel="stylesheet" href="cashier-system.css">
+    <script src="api.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="script.js"></script>
+    <script src="lib/chartjs/chart.umd.min.js"></script>
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            --main-gradient: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+        }
+
+        /* Light Theme Overrides */
+        body.theme-light3d2025,
+        body.theme-classic {
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --main-gradient: radial-gradient(circle at top left, #f5f7fa, #c3cfe2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--main-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            direction: rtl;
+            padding: 40px 20px;
+            color-scheme: dark;
+            /* This makes the native date picker dark */
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+ 
+/* تصغير حجم نص التنبيه وعلامة الـ X ليناسبا الحجم الجديد */
+[class*="alert"] h2, [id*="alert"] h2, div[style*="position: fixed"] h2 {
+    font-size: 1.1rem !important;
+    margin-bottom: 8px !important;
+}
+
+[class*="alert"] p, [id*="alert"] p, div[style*="position: fixed"] p, div[style*="position: fixed"] span {
+    font-size: 0.9rem !important;
+}
+        .header-info h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card-premium {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-premium:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-primary);
+        }
+
+        .stat-card-premium i {
+            font-size: 3rem;
+            opacity: 0.2;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin: 10px 0;
+        }
+
+        .filters-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            padding-right: 5px;
+        }
+
+        .filter-group input,
+        .filter-group select,
+        #dateRangeTrigger {
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-weight: 600;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        #dateRangeTrigger:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-primary);
+        }
+
+        .btn-glass {
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: 900;
+            width: 100%;
+            transition: 0.3s;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            display: inline-flex;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .charts-row {
+            display: grid;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .chart-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 30px;
+            width: 100%;
+        }
+
+        .table-premium-wrap {
+            background: var(--glass-bg);
+            border-radius: 40px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            color: var(--accent-primary);
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        td {
+            padding: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .rank-circle {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+        }
+
+        .qty-badge {
+            background: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-weight: 900;
+        }
+
+        .revenue-text {
+            color: #10b981;
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--glass-border);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body class="premium-dark">
+    <div class="container">
+        <!-- Header -->
+        <div class="glass-card header-section">
+            <div class="header-info">
+                <h1><i class="fa-solid fa-chart-line" style="margin-left:15px;"></i>تقرير مبيعات المنتجات</h1>
+                <p id="dateRangeDisplay"
+                    style="color: var(--text-muted); font-weight: 700; font-size: 1.1rem; margin-top: 10px;"></p>
+            </div>
+            <div style="display:flex; gap:15px;" class="no-print">
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card-premium">
+                <i class="fa-solid fa-coins"></i>
+                <div class="stat-label">إجمالي المبيعات</div>
+                <div id="totalRevenue" class="stat-value">0.00</div>
+                <div style="color:var(--text-muted); font-weight:700;">جنيه مصري</div>
+            </div>
+            <div class="stat-card-premium">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <div class="stat-label">عدد الطلبات</div>
+                <div id="totalOrders" class="stat-value">0</div>
+                <div style="color:var(--text-muted); font-weight:700;">طلب اليوم</div>
+            </div>
+            <div class="stat-card-premium">
+                <i class="fa-solid fa-box-open"></i>
+                <div class="stat-label">منتجات مباعة</div>
+                <div id="totalProducts" class="stat-value">0</div>
+                <div style="color:var(--text-muted); font-weight:700;">صنف مختلف</div>
+            </div>
+            <div class="stat-card-premium">
+                <i class="fa-solid fa-layer-group"></i>
+                <div class="stat-label">إجمالي الوحدات</div>
+                <div id="totalUnits" class="stat-value">0</div>
+                <div style="color:var(--text-muted); font-weight:700;">قطعة/وحدة</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card no-print">
+            <div class="filters-panel">
+                <div class="filter-group" style="cursor:pointer;" onclick="openDateRangePicker()">
+                    <label>الفترة الزمنية</label>
+                    <div id="dateRangeTrigger"
+                        style="padding: 15px; border-radius: 15px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: white; font-weight: 600; display:flex; align-items:center; justify-content:space-between;">
+                        <span id="rangeDisplayText">اختر التاريخ...</span>
+                        <i class="fa-solid fa-calendar-days" style="color:var(--accent-primary);"></i>
+                    </div>
+                    <input type="hidden" id="startDate">
+                    <input type="hidden" id="endDate">
+                </div>
+                <div class="filter-group">
+                    <label>الترتيب حسب</label>
+                    <select id="sortBy" onchange="applyFilters()">
+                        <option value="quantity">الكمية (الأعلى مبيعاً)</option>
+                        <option value="revenue">الإيرادات (الأعلى ربحاً)</option>
+                        <option value="name">الاسم (أبجدياً)</option>
+                    </select>
+                </div>
+                <button class="btn-glass" onclick="printReport()" data-print-route="printReport"><i class="fa-solid fa-print"></i> طباعة</button>
+
+                <button class="btn-glass" onclick="loadSalesData()"><i class="fa-solid fa-filter"></i>
+                    تطبيق الفلاتر</button>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-row no-print">
+            <div class="chart-box">
+                <h3 style="margin-bottom:20px; font-weight:900;"><i class="fa-solid fa-trophy"
+                        style="color:#fbbf24; margin-left:10px;"></i>أفضل 10 منتجات مبيعا</h3>
+                <div style="height:350px;"><canvas id="topProductsChart"></canvas></div>
+            </div>
+        </div>
+        <div class="charts-row no-print">
+            <div class="chart-box">
+                <h3 style="margin-bottom:20px; font-weight:900;"><i class="fa-solid fa-chart-pie"
+                        style="color:var(--accent-primary); margin-left:10px;"></i>توزيع الإيرادات</h3>
+                <div style="height:350px;"><canvas id="revenueChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-premium-wrap" id="tableContainer">
+            <div
+                style="padding:30px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border);">
+                <h3 style="font-weight:900; font-size:1.5rem;">📋 تفاصيل مبيعات المنتجات</h3>
+                <div style="position:relative; width:300px;" class="no-print">
+                    <i class="fa-solid fa-magnifying-glass"
+                        style="position:absolute; right:15px; top:50%; transform:translateY(-50%); color:var(--accent-primary);"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." oninput="filterTable()"
+                        style="width:100%; padding:12px 45px 12px 20px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(0,0,0,0.2); color:white; outline:none;">
+                </div>
+            </div>
+
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th style="width:100px; padding-right:30px;">#</th>
+                        <th>اسم المنتج</th>
+                        <th style="text-align:center;">الكمية</th>
+                        <th style="text-align:center;">متوسط السعر</th>
+                        <th style="text-align:center;">الإيرادات</th>
+                        <th style="text-align:center;">النسبة</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+            </table>
+
+            <div id="loading" style="text-align:center; padding:100px; display:none;">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size:3rem; color:var(--accent-primary);"></i>
+                <p style="margin-top:20px; font-weight:800;">جاري معالجة البيانات...</p>
+            </div>
+
+            <div id="emptyState" style="text-align:center; padding:100px; display:none;">
+                <i class="fa-solid fa-folder-open" style="font-size:4rem; opacity:0.2;"></i>
+                <p style="margin-top:20px; font-weight:800; color:var(--text-muted);">لا توجد مبيعات في هذه الفترة</p>
+            </div>
+        </div>
+    </div>
+
+   
+
+    <script src="permissions.js"></script>
+
+    <script>
+        let allProductsData = [];
+        let filteredProductsData = [];
+        let topProductsChart = null;
+        let revenueChart = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function () {
+            if (window.DB) {
+                await DB.pull();
+                await DB.pull('invoices_archive');
+                await DB.pull('expenses_archive');
+            }
+            // Set default dates
+            const today = new Date();
+            const lastMonth = new Date();
+            lastMonth.setDate(today.getDate() - 30);
+
+            const todayStr = today.toISOString().split('T')[0];
+            const lastMonthStr = lastMonth.toISOString().split('T')[0];
+
+            document.getElementById('endDate').value = todayStr;
+            document.getElementById('startDate').value = lastMonthStr;
+
+            updateRangeDisplayText();
+
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('products_report', function () {
+                    loadSalesData();
+                });
+            } else {
+                loadSalesData();
+            }
+        });
+
+        function updateRangeDisplayText() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            const triggerText = document.getElementById('rangeDisplayText');
+            if (triggerText) {
+                triggerText.textContent = `${start} ⬅️ ${end}`;
+            }
+        }
+
+        function openDateRangePicker() {
+            const currentStart = document.getElementById('startDate').value;
+            const currentEnd = document.getElementById('endDate').value;
+
+            const content = `
+                <div style="display:flex; flex-direction:column; gap:25px; text-align:right;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                        <div class="filter-group">
+                            <label style="color:var(--accent-primary); font-weight:900; margin-bottom:10px; display:block;"><i class="fas fa-calendar-alt"></i> مـن تـاريخ</label>
+                            <div id="displayStart" onclick="pickCustomDate('startDate')" style="cursor:pointer; padding:18px; border-radius:18px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); color:white; font-weight:900; font-size:1.1rem; text-align:center; transition:0.3s; display:flex; align-items:center; justify-content:center; gap:10px;">
+                                <i class="fas fa-calendar-day" style="opacity:0.5;"></i>
+                                <span id="valStart">${currentStart}</span>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label style="color:var(--accent-secondary); font-weight:900; margin-bottom:10px; display:block;"><i class="fas fa-calendar-check"></i> إلـى تـاريخ</label>
+                            <div id="displayEnd" onclick="pickCustomDate('endDate')" style="cursor:pointer; padding:18px; border-radius:18px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); color:white; font-weight:900; font-size:1.1rem; text-align:center; transition:0.3s; display:flex; align-items:center; justify-content:center; gap:10px;">
+                                <i class="fas fa-calendar-day" style="opacity:0.5;"></i>
+                                <span id="valEnd">${currentEnd}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:10px; background:rgba(255,255,255,0.02); border-radius:20px;">
+                        <button class="btn-legendary-preset" onclick="setQuickDates('today')">اليوم</button>
+                        <button class="btn-legendary-preset" onclick="setQuickDates('yesterday')">أمس</button>
+                        <button class="btn-legendary-preset" onclick="setQuickDates('thisWeek')">الأسبوع الحالي</button>
+                        <button class="btn-legendary-preset" onclick="setQuickDates('thisMonth')">الشهر الحالي</button>
+                        <button class="btn-legendary-preset" onclick="setQuickDates('lastMonth')">الشهر الماضي</button>
+                    </div>
+
+                    <div style="display:flex; gap:15px; margin-top:10px;">
+                        <button id="applyLegendaryDate" class="btn-glass" style="flex:2; height:60px; font-size:1.1rem; box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);">تأكيد وحفظ الفترة</button>
+                        <button id="closeLegendaryDate" class="btn-glass" style="flex:1; height:60px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);">إلغاء</button>
+                    </div>
+                </div>
+                <style>
+                    .btn-legendary-preset {
+                        background: rgba(255,255,255,0.03);
+                        border: 1px solid var(--glass-border);
+                        color: var(--text-main);
+                        padding: 10px 20px;
+                        border-radius: 14px;
+                        cursor: pointer;
+                        font-weight: 800;
+                        font-size: 0.9rem;
+                        transition: 0.3s;
+                    }
+                    .btn-legendary-preset:hover {
+                        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+                        transform: translateY(-3px);
+                        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    }
+                    #displayStart:hover, #displayEnd:hover {
+                        background: rgba(255,255,255,0.1);
+                        border-color: var(--accent-primary);
+                        transform: scale(1.02);
+                    }
+                </style>
+            `;
+
+            const modal = createModal('✨ الفـترة الزمنية الأسطورية', content, true);
+            document.body.appendChild(modal);
+
+            document.getElementById('applyLegendaryDate').onclick = () => {
+                loadSalesData();
+                modal.remove();
+            };
+
+            document.getElementById('closeLegendaryDate').onclick = () => modal.remove();
+
+            window.setQuickDates = (type) => {
+                const today = new Date();
+                let s = new Date();
+                let e = new Date();
+
+                switch (type) {
+                    case 'today': break;
+                    case 'yesterday': s.setDate(today.getDate() - 1); e.setDate(today.getDate() - 1); break;
+                    case 'thisWeek': s.setDate(today.getDate() - today.getDay()); break;
+                    case 'thisMonth': s.setDate(1); break;
+                    case 'lastMonth': s = new Date(today.getFullYear(), today.getMonth() - 1, 1); e = new Date(today.getFullYear(), today.getMonth(), 0); break;
+                }
+
+                document.getElementById('startDate').value = s.toISOString().split('T')[0];
+                document.getElementById('endDate').value = e.toISOString().split('T')[0];
+                document.getElementById('valStart').textContent = document.getElementById('startDate').value;
+                document.getElementById('valEnd').textContent = document.getElementById('endDate').value;
+                updateRangeDisplayText();
+            };
+
+            window.pickCustomDate = (targetId) => {
+                const current = document.getElementById(targetId).value;
+                openLegendaryCalendar(current, (newDate) => {
+                    document.getElementById(targetId).value = newDate;
+                    document.getElementById(targetId === 'startDate' ? 'valStart' : 'valEnd').textContent = newDate;
+                    updateRangeDisplayText();
+                });
+            };
+        }
+
+        function openLegendaryCalendar(initialDate, onSelect) {
+            let current = new Date(initialDate || new Date());
+            let viewYear = current.getFullYear();
+            let viewMonth = current.getMonth();
+
+            const modal = document.createElement('div');
+            modal.style = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:10001; display:flex; align-items:center; justify-content:center; animation:fadeIn 0.3s ease;`;
+
+            const renderCalendar = () => {
+                const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+                const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+
+                let daysHtml = '';
+                // Fill empty slots
+                for (let i = 0; i < firstDay; i++) daysHtml += `<div style="padding:15px; opacity:0;"></div>`;
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const isToday = new Date().toDateString() === new Date(viewYear, viewMonth, d).toDateString();
+                    const isSelected = new Date(initialDate).toDateString() === new Date(viewYear, viewMonth, d).toDateString();
+
+                    daysHtml += `
+                        <div class="cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" 
+                             onclick="selectDate(${d})" 
+                             style="padding:15px; border-radius:12px; cursor:pointer; text-align:center; font-weight:800; transition:0.2s; position:relative;">
+                            ${d}
+                        </div>
+                    `;
+                }
+
+                modal.innerHTML = `
+                    <div class="legendary-cal-card" style="width:400px; background:rgba(15, 23, 42, 0.9); border:1px solid rgba(255,255,255,0.1); border-radius:30px; padding:30px; box-shadow:0 25px 60px rgba(0,0,0,0.5);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                            <button onclick="changeMonth(-1)" class="cal-nav"><i class="fas fa-chevron-right"></i></button>
+                            <div style="text-align:center;">
+                                <div style="font-size:1.3rem; font-weight:900; color:var(--accent-primary);">${months[viewMonth]}</div>
+                                <div style="font-size:0.9rem; opacity:0.5; font-weight:700;">${viewYear}</div>
+                            </div>
+                            <button onclick="changeMonth(1)" class="cal-nav"><i class="fas fa-chevron-left"></i></button>
+                        </div>
+                        
+                        <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; margin-bottom:10px; opacity:0.5; font-weight:800; font-size:0.75rem; text-align:center;">
+                            <div>ح</div><div>ن</div><div>ث</div><div>ر</div><div>خ</div><div>ج</div><div>س</div>
+                        </div>
+                        
+                        <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:5px;">
+                            ${daysHtml}
+                        </div>
+
+                        <div style="margin-top:25px; display:flex; gap:10px;">
+                            <button onclick="closeCal()" class="btn-glass" style="flex:1; height:45px; background:rgba(255,255,255,0.05); font-size:0.9rem;">إلغاء</button>
+                        </div>
+                    </div>
+                    <style>
+                        .cal-day:hover { background: rgba(255,255,255,0.1); color: var(--accent-primary); transform: scale(1.1); }
+                        .cal-day.selected { background: var(--accent-primary); color: white; box-shadow: 0 0 15px var(--accent-primary); }
+                        .cal-day.today { border: 1px dashed var(--accent-secondary); }
+                        .cal-nav { background: rgba(255,255,255,0.05); border: none; color: white; width: 40px; height: 40px; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+                        .cal-nav:hover { background: var(--accent-primary); transform: scale(1.1); }
+                    </style>
+                `;
+            };
+
+            window.changeMonth = (delta) => {
+                viewMonth += delta;
+                if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                renderCalendar();
+            };
+
+            window.selectDate = (day) => {
+                const date = new Date(viewYear, viewMonth, day);
+                // Adjust for timezone to get local YYYY-MM-DD
+                const offset = date.getTimezoneOffset();
+                const adjusted = new Date(date.getTime() - (offset * 60 * 1000));
+                onSelect(adjusted.toISOString().split('T')[0]);
+                closeCal();
+            };
+
+            window.closeCal = () => modal.remove();
+
+            document.body.appendChild(modal);
+            renderCalendar();
+        }
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing product report data...");
+            loadSalesData();
+        });
+
+        function loadSalesData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('tableContainer').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+
+            setTimeout(() => {
+                const currentInvoices = JSON.parse(localStorage.getItem('invoices')) || [];
+                const archivedInvoices = JSON.parse(localStorage.getItem('invoices_archive')) || [];
+                const invoices = [...currentInvoices, ...archivedInvoices];
+
+                if (invoices.length === 0) {
+                    console.warn("⚠️ No invoices found in localStorage!");
+                }
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+
+                // Process invoices
+                const productsMap = new Map();
+                let totalRevenue = 0;
+                let totalOrders = 0;
+
+                invoices.forEach(invoice => {
+                    const invoiceDate = parseInvoiceDate(invoice.date || invoice.timestamp);
+                    if (!isDateInRange(invoiceDate, startDate, endDate)) return;
+
+                    totalOrders++;
+                    totalRevenue += parseFloat(invoice.total) || 0;
+
+                    if (invoice.items && Array.isArray(invoice.items)) {
+                        invoice.items.forEach(item => {
+                            const productName = item.name;
+                            const quantity = parseFloat(item.qty) || 0;
+                            const price = parseFloat(item.price) || 0;
+                            const itemTotal = parseFloat(item.total) || (price * quantity);
+
+                            if (!productsMap.has(productName)) {
+                                productsMap.set(productName, {
+                                    name: productName,
+                                    quantity: 0,
+                                    revenue: 0,
+                                    orders: 0,
+                                    prices: []
+                                });
+                            }
+
+                            const product = productsMap.get(productName);
+                            product.quantity += quantity;
+                            product.revenue += itemTotal;
+                            product.orders++;
+                            product.prices.push(price);
+                        });
+                    }
+                });
+
+                // Convert map to array and calculate averages
+                allProductsData = Array.from(productsMap.values()).map(product => {
+                    return {
+                        ...product,
+                        avgPrice: product.prices.reduce((a, b) => a + b, 0) / product.prices.length,
+                        percentage: totalRevenue > 0 ? (product.revenue / totalRevenue * 100) : 0
+                    };
+                });
+
+                // Update stats
+                document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2);
+                document.getElementById('totalOrders').textContent = totalOrders;
+                document.getElementById('totalProducts').textContent = allProductsData.length;
+                document.getElementById('totalUnits').textContent = parseFloat(allProductsData.reduce((sum, p) => sum + p.quantity, 0).toFixed(3));
+
+                // Apply filters and display
+                applyFilters();
+
+                // Update UI Header date range
+                const startDateStr = formatDateDisplay(startDate);
+                const endDateStr = formatDateDisplay(endDate);
+                document.getElementById('dateRangeDisplay').innerHTML = `📅 مـن: ${startDateStr} &nbsp;&nbsp; 📅 إلـى: ${endDateStr}`;
+
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        }
+
+        function applyFilters() {
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Sort data
+            filteredProductsData = [...allProductsData];
+
+            switch (sortBy) {
+                case 'quantity':
+                    filteredProductsData.sort((a, b) => b.quantity - a.quantity);
+                    break;
+                case 'revenue':
+                    filteredProductsData.sort((a, b) => b.revenue - a.revenue);
+                    break;
+                case 'name':
+                    filteredProductsData.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                    break;
+            }
+
+            displayTable();
+            updateCharts();
+        }
+
+        function displayTable() {
+            const tbody = document.getElementById('productsTableBody');
+            tbody.innerHTML = '';
+
+            if (filteredProductsData.length === 0) {
+                document.getElementById('tableContainer').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('tableContainer').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+
+            filteredProductsData.forEach((product, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="padding-right:30px;"><div class="rank-circle">${index + 1}</div></td>
+                    <td style="font-weight:800; font-size:1.1rem;">${product.name}</td>
+                    <td style="text-align:center;"><span class="qty-badge">${parseFloat(product.quantity.toFixed(3))}</span></td>
+                    <td style="text-align:center;">${product.avgPrice.toFixed(2)} ج.م</td>
+                    <td style="text-align:center;"><span class="revenue-text">${product.revenue.toFixed(2)} ج.م</span></td>
+                    <td style="text-align:center; font-weight:bold; color:var(--accent-primary);">${product.percentage.toFixed(1)}%</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateCharts() {
+            if (typeof Chart === 'undefined') {
+                console.warn('Chart.js is not loaded. Skipping charts.');
+                return;
+            }
+
+            try {
+                const top10 = filteredProductsData.slice(0, 10);
+                if (topProductsChart) topProductsChart.destroy();
+                const canvas1 = document.getElementById('topProductsChart');
+                if (!canvas1) return;
+                const ctx1 = canvas1.getContext('2d');
+
+                topProductsChart = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: top10.map(p => p.name),
+                        datasets: [{
+                            label: 'الكمية',
+                            data: top10.map(p => p.quantity),
+                            backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                            borderColor: '#6366f1',
+                            borderWidth: 2,
+                            borderRadius: 12,
+                            hoverBackgroundColor: '#6366f1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', padding: 15, titleFont: { family: 'Cairo', size: 14 } }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(255,255,255,0.05)' },
+                                ticks: { color: '#94a3b8' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#94a3b8', font: { family: 'Cairo' } }
+                            }
+                        }
+                    }
+                });
+
+                if (revenueChart) revenueChart.destroy();
+                const canvas2 = document.getElementById('revenueChart');
+                if (!canvas2) return;
+                const ctx2 = canvas2.getContext('2d');
+                const top5Revenue = filteredProductsData.slice(0, 5);
+
+                revenueChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: top5Revenue.map(p => p.name),
+                        datasets: [{
+                            data: top5Revenue.map(p => p.revenue),
+                            backgroundColor: [
+                                'rgba(99, 102, 241, 0.7)',
+                                'rgba(168, 85, 247, 0.7)',
+                                'rgba(236, 72, 153, 0.7)',
+                                'rgba(20, 184, 166, 0.7)',
+                                'rgba(245, 158, 11, 0.7)'
+                            ],
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 2,
+                            hoverOffset: 20
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#94a3b8', font: { family: 'Cairo', size: 12 }, padding: 20 }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error updating charts:', error);
+            }
+        }
+
+        function filterTable() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#productsTableBody tr');
+
+            rows.forEach(row => {
+                const productName = row.cells[1].textContent.toLowerCase();
+                row.style.display = productName.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function isDateInRange(targetDate, fromDateStr, toDateStr) {
+            const date = new Date(targetDate);
+            date.setHours(0, 0, 0, 0);
+            const start = new Date(fromDateStr);
+            start.setHours(0, 0, 0, 0);
+            const end = new Date(toDateStr);
+            end.setHours(23, 59, 59, 999);
+            return date >= start && date <= end;
+        }
+
+        function parseInvoiceDate(dateString) {
+            try {
+                if (!dateString) return new Date();
+
+                // If it's a numeric timestamp
+                if (!isNaN(dateString) && !isNaN(parseFloat(dateString))) {
+                    return new Date(parseInt(dateString));
+                }
+
+                let cleanString = arabicToEnglishNumbers(dateString.toString()).replace(/[\u200E\u200F]/g, '').trim();
+
+                // Check if it's already a standard date format
+                if (!isNaN(Date.parse(cleanString))) return new Date(cleanString);
+
+                // Handle DD/MM/YYYY format
+                const parts = cleanString.split(/[\s،,/-]+/);
+                if (parts.length >= 3) {
+                    const day = parseInt(parts[0]);
+                    const month = parseInt(parts[1]) - 1;
+                    const year = parts[2].length === 2 ? 2000 + parseInt(parts[2]) : parseInt(parts[2]);
+                    const date = new Date(year, month, day);
+                    if (!isNaN(date.getTime())) return date;
+                }
+                return new Date();
+            } catch (e) {
+                console.error("Date parsing error:", e);
+                return new Date();
+            }
+        }
+
+        function arabicToEnglishNumbers(str) {
+            if (!str) return '';
+            const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            return str.replace(/[٠-٩]/g, w => english[arabic.indexOf(w)]);
+        }
+
+
+        function printReport() {
+            const now = new Date();
+            const dateeStr = now.toLocaleDateString('ar-EG');
+            const dateStr = now.toLocaleDateString('ar-EG');
+            const timeStr = now.toLocaleTimeString('ar-EG');
+
+            // Get current displayed data
+            const totalRevenue = document.getElementById('totalRevenue').textContent;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            // Build print content
+            let printContent = `
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: 80mm auto;
+            margin: 0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            
+            padding: 10px;
+            font-family: 'Arial', sans-serif;
+            width: 98%;
+             direction: rtl;
+            font-size: 14px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #000;
+            padding-bottom: 10px;
+        }
+        
+        .header h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .datetime {
+            font-size: 12px;
+            color: #000;
+            margin: 5px 0;
+        }
+        
+        .products-table {
+            width: 98%;
+            margin: 5px 0;
+            border-collapse: collapse;
+        }
+        
+        .products-table th {
+            background-color: #f0f0f0;
+            padding: 8px 5px;
+            text-align: center;
+            font-size: 13px;
+            border-bottom: 2px solid #000;
+        }
+        
+        .products-table td {
+            padding: 8px 5px;
+            text-align: center;
+            border-bottom: 1px dashed #ccc;
+            font-size: 12px;
+        }
+        
+        .product-name {
+            text-align: right;
+            direction: rtl;
+            font-weight: bold;
+        }
+        
+        .total-section {
+            margin-top: 20px;
+            border-top: 2px dashed #000;
+            padding-top: 10px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .grand-total {
+            font-size: 20px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #000;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 2px dashed #000;
+            font-size: 11px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>  تقرير مبيعات المنتجات</h2>
+        <div class="datetime">  مـن تاريخ: ${formatDateDisplay(startDate)}</div>
+        <div class="datetime">  إلـى تاريخ: ${formatDateDisplay(endDate)}</div>
+         <div class="datetime">  وقت الطباعة: ${timeStr}</div>
+    </div>
+    
+    <table class="products-table">
+        <thead>
+            <tr>
+                <th>المنتج</th>
+                <th>الكمية</th>
+                <th>الإيرادات</th>
+            </tr>
+        </thead>
+        <tbody>
+`;
+
+            // Add products from filtered data
+            filteredProductsData.forEach(product => {
+                printContent += `
+            <tr>
+                <td class="product-name">${product.name}</td>
+                <td>${parseFloat(product.quantity.toFixed(3))}</td>
+                <td>${product.revenue.toFixed(2)} ج.م</td>
+            </tr>
+`;
+            });
+
+            printContent += `
+        </tbody>
+    </table>
+    
+    <div class="total-section">
+        <div class="total-row grand-total">
+            <span>الإجمالي الكلي:</span>
+            <span>${totalRevenue} ج.م</span>
+        </div>
+    </div>
+    
+    <div class="footer">
+        
+    </div>
+</body>
+</html>
+`;
+
+            try {
+                sessionStorage.setItem('printRoutingAction', JSON.stringify({ file: 'products_sales_report.html', action: 'printReport', ts: Date.now() }));
+            } catch(e) {}
+
+            if (window.PrintRouter && typeof window.PrintRouter.print === 'function') {
+                window.PrintRouter.print(printContent, { file: 'products_sales_report.html', action: 'printReport', title: 'تقرير مبيعات المنتجات' });
+                return;
+            }
+
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed'; iframe.style.right = '0'; iframe.style.bottom = '0';
+            iframe.style.width = '0'; iframe.style.height = '0'; iframe.style.border = 'none';
+            document.body.appendChild(iframe);
+            const doc = iframe.contentWindow.document;
+            doc.open(); doc.write(printContent); doc.close();
+            setTimeout(() => {
+                iframe.contentWindow.print();
+                setTimeout(() => { if (document.body.contains(iframe)) document.body.removeChild(iframe); }, 1000);
+            }, 500);
+        }
+
+        function goBack() {
+            window.location.href = 'admin_dashboard.html';
+        }
+    </script>
+</body>
+
+</html>

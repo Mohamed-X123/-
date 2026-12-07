@@ -8,6 +8,5 @@ if not exist "%SERVER%" (
     exit /b 1
 )
 
-start "RestaurantPOS Server" "%SERVER%" --bind 127.0.0.1 --port 3001 --no-browser
-start "" "http://localhost:3001/login.html"
+start "RestaurantPOS Server" "%SERVER%" --bind 127.0.0.1 --port 3001
 exit /b 0

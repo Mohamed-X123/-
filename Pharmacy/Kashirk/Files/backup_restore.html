@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النسخ الاحتياطي والاستعادة</title>
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="activation.js"></script>
+    <script src="auth-check.js"></script>
+        <script src="permissions.js"></script>
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --accent-primary: #0b1f8b;
+            --accent-secondary: #0ea5e9;
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        body.theme-classic,
+        body.theme-light3d2025 {
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(15, 23, 42, 0.1);
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            background: var(--main-bg);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            direction: rtl;
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: var(--card-shadow);
+            animation: containerEntry 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        @keyframes containerEntry {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3));
+        }
+ 
+
+        p.subtitle {
+            text-align: center;
+             font-size: 1.2rem;
+            margin-bottom: 50px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.theme-classic .card,
+        body.theme-light3d2025 .card {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) perspective(1000px) rotateX(2deg);
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 35px rgba(0, 242, 254, 0.15);
+        }
+
+        body.theme-classic .card:hover,
+        body.theme-light3d2025 .card:hover {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+         }
+
+        .card p {
+             line-height: 1.6;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 20px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0f172a;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            filter: brightness(1.1);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 800;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .status-box.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-box.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .backup-config {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 30px;
+        }
+
+        .backup-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            margin: 14px 0;
+            text-align: right;
+        }
+
+        .backup-groups label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,.04);
+            cursor: pointer;
+        }
+
+        .backup-groups input { width: 18px; height: 18px; accent-color: #0ea5e9; }
+
+        .backup-options {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .backup-options select {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #1e293b;
+            color: white;
+            border: 1px solid var(--glass-border);
+        }
+
+        .restore-picker {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 6, 23, .82);
+        }
+
+        .restore-picker.open { display: flex; }
+
+        .restore-picker-card {
+            width: min(720px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            padding: 28px;
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            background: #1e293b;
+        }
+
+        .data-summary {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .data-summary h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+             text-align: right;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px;
+        }
+
+        .data-summary ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            list-style: none;
+        }
+
+        .data-summary li {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .data-summary li:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+        }
+
+        .data-summary li.summary-card {
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 8px;
+            min-height: 108px;
+        }
+
+        .summary-card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .summary-card-details {
+            font-size: .95rem;
+            line-height: 1.8;
+            font-weight: 700;
+        }
+
+        .data-summary li strong {
+
+            font-size: 1.1rem;
+            color: rgb(177, 7, 7);
+        }
+ 
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--accent-primary);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>💾 النسخ الاحتياطي والاستعادة</h1>
+        <p class="subtitle">قم بحماية بياناتك عن طريق حفظ نسخة احتياطية أو استعادتها عند الحاجة</p>
+
+        <section class="backup-config">
+            <h2>⚙️ إعداد النسخ التلقائي</h2>
+            <p>حدد الشاشات التي تريد نسخها. عند استخدام خادم النظام تُحفظ النسخة داخل Files، أما Vercel أو فتح HTML مباشرة فيُنزّل ملف النسخة إلى جهازك.</p>
+            <div class="backup-options">
+                <label for="backupInterval">النسخ كل:</label>
+                <select id="backupInterval">
+                    <option value="5">5 دقائق</option>
+                    <option value="15">15 دقيقة</option>
+                    <option value="30">30 دقيقة</option>
+                    <option value="60">ساعة</option>
+                    <option value="360">6 ساعات</option>
+                    <option value="720">12 ساعة</option>
+                    <option value="1440">يوم</option>
+                </select>
+                <label><input id="backupEnabled" type="checkbox" checked> تفعيل النسخ التلقائي</label>
+                <button class="btn btn-success" style="width:auto;padding:10px 18px" onclick="saveBackupConfig()">حفظ الإعدادات</button>
+                <button type="button" onclick="setAllBackupGroups(true)">تحديد الكل</button>
+                <button type="button" onclick="setAllBackupGroups(false)">إلغاء الكل</button>
+            </div>
+            <div class="backup-groups" id="backupGroupOptions"></div>
+            <div id="backupConfigStatus" role="status"></div>
+        </section>
+
+        <!-- Auto-Backup Status Banner -->
+        <div id="autoBackupBanner" style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 20px; padding: 18px 24px; margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="font-size: 2.2rem;">⏰</span>
+                <div>
+                    <div id="autoBackupStatus" style="font-weight: 900; font-size: 1.15rem;">جاري تحميل إعدادات النسخ التلقائي...</div>
+                    <div id="backupModeHint" style="font-size: 0.95rem;">يتم حفظ النسخة حسب الشاشات المحددة.</div>
+                </div>
+            </div>
+            <div id="latestBackupInfo" style="background: rgba(0, 0, 0, 0.35); padding: 10px 18px; border-radius: 12px; font-size: 0.95rem;  border: 1px solid rgba(0, 242, 254, 0.2); font-weight: bold;">
+                🔄 جاري فحص مجلد النسخ...
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Backup Section -->
+            <div class="card">
+                <h2>📥 حفظ نسخة احتياطية</h2>
+                <p id="backupSaveDescription">يتم حفظ الشاشات المحددة فقط. على Vercel أو عند فتح HTML ستُنزّل نسخة JSON إلى جهازك.</p>
+                <button class="btn btn-primary" onclick="exportData()" id="btnExport">
+                    <i class="fa-solid fa-download"></i> أخذ وحفظ نسخة احتياطية الآن
+                </button>
+                <div id="exportStatus" class="status-box"></div>
+            </div>
+
+            <!-- Restore Section -->
+            <div class="card">
+                <h2>📤 استعادة نسخة سابقة</h2>
+                <p>استعد من ملف النسخة نفسه مباشرة داخل مجلد <strong>Files</strong>. اختر الشاشات المطلوبة فقط، والباقي سيبقى كما هو.<br><span
+                        style="color: #ef4444; font-weight: bold;">تحذير: سيتم استبدال البيانات الحالية للمجموعات المحددة فقط.</span></p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn btn-primary" onclick="restoreLatestFromFolder()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white;">
+                        <i class="fa-solid fa-clock-rotate-left"></i> استعادة نسخة محفوظة من الجهاز
+                    </button>
+
+                    <input type="file" id="fileInput" style="display: none;" accept=".json"
+                        onchange="importFromFile(event)">
+                    <button class="btn btn-success" onclick="document.getElementById('fileInput').click()">
+                        <i class="fa-solid fa-upload"></i> اختيار ملف نسخة احتياطية من الجهاز
+                    </button>
+                </div>
+                <div id="importStatus" class="status-box"></div>
+            </div>
+        </div>
+
+        <div class="data-summary">
+            <h3>📊 ملخص البيانات الحالية في النظام:</h3>
+            <ul id="summaryList">
+                <li>جاري التحميل...</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="restorePicker" class="restore-picker" role="dialog" aria-modal="true" aria-labelledby="restorePickerTitle">
+        <div class="restore-picker-card">
+            <h2 id="restorePickerTitle">اختار البيانات المطلوب استردادها</h2>
+            <p id="restorePickerDescription">اختار الشاشات المطلوب استعادتها. تقدر تختار أي شاشة؛ البيانات الموجودة في النسخة ستُستعاد، وغير الموجودة ستُتخطى بدون تغيير بياناتها الحالية.</p>
+            <div class="backup-options">
+                <button type="button" onclick="setAllRestoreGroups(true)">تحديد الكل</button>
+                <button type="button" onclick="setAllRestoreGroups(false)">إلغاء الكل</button>
+            </div>
+            <div class="backup-groups" id="restoreGroupOptions"></div>
+            <div class="backup-options">
+                <button class="btn btn-success" style="width:auto" onclick="confirmRestoreGroups()">استمرار</button>
+                <button class="btn" style="width:auto" onclick="cancelRestoreGroups()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const BACKUP_GROUPS = [
+            { id: 'sales', label: 'الكاشير والفواتير والمبيعات', tables: ['invoices'], keys: ['invoices', 'lastInvoiceNumber'] },
+            { id: 'products', label: 'إضافة المنتجات والأقسام', tables: ['products', 'categories', 'subcategories'], keys: ['products', 'categories', 'subcategories'] },
+            { id: 'notes', label: 'الملاحظات', tables: ['quick_notes'], keys: ['quick_notes'] },
+            { id: 'deals', label: 'إدارة العروض', tables: [], keys: ['deals'] },
+            { id: 'inventory', label: 'إدارة المخازن والجرد', tables: ['products'], keys: ['inventory_logs'] },
+            { id: 'item_status', label: 'تفعيل وإيقاف الأصناف', tables: [], keys: ['stopped_products'] },
+            { id: 'purchases', label: 'المشتريات والتوريدات', tables: [], keys: ['procurement_logs'] },
+            { id: 'expenses', label: 'المصروفات', tables: ['expenses', 'expenses_archive'], keys: ['expenses', 'expenses_archive'] },
+            { id: 'customers', label: 'إضافة العملاء وبياناتهم', tables: ['clients'], keys: ['clients'] },
+            { id: 'client_history', label: 'سجل فواتير العميل وتحليل العملاء', tables: ['clients', 'invoices'], keys: [] },
+            { id: 'online_orders', label: 'الطلبات الإلكترونية والواردة', tables: ['online_orders'], keys: ['online_orders', 'incoming_orders', 'offline_online_orders', 'my_customer_orders', 'customer_order_seq'] },
+            { id: 'drivers', label: 'السائقون والتوصيل', tables: ['drivers'], keys: ['drivers'] },
+            { id: 'area_pricing', label: 'تسعير المناطق', tables: ['area_pricing'], keys: ['area_pricing', 'areaPricing'] },
+            { id: 'employees', label: 'المستخدمون والموظفون والصلاحيات', tables: ['employees'], keys: ['pos_employees_data', 'pos_permissions_matrix'] },
+            { id: 'jobs', label: 'إدارة الوظائف', tables: ['jobs'], keys: ['jobs'] },
+            { id: 'workers', label: 'إدارة العمال', tables: ['workers'], keys: ['workers'] },
+            { id: 'reports', label: 'إغلاق اليوم والتقارير والأرشيف', tables: ['daily_closings', 'invoices_archive'], keys: ['daily_closings', 'invoices_archive'] },
+            { id: 'halls', label: 'الصالات والطاولات والطلبات المعلقة', tables: ['restaurant_halls', 'hall_tables'], keys: ['restaurant_halls', 'hall_tables', 'all_hall_tables', 'pending_hall_orders'] },
+            { id: 'printers', label: 'إعدادات الطابعات', tables: ['settings'], keys: ['cashierPrinterName', 'kitchenPrinterName', 'cashierPrinterAlias', 'kitchenPrinterAlias', 'defaultMergedPrinter', 'procurement_printer', 'printerLocations', 'printMode'] },
+            { id: 'print_routing', label: 'توجيه الطباعة', tables: ['settings'], keys: ['printRoutingRulesV2', 'printRoutingRules', 'printPageAliases'] },
+            { id: 'system_settings', label: 'إعدادات النظام وإخفاء الشاشات', tables: ['settings'], keys: ['pos_permissions_matrix', 'screen_permissions', 'hidden_modules', 'shopLogo', 'shopSlogan', 'shopName', 'thankYouMsg', 'invoiceTemplateSettings', 'inventoryControlEnabled'] },
+            { id: 'sales_stats', label: 'إحصائيات وتقارير المبيعات والمنتجات', tables: ['invoices'], keys: [] },
+            { id: 'monthly_reports', label: 'التقارير الشهرية الشاملة', tables: ['invoices', 'expenses', 'daily_closings', 'invoices_archive', 'expenses_archive'], keys: [] },
+            { id: 'qr_menu', label: 'منيو العملاء والباركود QR', tables: ['products', 'categories', 'subcategories'], keys: [] },
+            { id: 'shift_handover', label: 'تسليم الوردية (بيانات المبيعات)', tables: ['invoices', 'daily_closings'], keys: [] }
+        ];
+        const BACKUP_DATABASE_SETTING_KEYS = new Set([
+            'printerLocations', 'printRoutingRulesV2', 'printRoutingRules', 'printPageAliases',
+            'cashierPrinterName', 'kitchenPrinterName', 'printMode', 'lastInvoiceNumber',
+            'pos_permissions_matrix', 'screen_permissions', 'shopLogo', 'shopSlogan',
+            'shopName', 'thankYouMsg', 'invoiceTemplateSettings', 'inventoryControlEnabled',
+            'cashierPrinterAlias', 'kitchenPrinterAlias', 'defaultMergedPrinter', 'procurement_printer'
+        ]);
+        const LATEST_BACKUP_PATH = 'System_Backup_Latest.json';
+        let restoreGroupsResolver = null;
+        const BROWSER_BACKUP_CONFIG_KEY = 'restaurantpos_browser_backup_config_v1';
+        const BACKUP_DIRECTORY_DB = 'restaurantpos_backup_directory';
+        const BACKUP_DIRECTORY_STORE = 'handles';
+        const BACKUP_DIRECTORY_HANDLE_KEY = 'files-directory';
+        const BROWSER_BACKUP_INTERVAL_MS = 15000;
+        let browserBackupTimer = null;
+        let browserBackupInProgress = false;
+
+        function isBrowserOnlyBackupMode() {
+            const hostname = window.location.hostname.toLowerCase();
+            return window.location.protocol === 'file:' ||
+                hostname === 'vercel.app' ||
+                hostname.endsWith('.vercel.app');
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                initPagePermission('backup_restore');
+            }
+            if (window.DB) {
+                try {
+                    await DB.pull();
+                    await DB.pull('daily_closings');
+                    await DB.pull('invoices_archive');
+                    await DB.pull('expenses_archive');
+                } catch (e) {}
+            }
+            renderBackupGroupOptions();
+            if (isBrowserOnlyBackupMode()) {
+                document.getElementById('backupModeHint').textContent =
+                    'اختر مجلد Files عند أول حفظ. سيُحدّث النظام ملف النسخة نفسه تلقائيًا حسب المدة ما دامت الصفحة مفتوحة.';
+                document.getElementById('backupSaveDescription').textContent =
+                    'يُحفظ ملف System_Backup_Latest.json مباشرة في المجلد الذي تختاره (Files). أول مرة سيطلب المتصفح إذن الوصول للمجلد.';
+                document.getElementById('autoBackupStatus').textContent =
+                    'حدد المدة والشاشات، واختر مجلد Files عند أول حفظ لتفعيل النسخ التلقائي.';
+                document.getElementById('backupEnabled').disabled =
+                    !('showDirectoryPicker' in window) || !('indexedDB' in window);
+            }
+            await loadBackupConfig();
+            await updateSummary();
+            checkLatestBackup();
+            if (isBrowserOnlyBackupMode()) startBrowserBackupScheduler();
+        });
+
+        function renderBackupGroupOptions() {
+            const backupContainer = document.getElementById('backupGroupOptions');
+            const restoreContainer = document.getElementById('restoreGroupOptions');
+            for (const group of BACKUP_GROUPS) {
+                for (const [container, prefix, checked] of [[backupContainer, 'backup', true], [restoreContainer, 'restore', true]]) {
+                    const label = document.createElement('label');
+                    label.innerHTML = `<input type="checkbox" data-backup-group="${group.id}" id="${prefix}Group_${group.id}" ${checked ? 'checked' : ''}><span>${group.label}</span>`;
+                    container.appendChild(label);
+                }
+            }
+        }
+
+        function setAllBackupGroups(checked) {
+            document.querySelectorAll('#backupGroupOptions input[type="checkbox"]').forEach(input => { input.checked = checked; });
+        }
+
+        function selectedBackupGroups() {
+            return [...document.querySelectorAll('#backupGroupOptions input:checked')].map(input => input.dataset.backupGroup);
+        }
+
+        function tablesForGroups(groupIds) {
+            const tables = BACKUP_GROUPS.filter(group => groupIds.includes(group.id)).flatMap(group => group.tables);
+            if (localKeysForGroups(groupIds).some(key => BACKUP_DATABASE_SETTING_KEYS.has(key))) tables.push('settings');
+            return [...new Set(tables)];
+        }
+
+        function localKeysForGroups(groupIds) {
+            return [...new Set(BACKUP_GROUPS.filter(group => groupIds.includes(group.id)).flatMap(group => group.keys))];
+        }
+
+        async function readJsonResponse(response, action) {
+            const body = await response.text();
+            let data = null;
+            if (body.trim()) {
+                try {
+                    data = JSON.parse(body);
+                } catch {
+                    if (response.ok) throw new Error(`${action}: الخادم أرسل استجابة غير صالحة.`);
+                }
+            }
+            if (!response.ok) {
+                const detail = data?.error || data?.message || `استجابة الخادم غير ناجحة (HTTP ${response.status})`;
+                throw new Error(`${action}: ${detail}`);
+            }
+            if (data === null) throw new Error(`${action}: الخادم أرسل استجابة فارغة بدل JSON.`);
+            return data;
+        }
+
+        function formatBackupDate(data) {
+            const backupPathDate = data?.backupDate || data?.metadata?.backupDate;
+            if (backupPathDate) return String(backupPathDate);
+            const value = data?.metadata?.localDateTime || data?.mtime || data?.metadata?.timestamp;
+            if (!value) return 'التاريخ غير متاح';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? 'التاريخ غير متاح' : date.toLocaleString('ar-EG');
+        }
+
+        const BACKUP_CONFIG_KEYS = {
+            enabled: 'backupEnabled',
+            interval: 'backupIntervalMinutes',
+            tables: 'backupSelectedTables',
+            keys: 'backupSelectedKeys',
+            groups: 'backupSelectedGroups'
+        };
+
+        function parseStoredConfigValue(value, fallback) {
+            if (value === undefined || value === null || value === '') return fallback;
+            try {
+                return JSON.parse(value);
+            } catch {
+                return value;
+            }
+        }
+
+        function getBackupConnectionMessage() {
+            if (window.location.protocol === 'file:') {
+                return 'الصفحة مفتوحة كملف HTML فقط، لذلك خادم النسخ غير مشغّل. شغّل Run_RestaurantPOS.vbs من مجلد Files، ثم افتح شاشة النسخ من داخل النظام.';
+            }
+            if (window.location.hostname === 'vercel.app' || window.location.hostname.endsWith('.vercel.app')) {
+                return 'رابط Vercel يعرض واجهة النظام فقط ولا يحتوي على خادم النسخ أو قاعدة بيانات POS. شغّل Run_RestaurantPOS.vbs على جهاز النظام، وافتح النظام من عنوان الخادم الذي يظهر في نافذة التشغيل.';
+            }
+            return '';
+        }
+
+        function backupConnectionError(error) {
+            return getBackupConnectionMessage() ||
+                (error?.message === 'Failed to fetch'
+                    ? 'تعذر الاتصال بخادم POS. تأكد من تشغيل الخادم وافتح النظام من عنوانه، ثم أعد المحاولة.'
+                    : error.message);
+        }
+
+        function parseLocalBackupValue(value) {
+            if (value === null) return undefined;
+            try {
+                return JSON.parse(value);
+            } catch {
+                return value;
+            }
+        }
+
+        function setBrowserRestoreValue(key, value) {
+            const previousHydrationState = window.DB?._hydratingStorage;
+            if (window.DB) window.DB._hydratingStorage = true;
+            try {
+                localStorage.setItem(key, value);
+            } finally {
+                if (window.DB) window.DB._hydratingStorage = previousHydrationState;
+            }
+        }
+
+        function removeBrowserRestoreValue(key) {
+            const previousHydrationState = window.DB?._hydratingStorage;
+            if (window.DB) window.DB._hydratingStorage = true;
+            try {
+                localStorage.removeItem(key);
+            } finally {
+                if (window.DB) window.DB._hydratingStorage = previousHydrationState;
+            }
+        }
+
+        function createBrowserBackup(selectedTables, selectedKeys, groupIds) {
+            const localStorageData = {};
+            const database = {};
+            const settings = [];
+
+            for (const key of selectedKeys) {
+                const rawValue = localStorage.getItem(key);
+                if (rawValue === null) continue;
+                const value = parseLocalBackupValue(rawValue);
+                localStorageData[key] = value;
+                if (BACKUP_DATABASE_SETTING_KEYS.has(key)) {
+                    settings.push({ key, value: rawValue });
+                }
+            }
+
+            for (const table of selectedTables) {
+                if (table === 'settings') continue;
+                const aliases = table === 'employees' ? ['pos_employees_data', 'employees']
+                    : table === 'hall_tables' ? ['all_hall_tables', 'hall_tables']
+                    : table === 'area_pricing' ? ['area_pricing', 'areaPricing']
+                    : [table];
+                for (const key of aliases) {
+                    const rawValue = localStorage.getItem(key);
+                    if (rawValue === null) continue;
+                    const rows = parseBackupArray(parseLocalBackupValue(rawValue));
+                    if (!rows) continue;
+                    database[table] = rows;
+                    localStorageData[key] = rows;
+                    break;
+                }
+            }
+
+            if (settings.length) database.settings = settings;
+            return {
+                metadata: {
+                    format: 'restaurantpos-backup-v1',
+                    source: 'browser-localStorage',
+                    timestamp: new Date().toISOString(),
+                    selectedGroups: groupIds,
+                    selectedTables,
+                    selectedKeys
+                },
+                database,
+                localStorage: localStorageData
+            };
+        }
+
+        function openBackupDirectoryDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(BACKUP_DIRECTORY_DB, 1);
+                request.onupgradeneeded = () => {
+                    if (!request.result.objectStoreNames.contains(BACKUP_DIRECTORY_STORE)) {
+                        request.result.createObjectStore(BACKUP_DIRECTORY_STORE);
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error('تعذر فتح تخزين إعدادات مجلد النسخ.'));
+            });
+        }
+
+        async function storeBackupDirectoryHandle(handle) {
+            const database = await openBackupDirectoryDatabase();
+            try {
+                await new Promise((resolve, reject) => {
+                    const transaction = database.transaction(BACKUP_DIRECTORY_STORE, 'readwrite');
+                    transaction.objectStore(BACKUP_DIRECTORY_STORE).put(handle, BACKUP_DIRECTORY_HANDLE_KEY);
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error || new Error('تعذر حفظ اختيار مجلد Files.'));
+                    transaction.onabort = () => reject(transaction.error || new Error('تم إلغاء حفظ اختيار مجلد Files.'));
+                });
+            } finally {
+                database.close();
+            }
+        }
+
+        async function loadBackupDirectoryHandle() {
+            const database = await openBackupDirectoryDatabase();
+            try {
+                return await new Promise((resolve, reject) => {
+                    const transaction = database.transaction(BACKUP_DIRECTORY_STORE, 'readonly');
+                    const request = transaction.objectStore(BACKUP_DIRECTORY_STORE).get(BACKUP_DIRECTORY_HANDLE_KEY);
+                    request.onsuccess = () => resolve(request.result || null);
+                    request.onerror = () => reject(request.error || new Error('تعذر قراءة اختيار مجلد Files.'));
+                });
+            } finally {
+                database.close();
+            }
+        }
+
+        async function getBackupDirectoryHandle(requestAccess = false) {
+            if (!window.isSecureContext || !window.showDirectoryPicker || !window.indexedDB) {
+                throw new Error('المتصفح لا يدعم الكتابة المباشرة للمجلد. افتح النظام بمتصفح Edge أو Chrome حديث.');
+            }
+
+            let handle = await loadBackupDirectoryHandle();
+            if (handle) {
+                let permission = await handle.queryPermission({ mode: 'readwrite' });
+                if (permission !== 'granted' && requestAccess) {
+                    permission = await handle.requestPermission({ mode: 'readwrite' });
+                }
+                if (permission === 'granted') return handle;
+            }
+            if (!requestAccess) return null;
+
+            handle = await window.showDirectoryPicker({
+                id: 'restaurantpos-files-backup',
+                mode: 'readwrite'
+            });
+            await storeBackupDirectoryHandle(handle);
+            return handle;
+        }
+
+        async function writeBrowserBackup(backupData, directoryHandle) {
+            const fileHandle = await directoryHandle.getFileHandle(LATEST_BACKUP_PATH, { create: true });
+            const writable = await fileHandle.createWritable();
+            try {
+                await writable.write(JSON.stringify(backupData, null, 2));
+                await writable.close();
+            } catch (error) {
+                await writable.abort().catch(() => {});
+                throw error;
+            }
+        }
+
+        async function readBrowserBackup(directoryHandle) {
+            const fileHandle = await directoryHandle.getFileHandle(LATEST_BACKUP_PATH);
+            const file = await fileHandle.getFile();
+            return JSON.parse(await file.text());
+        }
+
+        function getBrowserBackupConfig() {
+            try {
+                return JSON.parse(localStorage.getItem(BROWSER_BACKUP_CONFIG_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        async function saveBrowserBackupNow(directoryHandle, groupIds = selectedBackupGroups()) {
+            const selectedTables = tablesForGroups(groupIds);
+            const selectedKeys = localKeysForGroups(groupIds);
+            if (!selectedTables.length && !selectedKeys.length) {
+                throw new Error('حدد شاشة واحدة على الأقل للنسخ.');
+            }
+            const backup = createBrowserBackup(selectedTables, selectedKeys, groupIds);
+            await writeBrowserBackup(backup, directoryHandle);
+            const config = getBrowserBackupConfig();
+            config.groups = groupIds;
+            config.interval = Number(document.getElementById('backupInterval').value) || Number(config.interval) || 30;
+            config.enabled = document.getElementById('backupEnabled').checked;
+            config.lastBackupAt = Date.now();
+            localStorage.setItem(BROWSER_BACKUP_CONFIG_KEY, JSON.stringify(config));
+            const date = new Date(config.lastBackupAt).toLocaleString('ar-EG');
+            document.getElementById('latestBackupInfo').textContent =
+                `📁 آخر نسخة داخل Files: ${date}`;
+            return backup;
+        }
+
+        function startBrowserBackupScheduler() {
+            if (!window.isSecureContext || !window.showDirectoryPicker || !window.indexedDB) return;
+            if (browserBackupTimer) clearInterval(browserBackupTimer);
+            browserBackupTimer = setInterval(async () => {
+                if (browserBackupInProgress || !document.getElementById('backupEnabled').checked) return;
+                const config = getBrowserBackupConfig();
+                const interval = Number(config.interval);
+                const lastBackupAt = Number(config.lastBackupAt) || 0;
+                if (!Number.isInteger(interval) || interval < 5 || Date.now() - lastBackupAt < interval * 60000) return;
+
+                browserBackupInProgress = true;
+                try {
+                    const handle = await getBackupDirectoryHandle(false);
+                    if (!handle) {
+                        document.getElementById('autoBackupStatus').textContent =
+                            'النسخ التلقائي ينتظر إذن مجلد Files. اضغط «أخذ وحفظ نسخة احتياطية الآن» واختر المجلد أو اسمح بالوصول.';
+                        return;
+                    }
+                    const permission = await handle.queryPermission({ mode: 'readwrite' });
+                    if (permission !== 'granted') {
+                        document.getElementById('autoBackupStatus').textContent =
+                            'النسخ التلقائي متوقف حتى تسمح للمتصفح بالوصول إلى مجلد Files من زر الحفظ.';
+                        return;
+                    }
+                    const groups = Array.isArray(config.groups) ? config.groups : selectedBackupGroups();
+                    await saveBrowserBackupNow(handle, groups);
+                    document.getElementById('autoBackupStatus').textContent =
+                        `✅ النسخ التلقائي يعمل كل ${interval} دقيقة، وآخر تحديث تم بنجاح.`;
+                } catch (error) {
+                    console.error('تعذر تحديث النسخة التلقائية في مجلد Files:', error);
+                    document.getElementById('autoBackupStatus').textContent =
+                        `❌ تعذر تحديث النسخة التلقائية: ${error.message}`;
+                } finally {
+                    browserBackupInProgress = false;
+                }
+            }, BROWSER_BACKUP_INTERVAL_MS);
+        }
+
+        async function writeSetting(key, value) {
+            const response = await fetch(`${window.POS_API_ORIGIN}/api/settings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key, value: String(value) })
+            });
+            const result = await readJsonResponse(response, `تعذر حفظ ${key}`);
+            if (result.success !== true) throw new Error(result.error || `لم يؤكد الخادم حفظ ${key}`);
+        }
+
+        async function supportsSelectedBackupFile() {
+            try {
+                const response = await fetch(`${window.POS_API_ORIGIN}/api/backup/latest`);
+                const info = await readJsonResponse(response, 'تعذر التحقق من مسار النسخة');
+                return info.path === LATEST_BACKUP_PATH;
+            } catch (error) {
+                console.error('تعذر التحقق من دعم مسار النسخة الثابت:', error);
+                return false;
+            }
+        }
+
+        async function loadBackupConfig() {
+            if (isBrowserOnlyBackupMode()) {
+                try {
+                    const config = getBrowserBackupConfig();
+                    const selectedGroups = Array.isArray(config.groups) && config.groups.length
+                        ? config.groups
+                        : BACKUP_GROUPS.map(group => group.id);
+                    document.getElementById('backupInterval').value = String(config.interval || 30);
+                    const automaticBackup = document.getElementById('backupEnabled');
+                    automaticBackup.checked = config.enabled !== false;
+                    automaticBackup.disabled = !window.isSecureContext ||
+                        !window.showDirectoryPicker || !window.indexedDB;
+                    automaticBackup.title = automaticBackup.disabled
+                        ? 'المتصفح لا يدعم الكتابة المباشرة للمجلد.'
+                        : 'يعمل النسخ التلقائي أثناء بقاء صفحة النظام مفتوحة وبعد السماح بالوصول إلى مجلد Files.';
+                    document.querySelectorAll('#backupGroupOptions input').forEach(input => {
+                        input.checked = selectedGroups.includes(input.dataset.backupGroup);
+                    });
+                    document.getElementById('autoBackupStatus').textContent = automaticBackup.disabled
+                        ? 'المتصفح لا يدعم الحفظ التلقائي المباشر؛ استخدم Chrome أو Edge حديث.'
+                        : automaticBackup.checked
+                            ? `النسخ التلقائي مضبوط كل ${config.interval || 30} دقيقة. اختر مجلد Files عند أول حفظ.`
+                            : 'النسخ التلقائي متوقف.';
+                    document.getElementById('backupConfigStatus').textContent =
+                        'اختيارات النسخ محفوظة في هذا المتصفح. اضغط حفظ النسخة واختر مجلد Files عند أول مرة.';
+                } catch (error) {
+                    document.getElementById('backupConfigStatus').textContent =
+                        `تعذر تحميل إعدادات النسخ المحلية: ${error.message}`;
+                }
+                return;
+            }
+            try {
+                const response = await fetch(`${window.POS_API_ORIGIN}/api/all_data`);
+                const snapshot = await readJsonResponse(response, 'تعذر قراءة إعدادات النسخ');
+                const settings = snapshot.settings || {};
+                const enabled = parseStoredConfigValue(settings[BACKUP_CONFIG_KEYS.enabled], true) !== false;
+                const interval = Number(parseStoredConfigValue(settings[BACKUP_CONFIG_KEYS.interval], 30)) || 30;
+                const selectedTables = parseStoredConfigValue(settings[BACKUP_CONFIG_KEYS.tables], []);
+                const selectedKeys = parseStoredConfigValue(settings[BACKUP_CONFIG_KEYS.keys], null);
+                const selectedGroupsConfig = parseStoredConfigValue(settings[BACKUP_CONFIG_KEYS.groups], null);
+                document.getElementById('backupInterval').value = String(interval);
+                document.getElementById('backupEnabled').checked = enabled;
+                let selectedGroups = Array.isArray(selectedGroupsConfig) && selectedGroupsConfig.length
+                    ? selectedGroupsConfig
+                    : BACKUP_GROUPS.filter(group =>
+                        (Array.isArray(selectedKeys) && group.keys.some(key => selectedKeys.includes(key))) ||
+                        group.tables.some(table => selectedTables.includes(table))
+                    ).map(group => group.id);
+                if (!selectedGroups.length) selectedGroups = BACKUP_GROUPS.map(group => group.id);
+                document.querySelectorAll('#backupGroupOptions input').forEach(input => { input.checked = selectedGroups.includes(input.dataset.backupGroup); });
+                document.getElementById('autoBackupStatus').textContent = enabled
+                    ? `نظام النسخ التلقائي نشط (كل ${interval} دقيقة)`
+                    : 'النسخ التلقائي متوقف';
+                document.getElementById('backupConfigStatus').textContent = await supportsSelectedBackupFile()
+                    ? ''
+                    : getBackupConnectionMessage() ||
+                      '⚠️ الخادم الحالي يحتاج تحديثًا/إعادة تشغيل ليحفظ النسخة مباشرة داخل مجلد Files ويطبقها تلقائيًا.';
+            } catch (error) {
+                document.getElementById('autoBackupStatus').textContent = 'إعدادات النسخ التلقائي غير متاحة من الخادم';
+                document.getElementById('backupConfigStatus').textContent = backupConnectionError(error);
+            }
+        }
+
+        async function saveBackupConfig() {
+            const groupIds = selectedBackupGroups();
+            const selectedTables = tablesForGroups(groupIds);
+            const selectedKeys = localKeysForGroups(groupIds);
+            const status = document.getElementById('backupConfigStatus');
+            if (!selectedTables.length && !selectedKeys.length) {
+                status.textContent = 'حدد شاشة واحدة على الأقل للنسخ.';
+                return;
+            }
+            if (isBrowserOnlyBackupMode()) {
+                try {
+                    const interval = Number(document.getElementById('backupInterval').value);
+                    if (!Number.isInteger(interval) || interval < 5 || interval > 1440) {
+                        throw new Error('اختر مدة نسخ صحيحة من القائمة.');
+                    }
+                    const previousConfig = getBrowserBackupConfig();
+                    localStorage.setItem(BROWSER_BACKUP_CONFIG_KEY, JSON.stringify({
+                        groups: groupIds,
+                        interval,
+                        enabled: document.getElementById('backupEnabled').checked,
+                        lastBackupAt: Number(previousConfig.lastBackupAt) || 0
+                    }));
+                    document.getElementById('autoBackupStatus').textContent =
+                        document.getElementById('backupEnabled').checked
+                            ? `النسخ التلقائي مضبوط كل ${interval} دقيقة؛ اختر مجلد Files بالضغط على حفظ النسخة.`
+                            : 'النسخ التلقائي متوقف؛ الحفظ اليدوي ما زال متاحًا.';
+                    status.textContent = '✅ تم حفظ اختيارات الشاشات ومدة النسخ في هذا المتصفح.';
+                    startBrowserBackupScheduler();
+                } catch (error) {
+                    status.textContent = `❌ ${backupConnectionError(error)}`;
+                }
+                return;
+            }
+            try {
+                const interval = Number(document.getElementById('backupInterval').value);
+                if (!Number.isInteger(interval) || interval < 5 || interval > 1440) {
+                    throw new Error('اختر مدة نسخ صحيحة من القائمة.');
+                }
+                const settingsToSave = [
+                    [BACKUP_CONFIG_KEYS.enabled, document.getElementById('backupEnabled').checked],
+                    [BACKUP_CONFIG_KEYS.interval, interval],
+                    [BACKUP_CONFIG_KEYS.tables, JSON.stringify(selectedTables)],
+                    [BACKUP_CONFIG_KEYS.keys, JSON.stringify(selectedKeys)],
+                    [BACKUP_CONFIG_KEYS.groups, JSON.stringify(groupIds)]
+                ];
+                for (const [key, value] of settingsToSave) await writeSetting(key, value);
+                const serverSupportsSelectedFile = await supportsSelectedBackupFile();
+                status.textContent = serverSupportsSelectedFile
+                    ? '✅ تم حفظ إعدادات النسخ التلقائي والشاشات المحددة.'
+                    : '⚠️ تم حفظ الاختيارات في قاعدة البيانات، لكن الخادم الحالي يحتاج تحديثًا/إعادة تشغيل ليطبق النسخ التلقائي المحدد ويحفظه داخل مجلد Files.';
+                document.getElementById('autoBackupStatus').textContent = document.getElementById('backupEnabled').checked
+                    ? `نظام النسخ التلقائي نشط (كل ${interval} دقيقة)`
+                    : 'النسخ التلقائي متوقف';
+                await loadBackupConfig();
+            } catch (error) {
+                status.textContent = `❌ ${backupConnectionError(error)}`;
+            }
+        }
+
+        function chooseRestoreGroups(availableGroups = null) {
+            const modal = document.getElementById('restorePicker');
+            const allGroupIds = BACKUP_GROUPS.map(group => group.id);
+            const available = Array.isArray(availableGroups)
+                ? new Set(availableGroups.filter(id => allGroupIds.includes(id)))
+                : new Set(allGroupIds);
+            document.querySelectorAll('#restoreGroupOptions input[type="checkbox"]').forEach(input => {
+                const isAvailable = available.has(input.dataset.backupGroup);
+                input.disabled = !isAvailable;
+                input.checked = isAvailable;
+            });
+            document.getElementById('restorePickerTitle').textContent = 'اختار البيانات المطلوب استردادها';
+            modal.classList.add('open');
+            return new Promise(resolve => { restoreGroupsResolver = resolve; });
+        }
+
+        function setAllRestoreGroups(checked) {
+            document.querySelectorAll('#restoreGroupOptions input[type="checkbox"]:not(:disabled)').forEach(input => {
+                input.checked = checked;
+            });
+        }
+
+        function confirmRestoreGroups() {
+            const selected = [...document.querySelectorAll('#restoreGroupOptions input:checked:not(:disabled)')].map(input => input.dataset.backupGroup);
+            if (!selected.length) {
+                document.getElementById('restorePickerTitle').textContent = 'حدد مجموعة واحدة على الأقل';
+                return;
+            }
+            document.getElementById('restorePicker').classList.remove('open');
+            if (restoreGroupsResolver) restoreGroupsResolver(selected);
+            restoreGroupsResolver = null;
+        }
+
+        function cancelRestoreGroups() {
+            document.getElementById('restorePicker').classList.remove('open');
+            if (restoreGroupsResolver) restoreGroupsResolver(null);
+            restoreGroupsResolver = null;
+        }
+
+        // التحقق من آخر نسخة تم حفظها في مجلد النسخ (أوفلاين بالكامل)
+        async function checkLatestBackup() {
+            const infoEl = document.getElementById('latestBackupInfo');
+            if (!infoEl) return;
+
+            if (isBrowserOnlyBackupMode()) {
+                try {
+                    const handle = await getBackupDirectoryHandle(false);
+                    if (!handle) {
+                        infoEl.textContent = '📁 اختر مجلد Files عند أول حفظ؛ سيظهر ملف النسخة فيه.';
+                        return;
+                    }
+                    const fileHandle = await handle.getFileHandle(LATEST_BACKUP_PATH);
+                    const file = await fileHandle.getFile();
+                    infoEl.textContent =
+                        `📁 آخر نسخة داخل Files: ${file.lastModified ? new Date(file.lastModified).toLocaleString('ar-EG') : 'التاريخ غير متاح'} (${(file.size / 1024).toFixed(1)} KB)`;
+                } catch (error) {
+                    if (error.name === 'NotFoundError') {
+                        infoEl.textContent = '📁 لم يتم إنشاء النسخة بعد؛ اضغط حفظ نسخة واختر مجلد Files.';
+                    } else {
+                        console.warn('تعذر قراءة ملف النسخة المحلي:', error);
+                        infoEl.textContent = '📁 اسمح بالوصول إلى مجلد Files من زر الحفظ لعرض آخر نسخة.';
+                    }
+                }
+                return;
+            }
+
+            try {
+                const res = await fetch(`${window.POS_API_ORIGIN}/api/backup/latest`);
+                const data = await readJsonResponse(res, 'تعذر فحص آخر نسخة');
+                if (data.exists) {
+                    infoEl.textContent = data.path === LATEST_BACKUP_PATH
+                        ? `📁 آخر ملف داخل Files: ${formatBackupDate(data)} (${data.sizeKB} KB)`
+                        : `⚠️ الخادم يعرض نسخة من مسار قديم: ${data.path || 'المسار غير معروف'}`;
+                    return;
+                }
+                infoEl.textContent = '📁 لم يتم العثور على نسخة محفوظة بعد.';
+            } catch (error) {
+                console.error('تعذر فحص آخر نسخة احتياطية:', error);
+                infoEl.textContent = `تعذر التحقق من آخر نسخة: ${backupConnectionError(error)}`;
+            }
+        }
+
+        async function updateSummary() {
+            const list = document.getElementById('summaryList');
+            list.innerHTML = '';
+
+            let snapshot = {};
+            try {
+                const response = await fetch(`${window.POS_API_ORIGIN}/api/all_data`);
+                snapshot = await readJsonResponse(response, 'تعذر تحميل ملخص البيانات');
+            } catch (error) {
+                console.warn('تعذر جلب ملخص البيانات من قاعدة البيانات، سيتم عرض البيانات المحلية:', error);
+            }
+
+            const getValue = (key, table = key) => {
+                if (snapshot[table] !== undefined && snapshot[table] !== null) return snapshot[table];
+                const stored = snapshot.settings?.[`appdata:${key}`];
+                if (stored !== undefined && stored !== null) return stored;
+                return localStorage.getItem(key);
+            };
+            const getCount = (key, table = key) => {
+                const raw = getValue(key, table);
+                if (raw === undefined || raw === null || raw === '') return 0;
+                try {
+                    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                    return Array.isArray(parsed) ? parsed.length : (typeof parsed === 'object' ? Object.keys(parsed).length : 1);
+                } catch {
+                    return 1;
+                }
+            };
+            const count = (label, key, table = key) => `${label}: <strong>${getCount(key, table)}</strong>`;
+            const metric = (label, value) => `${label}: <strong>${value}</strong>`;
+
+            const sections = [
+                { id: 'sales', title: 'الكاشير والفواتير والمبيعات', details: count('الفواتير', 'invoices') },
+                { id: 'products', title: 'إضافة المنتجات والأقسام', details: `${count('المنتجات', 'products')} | ${count('الأقسام', 'categories')} | ${count('الأقسام الفرعية', 'subcategories')}` },
+                { id: 'notes', title: 'الملاحظات', details: count('الملاحظات السريعة', 'quick_notes') },
+                { id: 'deals', title: 'إدارة العروض', details: count('العروض', 'deals') },
+                { id: 'inventory', title: 'إدارة المخازن والجرد', details: `${count('المنتجات بالمخزون', 'products')} | ${count('حركات المخزن', 'inventory_logs')} | ${metric('التحكم بالمخزون', getValue('inventoryControlEnabled') === 'false' ? 'معطل' : 'نشط')}` },
+                { id: 'item_status', title: 'تفعيل وإيقاف الأصناف', details: count('الأصناف المتوقفة', 'stopped_products') },
+                { id: 'purchases', title: 'المشتريات والتوريدات', details: count('سجلات المشتريات', 'procurement_logs') },
+                { id: 'expenses', title: 'المصروفات', details: `${count('المصروفات الحالية', 'expenses')} | ${count('أرشيف المصروفات', 'expenses_archive')}` },
+                { id: 'customers', title: 'إضافة العملاء وبياناتهم', details: count('العملاء', 'clients') },
+                { id: 'client_history', title: 'سجل فواتير العميل وتحليل العملاء', details: `${count('العملاء', 'clients')} | ${count('الفواتير', 'invoices')}` },
+                { id: 'online_orders', title: 'الطلبات الإلكترونية والواردة', details: `${count('الطلبات الإلكترونية', 'online_orders')} | ${count('الطلبات الواردة', 'incoming_orders')}` },
+                { id: 'drivers', title: 'السائقون والتوصيل', details: count('السائقون', 'drivers') },
+                { id: 'area_pricing', title: 'تسعير المناطق', details: count('المناطق المسعرة', 'area_pricing') },
+                { id: 'employees', title: 'المستخدمون والموظفون والصلاحيات', details: count('الموظفون والمستخدمون', 'pos_employees_data', 'employees') },
+                { id: 'jobs', title: 'إدارة الوظائف', details: count('الوظائف', 'jobs') },
+                { id: 'workers', title: 'إدارة العمال', details: count('العمال', 'workers') },
+                { id: 'reports', title: 'إغلاق اليوم والتقارير والأرشيف', details: `${count('إغلاقات الأيام', 'daily_closings')} | ${count('أرشيف الفواتير', 'invoices_archive')} | ${count('أرشيف المصروفات', 'expenses_archive')}` },
+                { id: 'halls', title: 'الصالات والطاولات والطلبات المعلقة', details: `${count('الصالات', 'restaurant_halls')} | ${count('الطاولات', 'all_hall_tables', 'hall_tables')} | ${count('الطلبات المعلقة', 'pending_hall_orders')}` },
+                { id: 'printers', title: 'إعدادات الطابعات', details: `${count('مواقع الطابعات', 'printerLocations')} | ${count('أسماء الطابعات', 'cashierPrinterName')}` },
+                { id: 'print_routing', title: 'توجيه الطباعة', details: `${count('قواعد التوجيه', 'printRoutingRulesV2')} | ${count('مسارات الطباعة', 'printRoutingRules')}` },
+                { id: 'system_settings', title: 'إعدادات النظام وإخفاء الشاشات', details: `${count('الشاشات المخفية', 'hidden_modules')} | ${count('صلاحيات الشاشات', 'screen_permissions')} | ${count('صلاحيات المستخدمين', 'pos_permissions_matrix')}` },
+                { id: 'sales_stats', title: 'إحصائيات وتقارير المبيعات والمنتجات', details: `${count('فواتير المبيعات', 'invoices')} | ${count('المنتجات', 'products')}` },
+                { id: 'monthly_reports', title: 'التقارير الشهرية الشاملة', details: `${count('الفواتير', 'invoices')} | ${count('المصروفات', 'expenses')} | ${count('إغلاقات الأيام', 'daily_closings')}` },
+                { id: 'qr_menu', title: 'منيو العملاء والباركود QR', details: `${count('المنتجات المعروضة', 'products')} | ${count('الأقسام', 'categories')}` },
+                { id: 'shift_handover', title: 'تسليم الوردية (بيانات المبيعات)', details: `${count('فواتير المبيعات', 'invoices')} | ${count('إغلاقات اليوم', 'daily_closings')}` }
+            ];
+
+            sections.forEach(sec => {
+                const li = document.createElement('li');
+                li.className = 'summary-card';
+                const title = document.createElement('div');
+                title.className = 'summary-card-title';
+                title.textContent = sec.title;
+                const details = document.createElement('div');
+                details.className = 'summary-card-details';
+                details.innerHTML = sec.details;
+                li.append(title, details);
+                list.appendChild(li);
+            });
+
+            const usedSpace = JSON.stringify(localStorage).length;
+            const liSize = document.createElement('li');
+            liSize.style.gridColumn = '1 / -1';
+            liSize.style.background = 'rgba(0, 242, 254, 0.1)';
+            liSize.style.border = '1px solid rgba(0, 242, 254, 0.3)';
+            liSize.style.display = 'flex';
+            liSize.style.justifyContent = 'space-between';
+            liSize.style.alignItems = 'center';
+            liSize.innerHTML = `<span>💾 إجمالي حجم البيانات المحفوظة محلياً:</span> <strong>${(usedSpace / 1024).toFixed(2)} KB</strong>`;
+            list.appendChild(liSize);
+        }
+
+        // أخذ نسخة حسب مجموعات البيانات المختارة.
+        async function exportData() {
+            const groupIds = selectedBackupGroups();
+            const selectedTables = tablesForGroups(groupIds);
+            const selectedKeys = localKeysForGroups(groupIds);
+            if (!selectedTables.length && !selectedKeys.length) {
+                showPremiumAlert('حدد شاشة واحدة على الأقل للنسخ.', 'error');
+                return;
+            }
+            let browserDirectoryHandle = null;
+            if (isBrowserOnlyBackupMode()) {
+                try {
+                    browserDirectoryHandle = await getBackupDirectoryHandle(true);
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+                    const statusDiv = document.getElementById('exportStatus');
+                    statusDiv.className = 'status-box error';
+                    statusDiv.textContent = `❌ تعذر اختيار مجلد Files: ${error.message}`;
+                    statusDiv.style.display = 'block';
+                    return;
+                }
+            }
+            const confirmed = await showPremiumConfirm('حفظ نسخة احتياطية', `سيتم نسخ: ${BACKUP_GROUPS.filter(group => groupIds.includes(group.id)).map(group => group.label).join('، ')}`);
+            if (!confirmed) return;
+
+            const btn = document.getElementById('btnExport');
+            const statusDiv = document.getElementById('exportStatus');
+            statusDiv.style.display = 'none';
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري حفظ النسخة الاحتياطية...';
+
+                if (isBrowserOnlyBackupMode()) {
+                    await saveBrowserBackupNow(browserDirectoryHandle, groupIds);
+                    statusDiv.className = 'status-box success';
+                    statusDiv.textContent =
+                        '✅ تم تحديث ملف System_Backup_Latest.json مباشرة داخل المجلد الذي اخترته.';
+                    statusDiv.style.display = 'block';
+                    if (window.showPremiumAlert) {
+                        showPremiumAlert('✅ تم حفظ النسخة مباشرة داخل مجلد Files.', 'success');
+                    }
+                    document.getElementById('autoBackupStatus').textContent =
+                        document.getElementById('backupEnabled').checked
+                            ? `النسخ التلقائي يعمل كل ${Number(document.getElementById('backupInterval').value) || 30} دقيقة ما دامت الصفحة مفتوحة.`
+                            : 'النسخ اليدوي تم بنجاح؛ النسخ التلقائي متوقف.';
+                    return;
+                }
+
+                const response = await fetch(`${window.POS_API_ORIGIN}/api/backup/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ selectedTables, selectedKeys, selectedGroups: groupIds })
+                });
+                const result = await readJsonResponse(response, 'تعذر تحديث ملف النسخة الاحتياطية');
+                if (result.success !== true) throw new Error(result.error || 'لم يؤكد الخادم تحديث ملف النسخة');
+                if (result.path !== LATEST_BACKUP_PATH) {
+                    throw new Error('الخادم الحالي لا يدعم تحديث ملف النسخة داخل Files. حدّث/أعد تشغيل خادم النظام أولًا؛ لم يتم اعتبار النسخة محفوظة.');
+                }
+
+                statusDiv.className = 'status-box success';
+                statusDiv.textContent = `✅ تم تحديث الملف نفسه ببيانات الشاشات المحفوظة فقط: ${result.path}${result.backupDate ? ` — ${result.backupDate}` : ''}`;
+                statusDiv.style.display = 'block';
+
+                if (window.showPremiumAlert) {
+                    showPremiumAlert('✅ تم تحديث ملف النسخة الاحتياطية للشاشات المحفوظة فقط.', 'success');
+                }
+                checkLatestBackup();
+
+            } catch (error) {
+                console.error(error);
+                statusDiv.className = 'status-box error';
+                statusDiv.textContent = '❌ حدث خطأ أثناء الحفظ: ' + backupConnectionError(error);
+                statusDiv.style.display = 'block';
+                if (window.showPremiumAlert) showPremiumAlert('❌ حدث خطأ أثناء الحفظ: ' + backupConnectionError(error), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-download"></i> أخذ وحفظ نسخة احتياطية الآن';
+            }
+        }
+
+        // استعادة آخر نسخة تلقائية من مجلد النسخ مباشرة (أوفلاين)
+        async function restoreLatestFromFolder() {
+            const statusDiv = document.getElementById('importStatus');
+            statusDiv.style.display = 'none';
+
+            try {
+                statusDiv.className = 'status-box success';
+                statusDiv.textContent = '🔄 جاري قراءة ملف النسخة من مجلد Files...';
+                statusDiv.style.display = 'block';
+
+                let fullBackup;
+                if (isBrowserOnlyBackupMode()) {
+                    const directoryHandle = await getBackupDirectoryHandle(true);
+                    try {
+                        fullBackup = await readBrowserBackup(directoryHandle);
+                    } catch (error) {
+                        if (error.name === 'NotFoundError') {
+                            throw new Error(`لم يتم العثور على ${LATEST_BACKUP_PATH} داخل المجلد الذي اخترته.`);
+                        }
+                        throw error;
+                    }
+                } else {
+                    const latestResponse = await fetch(`${window.POS_API_ORIGIN}/api/backup/latest`);
+                    const latestInfo = await readJsonResponse(latestResponse, 'تعذر التحقق من آخر نسخة');
+                    if (!latestInfo.exists) throw new Error('لا يوجد ملف نسخة احتياطية داخل مجلد Files.');
+                    if (latestInfo.path !== LATEST_BACKUP_PATH) {
+                        throw new Error('الخادم الحالي يشير إلى مسار نسخة قديم، حدّث/أعد تشغيل الخادم قبل الاستعادة من مجلد Files.');
+                    }
+                    const response = await fetch(`${window.POS_API_ORIGIN}/api/backup/download_latest`);
+                    fullBackup = await readJsonResponse(response, 'تعذر قراءة ملف النسخة من مجلد Files');
+                }
+
+                const availableGroups = getAvailableRestoreGroups(fullBackup);
+                if (!availableGroups.length) throw new Error('ملف النسخة لا يحتوي على بيانات قابلة للاستعادة.');
+                const selectedGroups = await chooseRestoreGroups(availableGroups);
+                if (!selectedGroups) return;
+                const selectedLabels = BACKUP_GROUPS.filter(group => selectedGroups.includes(group.id)).map(group => group.label);
+                const confirmed = await showPremiumConfirm('استعادة من مجلد Files', `سيتم استبدال البيانات المحددة فقط: ${selectedLabels.join('، ')}. باقي البيانات ستبقى كما هي. هل تريد الاستمرار؟`);
+                if (!confirmed) return;
+
+                await applySelectedRestore(fullBackup, selectedGroups);
+
+            } catch (err) {
+                console.error(err);
+                statusDiv.className = 'status-box error';
+                statusDiv.textContent = '❌ ' + backupConnectionError(err);
+                statusDiv.style.display = 'block';
+                if (window.showPremiumAlert) showPremiumAlert('❌ ' + backupConnectionError(err), 'error');
+            }
+        }
+
+        // استعادة من ملف يختاره المستخدم
+        async function importFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusDiv = document.getElementById('importStatus');
+            try {
+                const data = JSON.parse(await file.text());
+                const availableGroups = getAvailableRestoreGroups(data);
+                if (!availableGroups.length) throw new Error('ملف النسخة لا يحتوي على بيانات قابلة للاستعادة.');
+                const selectedGroups = await chooseRestoreGroups(availableGroups);
+                if (!selectedGroups) return;
+                const selectedLabels = BACKUP_GROUPS.filter(group => selectedGroups.includes(group.id)).map(group => group.label);
+                const confirmed = await showPremiumConfirm('تنبيه استعادة البيانات', `سيتم استبدال البيانات المحددة فقط: ${selectedLabels.join('، ')}. باقي البيانات لن تتغير. هل تريد الاستمرار؟`);
+                if (!confirmed) return;
+                await applySelectedRestore(data, selectedGroups);
+            } catch (error) {
+                console.error(error);
+                statusDiv.className = 'status-box error';
+                statusDiv.innerHTML = '❌ فشل الاستيراد: ' + error.message;
+                statusDiv.style.display = 'block';
+                if (window.showPremiumAlert) showPremiumAlert('❌ فشل استعادة البيانات!', 'error');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function parseBackupArray(value) {
+            if (typeof value === 'string') {
+                try { value = JSON.parse(value); } catch { return null; }
+            }
+            return Array.isArray(value) ? value : null;
+        }
+
+        function getRestoreTableData(table, dbData, localData, monthlyData) {
+            const localKeys = {
+                employees: ['pos_employees_data', 'employees'],
+                hall_tables: ['all_hall_tables', 'hall_tables']
+            };
+            const candidates = localKeys[table] || [table];
+            for (const key of candidates) {
+                if (localData[key] !== undefined) return parseBackupArray(localData[key]);
+            }
+            if (Array.isArray(dbData[table])) {
+                if (table === 'invoices_archive') {
+                    return dbData[table].map(row => {
+                        if (!row.invoice_data) return row;
+                        try {
+                            const invoice = typeof row.invoice_data === 'string' ? JSON.parse(row.invoice_data) : row.invoice_data;
+                            return { ...invoice, archiveDate: row.archiveDate || invoice.archiveDate || invoice.date, number: row.number || invoice.number };
+                        } catch { return row; }
+                    });
+                }
+                if (table === 'quick_notes') {
+                    return dbData[table].map(note => {
+                        if (typeof note === 'string') return { text: note, price: 0 };
+                        if (!note || typeof note !== 'object' || note.text) return note;
+                        return { ...note, text: note.content || note.name || '', price: Number(note.price) || 0 };
+                    });
+                }
+                if (table === 'restaurant_halls') {
+                    return dbData[table].map(hall => {
+                        if (!hall || typeof hall !== 'object' || !hall.data) return hall;
+                        try {
+                            const details = typeof hall.data === 'string' ? JSON.parse(hall.data) : hall.data;
+                            if (!details || typeof details !== 'object' || Array.isArray(details)) return hall;
+                            return { ...hall, ...details, id: details.id ?? hall.id, name: details.name ?? hall.name };
+                        } catch { return hall; }
+                    });
+                }
+                return dbData[table];
+            }
+            if (monthlyData[table] !== undefined) return parseBackupArray(monthlyData[table]);
+            const monthlyKey = table === 'invoices' ? 'current_invoices' : table === 'expenses' ? 'current_expenses' : null;
+            if (monthlyKey && monthlyData[monthlyKey] !== undefined) return parseBackupArray(monthlyData[monthlyKey]);
+            return null;
+        }
+
+        function getAvailableRestoreGroups(backupData) {
+            const dbData = backupData.database || {};
+            const monthlyData = backupData.monthly_reports_data || {};
+            const localData = {
+                ...(backupData.localStorage || (!backupData.database ? backupData : {})),
+                ...(dbData.appData || {}),
+                ...(backupData.appData || {})
+            };
+            const settingsRows = Array.isArray(dbData.settings) ? dbData.settings : [];
+            const metadataGroups = Array.isArray(backupData.metadata?.selectedGroups)
+                ? new Set(backupData.metadata.selectedGroups)
+                : null;
+
+            return BACKUP_GROUPS.filter(group => {
+                if (metadataGroups && metadataGroups.size && !metadataGroups.has(group.id)) return false;
+                const hasTableData = group.tables.some(table =>
+                    table !== 'settings' &&
+                    getRestoreTableData(table, dbData, localData, monthlyData) !== null
+                );
+                const hasKeyData = group.keys.some(key =>
+                    Object.prototype.hasOwnProperty.call(localData, key) ||
+                    settingsRows.some(setting => setting && setting.key === key)
+                );
+                const hasSettingsData = group.tables.includes('settings') &&
+                    (settingsRows.some(setting => setting && group.keys.includes(setting.key)) ||
+                        group.keys.some(key => Object.prototype.hasOwnProperty.call(localData, key)));
+                return hasTableData || hasKeyData || hasSettingsData;
+            }).map(group => group.id);
+        }
+
+        async function applySelectedRestore(backupData, selectedGroups) {
+            const statusDiv = document.getElementById('importStatus');
+            const browserOnly = isBrowserOnlyBackupMode();
+            statusDiv.className = 'status-box success';
+            statusDiv.textContent = '⏳ جاري استعادة المجموعات المحددة فقط...';
+            statusDiv.style.display = 'block';
+
+            const monthlyData = backupData.monthly_reports_data || {};
+            const dbData = backupData.database || {};
+            const localData = { ...(backupData.localStorage || (!backupData.database ? backupData : {})) };
+            const appData = { ...(dbData.appData || {}), ...(backupData.appData || {}) };
+            for (const [key, value] of Object.entries(appData)) {
+                localData[key] = value === '__deleted__' ? undefined : value;
+            }
+            const selectedTables = tablesForGroups(selectedGroups);
+            const selectedKeys = localKeysForGroups(selectedGroups);
+            const selectedSettingKeys = selectedKeys.filter(key => BACKUP_DATABASE_SETTING_KEYS.has(key));
+            const tableData = new Map();
+            for (const table of selectedTables) {
+                if (table === 'settings') continue;
+                const rows = getRestoreTableData(table, dbData, localData, monthlyData);
+                if (rows !== null) tableData.set(table, rows);
+            }
+            const settingsRows = Array.isArray(dbData.settings) ? dbData.settings : [];
+
+            const restored = [];
+            for (const [table, rows] of tableData) {
+                if (!browserOnly && (!window.DB || !await DB.push(table, rows))) {
+                    throw new Error(`تعذر استعادة جدول ${table} إلى قاعدة البيانات`);
+                }
+                restored.push(table);
+                const localKeys = table === 'employees' ? ['pos_employees_data', 'employees']
+                    : table === 'hall_tables' ? ['all_hall_tables', 'hall_tables']
+                    : table === 'area_pricing' ? ['area_pricing', 'areaPricing'] : [table];
+                for (const localKey of localKeys) {
+                    if (browserOnly) setBrowserRestoreValue(localKey, JSON.stringify(rows));
+                    else localStorage.setItem(localKey, JSON.stringify(rows));
+                }
+            }
+
+            for (const key of selectedSettingKeys) {
+                const setting = settingsRows.find(row => row && row.key === key);
+                const hasLocalValue = Object.prototype.hasOwnProperty.call(localData, key);
+                if (!setting && !hasLocalValue) continue;
+                const settingIsPresent = Boolean(setting);
+                const value = settingIsPresent ? (setting.value ?? '') : localData[key];
+                if (!browserOnly) {
+                    const deleteResponse = await fetch(`${window.POS_API_ORIGIN}/api/settings/${encodeURIComponent(key)}`, { method: 'DELETE' });
+                    const deleteResult = await readJsonResponse(deleteResponse, `تعذر استبدال الإعداد ${key}`);
+                    if (deleteResult.success !== true) throw new Error(`الخادم لم يؤكد حذف الإعداد ${key}`);
+                    if (value !== undefined && value !== null && value !== '__deleted__') {
+                        const response = await fetch(`${window.POS_API_ORIGIN}/api/settings`, {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ key, value: typeof value === 'string' ? value : JSON.stringify(value) })
+                        });
+                        const saveResult = await readJsonResponse(response, `تعذر استعادة الإعداد ${key}`);
+                        if (saveResult.success !== true) throw new Error(`الخادم لم يؤكد استعادة الإعداد ${key}`);
+                    }
+                }
+                if (value !== undefined && value !== null && value !== '__deleted__') {
+                    const storedValue = typeof value === 'string' ? value : JSON.stringify(value);
+                    if (browserOnly) setBrowserRestoreValue(key, storedValue);
+                    else localStorage.setItem(key, storedValue);
+                } else {
+                    if (browserOnly) removeBrowserRestoreValue(key);
+                    else localStorage.removeItem(key);
+                }
+                localData[key] = value === '__deleted__' ? undefined : value;
+            }
+            if (selectedSettingKeys.length) restored.push('settings');
+
+            let restoredLocalKeys = 0;
+            for (const key of selectedKeys) {
+                if (!Object.prototype.hasOwnProperty.call(localData, key)) continue;
+                const table = BACKUP_GROUPS
+                    .filter(group => selectedGroups.includes(group.id))
+                    .flatMap(group => group.tables)
+                    .find(name => name === key || (name === 'employees' && key === 'pos_employees_data') ||
+                        (name === 'hall_tables' && key === 'all_hall_tables') ||
+                        (name === 'area_pricing' && key === 'areaPricing'));
+                if (table) continue;
+
+                if (localData[key] === undefined || localData[key] === null || localData[key] === '__deleted__') {
+                    if (browserOnly) removeBrowserRestoreValue(key);
+                    else localStorage.removeItem(key);
+                    if (!browserOnly && window.DB && DB._persistentStorageKeys.has(key) && !await DB._persistStorageKey(key, null)) {
+                        throw new Error(`تعذر حذف القيمة القديمة للمفتاح ${key} من قاعدة البيانات`);
+                    }
+                } else {
+                    const value = typeof localData[key] === 'string' ? localData[key] : JSON.stringify(localData[key]);
+                    if (browserOnly) setBrowserRestoreValue(key, value);
+                    else localStorage.setItem(key, value);
+                    if (!browserOnly && window.DB && DB._persistentStorageKeys.has(key) && !await DB._persistStorageKey(key, value)) {
+                        throw new Error(`تعذر حفظ ${key} في قاعدة البيانات`);
+                    }
+                }
+                restoredLocalKeys++;
+            }
+
+            statusDiv.textContent = browserOnly
+                ? `✅ تم استعادة البيانات المحددة في هذا المتصفح فقط (${restored.length + restoredLocalKeys} مجموعة/عنصر). باقي البيانات لم تتغير.`
+                : `✅ تم استعادة البيانات المحددة فقط (${restored.length + restoredLocalKeys} مجموعة/عنصر). باقي البيانات لم تتغير. جاري تحديث الصفحة...`;
+            if (window.showPremiumAlert) {
+                showPremiumAlert(browserOnly
+                    ? 'تمت الاستعادة في هذا المتصفح فقط. حدّث الصفحة لتطبيق البيانات.'
+                    : 'تم استعادة البيانات المحددة فقط بنجاح.', 'success');
+            }
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 1800);
+        }
+    </script>
+</body>
+
+</html>

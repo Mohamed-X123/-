@@ -9,11 +9,10 @@ if not exist "%SERVER%" (
     exit /b 1
 )
 
-start "RestaurantPOS Server" "%SERVER%" --bind 127.0.0.1 --port 3001 --no-browser
+start "RestaurantPOS Server" "%SERVER%" --bind 127.0.0.1 --port 3001
 
 if exist "%PUBLIC_MENU%" (
     start "RestaurantPOS Public Menu" node "%PUBLIC_MENU%"
 )
 
-start "" "http://localhost:3001/login.html"
 exit /b 0

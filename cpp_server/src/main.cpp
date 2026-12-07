@@ -484,11 +484,17 @@ std::string rows_to_json(const Rows& rows) {
 // Get Windows printer list via PowerShell — NO window (CREATE_NO_WINDOW)
 std::string get_printers_json() {
 #ifdef _WIN32
+    static std::mutex printerDiscoveryMutex;
+    const std::lock_guard<std::mutex> discoveryLock(printerDiscoveryMutex);
+
     // Build a temp ps1 file to avoid _popen (which shows a CMD window)
     std::string tmpPs1 = std::string(std::getenv("TEMP") ? std::getenv("TEMP") : "C:\\Temp")
                          + "\\pos_list_printers.ps1";
     std::string tmpOut = std::string(std::getenv("TEMP") ? std::getenv("TEMP") : "C:\\Temp")
                          + "\\pos_list_printers.txt";
+
+    DeleteFileA(tmpPs1.c_str());
+    DeleteFileA(tmpOut.c_str());
 
     // Write ps1 script
     {
@@ -514,9 +520,22 @@ std::string get_printers_json() {
                         CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
         return "[]";
     }
-    WaitForSingleObject(pi.hProcess, 5000);
+    const DWORD waitResult = WaitForSingleObject(pi.hProcess, 10000);
+    DWORD exitCode = STILL_ACTIVE;
+    const bool processSucceeded = waitResult == WAIT_OBJECT_0 &&
+                                  GetExitCodeProcess(pi.hProcess, &exitCode) &&
+                                  exitCode == 0;
+    if (waitResult == WAIT_TIMEOUT) {
+        TerminateProcess(pi.hProcess, 1);
+        WaitForSingleObject(pi.hProcess, 1000);
+    }
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
+    if (!processSucceeded) {
+        DeleteFileA(tmpPs1.c_str());
+        DeleteFileA(tmpOut.c_str());
+        return "[]";
+    }
 
     // Read output file
     std::ifstream outFile(tmpOut);
@@ -1047,9 +1066,9 @@ bool print_html_to_printer_internal(const std::string& html, const std::string& 
         ps << "  }\r\n";
         ps << "  if (-not $loaded) { throw 'Print document did not finish loading.' }\r\n";
         ps << "  $wb.Print()\r\n";
-        ps << "  for ($i = 0; $i -lt 30; $i++) {\r\n";
+        ps << "  for ($i = 0; $i -lt 6; $i++) {\r\n";
         ps << "    [System.Windows.Forms.Application]::DoEvents()\r\n";
-        ps << "    Start-Sleep -Milliseconds 100\r\n";
+        ps << "    Start-Sleep -Milliseconds 50\r\n";
         ps << "  }\r\n";
         ps << "  [Console]::WriteLine('Print command submitted to: ' + $found)\r\n";
         ps << "} finally {\r\n";
@@ -1885,6 +1904,36 @@ void init_database() {
 // API ROUTE REGISTRATIONS
 // =============================================================================
 #ifdef _WIN32
+struct PosLoginWindowCloseContext {
+    bool closed = false;
+};
+
+static BOOL CALLBACK close_pos_login_window_callback(HWND hwnd, LPARAM parameter) {
+    if (!IsWindowVisible(hwnd)) return TRUE;
+
+    wchar_t className[128]{};
+    if (GetClassNameW(hwnd, className, static_cast<int>(std::size(className))) == 0 ||
+        std::wstring(className).find(L"Chrome_WidgetWin_") != 0) {
+        return TRUE;
+    }
+
+    wchar_t title[512]{};
+    if (GetWindowTextW(hwnd, title, static_cast<int>(std::size(title))) == 0 ||
+        std::wstring(title).find(L"تسجيل الدخول | نظام كاشيرك المتطور") == std::wstring::npos) {
+        return TRUE;
+    }
+
+    auto* context = reinterpret_cast<PosLoginWindowCloseContext*>(parameter);
+    context->closed = PostMessageW(hwnd, WM_CLOSE, 0, 0) != FALSE;
+    return FALSE;
+}
+
+static bool close_pos_login_window() {
+    PosLoginWindowCloseContext context;
+    EnumWindows(close_pos_login_window_callback, reinterpret_cast<LPARAM>(&context));
+    return context.closed;
+}
+
 static BOOL CALLBACK bring_whatsapp_window_foreground_callback(HWND hwnd, LPARAM) {
     if (!IsWindowVisible(hwnd)) return TRUE;
 
@@ -3343,6 +3392,7 @@ void register_routes(httplib::Server& svr) {
     // PRINTERS
     // -------------------------------------------------------------------------
     svr.Get("/printers", [](const httplib::Request&, httplib::Response& res) {
+        res.set_header("Access-Control-Allow-Origin", "*");
         res.set_content(get_printers_json(), "application/json");
     });
 
@@ -3416,6 +3466,14 @@ void register_routes(httplib::Server& svr) {
             } else {
                 printer = "كاش";
             }
+        }
+        auto normalizedPrinter = printer;
+        std::transform(normalizedPrinter.begin(), normalizedPrinter.end(), normalizedPrinter.begin(),
+                       [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (normalizedPrinter.find("pdf") != std::string::npos) {
+            res.status = 400;
+            res.set_content(err_json("طابعات PDF غير مدعومة. يرجى اختيار طابعة فعلية."), "application/json");
+            return;
         }
 
         const bool allowDuplicate = json_get_str(req.body, "allowDuplicate") == "true";
@@ -4015,12 +4073,13 @@ void register_routes(httplib::Server& svr) {
         std::cout << "[SHUTDOWN] Shutdown signal received." << std::endl;
         std::thread([&svr]() {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            svr.stop();
 #ifdef _WIN32
-            // Kill browser windows
-            system("taskkill /F /IM chrome.exe /T >NUL 2>&1");
-            system("taskkill /F /IM msedge.exe /T >NUL 2>&1");
+            if (!close_pos_login_window()) {
+                std::cerr << "[SHUTDOWN] POS login window was not found." << std::endl;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
 #endif
+            svr.stop();
         }).detach();
     });
 
@@ -4028,6 +4087,12 @@ void register_routes(httplib::Server& svr) {
         res.set_content(ok_json(), "application/json");
         std::thread([&svr]() {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
+#ifdef _WIN32
+            if (!close_pos_login_window()) {
+                std::cerr << "[SHUTDOWN] POS login window was not found." << std::endl;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+#endif
             svr.stop();
         }).detach();
     });
@@ -4152,7 +4217,9 @@ int main(int argc, char* argv[]) {
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         std::cerr << "[INFO] RestaurantPOS_Server is already running." << std::endl;
         if (!no_browser) {
-            std::string existingUrl = "http://" + serverAddress + ":" + std::to_string(g_port) + "/login.html";
+            const std::string browserAddress =
+                serverAddress == "0.0.0.0" ? "127.0.0.1" : serverAddress;
+            std::string existingUrl = "http://" + browserAddress + ":" + std::to_string(g_port) + "/login.html";
             if (!launch_pos_window(existingUrl)) {
                 MessageBoxW(nullptr,
                             L"تعذر فتح نافذة النظام. تأكد من تثبيت Microsoft Edge أو Google Chrome.",

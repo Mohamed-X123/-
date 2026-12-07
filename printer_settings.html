@@ -983,7 +983,7 @@
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -995,10 +995,10 @@
 
         <section class="print-guide" aria-labelledby="printGuideTitle">
             <h2 id="printGuideTitle">الطريقة الموصى بها: عند اعتماد الطلب يطبع تذكرتين منفصلتين</h2>
-            <p>فاتورة واحدة للكاشير بالأسعار، وتذكرة واحدة للمطبخ بالأصناف. لا تضف أكثر من موقع كاشير. تعديلات طلبات الصالة تطبع أصناف التعديل فقط.</p>
+            <p>إيصال بيع واحد بالأسعار، وتذكرة تجهيز بالأصناف عند الحاجة. استخدم موقع إيصالات واحدًا، وأضف مواقع تجهيز إضافية عند توزيع التحضير.</p>
             <div class="print-guide-steps">
-                <div class="print-guide-step"><b>١</b><span>حدّث قائمة الطابعات، ثم اضغط «كاشير» على طابعة درج الحسابات.</span></div>
-                <div class="print-guide-step"><b>٢</b><span>اضغط «مطبخ» على طابعة المطبخ. استخدم مواقع مطبخ إضافية فقط عند توزيع الأصناف على أقسام مختلفة.</span></div>
+                <div class="print-guide-step"><b>١</b><span>ثبّت الطابعة على الجهاز أولًا، ثم حدّث القائمة واختر «إيصالات» لطباعة فواتير البيع.</span></div>
+                <div class="print-guide-step"><b>٢</b><span>اختر «تجهيز» لطباعة قائمة الأصناف المطلوب تحضيرها، واستخدم مواقع إضافية عند توزيع التحضير.</span></div>
                 <div class="print-guide-step"><b>٣</b><span>مواقع الطباعة تحفظ تلقائيًا. تأكد من ظهور الموقعين؛ زر الحفظ أسفل الصفحة لبيانات المحل والشعار.</span></div>
             </div>
             <div class="print-guide-footer">
@@ -1007,14 +1007,12 @@
             </div>
         </section>
 
-        <!-- ========== قسم الطابعات المكتشفة ========== -->
+        <!-- ========== الطابعات المثبتة على الجهاز ========== -->
         <div class="printer-discovery-panel">
-           
-
             <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px;">
                 <div id="printerCountBadge" class="printer-count-badge" style="display:none;">
                     <span class="count-num" id="printerCountNum">0</span>
-                    طابعة مكتشفة على الجهاز
+                    طابعة مثبتة على الجهاز
                 </div>
                 <button class="refresh-printers-btn" id="refreshPrintersBtn" onclick="loadDiscoveredPrinters()">
                     <svg id="refreshIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1024,10 +1022,8 @@
                     تحديث القائمة
                 </button>
             </div>
-
             <div id="printersGridContainer">
-                <!-- Skeleton loading -->
-                <div class="printers-grid" id="skeletonGrid">
+                <div class="printers-grid">
                     <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                     <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                     <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
@@ -1035,13 +1031,11 @@
             </div>
         </div>
 
-        
-
         <!-- لوحة مواقع الطباعة (تظهر في وضع منفصل فقط) -->
         <div class="panel" id="printerLocationsPanel">
             <h2 class="panel-title"><i class="fa-solid fa-sliders"></i> مواقع الطباعة</h2>
             <div class="alert-info">
-                <strong>💡 للطلبات الجديدة:</strong> موقع «كاشير» واحد لطباعة الفاتورة، وموقع «مطبخ» واحد افتراضيًا. لا تضف أكثر من كاشير؛ المواقع الإضافية للمطبخ تُستخدم فقط إذا وزّعت أصنافًا على أقسام.
+                <strong>💡 للصيدلية:</strong> موقع «إيصالات» واحد لطباعة الفواتير، وموقع «تجهيز» اختياري لقائمة الأدوية المطلوب تحضيرها.
             </div>
 
             <div class="add-location-header">
@@ -1086,13 +1080,13 @@
                         </div>
                     </div>
                     <div class="form-group" style="margin-top: 15px;">
-                        <label>اسم المطعم (أعلى الفاتورة)</label>
-                        <input type="text" id="shopName" placeholder="مثال: الرفاعي"
+                        <label>اسم الصيدلية (أعلى الإيصال)</label>
+                        <input type="text" id="shopName" placeholder="اسم الصيدلية"
                             style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;">
                     </div>
                     <div class="form-group" style="margin-top: 15px;">
-                        <label>وصف / شعار المطعم (أسفل اسم المطعم)</label>
-                        <input type="text" id="shopSlogan" placeholder="مثال: احلي مشويات في مصر"
+                        <label>وصف الصيدلية (أسفل الاسم)</label>
+                        <input type="text" id="shopSlogan" placeholder="وصف الصيدلية"
                             style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;">
                     </div>
                     <div class="form-group" style="margin-top: 15px;">
@@ -1100,19 +1094,19 @@
                         <input type="text" id="thankYouMsg" placeholder="مثال: شكراً لزيارتكم"
                             style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;">
                     </div>
-                    <div class="form-group" style="margin-top: 15px;">
+                    <div class="form-group" style="display:none; margin-top: 15px;">
                         <label>رسالة ترحيب واتساب للعملاء</label>
                         <textarea id="customerWelcomeMessage" rows="4"
                             placeholder="مثال: أهلًا بك في مطعمنا! اطلب الآن من المنيو الخاص بنا:" 
                             style="width: 100%; resize: vertical; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem;"></textarea>
                     </div>
-                    <div class="form-group" style="margin-top: 15px;">
+                    <div class="form-group" style="display:none; margin-top: 15px;">
                         <label>لينك منيو العملاء</label>
                         <input type="url" id="customerMenuUrl" placeholder="https://example.com/customer_menu.html"
                             style="width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; outline: none; font-size: 1rem; direction:ltr;">
                         <small style="display:block;margin-top:6px;color:var(--text-muted);">سيتم إرفاق هذا الرابط تلقائيًا برسالة واتساب لكل عميل.</small>
                     </div>
-                    <div class="form-group" style="margin-top: 15px;">
+                    <div class="form-group" style="display:none; margin-top: 15px;">
                         <label>مواعيد فتح منيو العملاء وإغلاقه تلقائيًا</label>
                         <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
                             <div>
@@ -1294,121 +1288,154 @@
         let _printersCache = null;   // cache لمنع إعادة الجلب في كل مرة
 
         async function loadDiscoveredPrinters() {
-            const container   = document.getElementById('printersGridContainer');
-            const badge       = document.getElementById('printerCountBadge');
-            const countNum    = document.getElementById('printerCountNum');
-            const refreshBtn  = document.getElementById('refreshPrintersBtn');
+            const container = document.getElementById('printersGridContainer');
+            const badge = document.getElementById('printerCountBadge');
+            const refreshBtn = document.getElementById('refreshPrintersBtn');
+            if (!container || !badge || !refreshBtn) return;
 
             refreshBtn.classList.add('spinning');
-
-            // لو عندنا cache — اعرضه فوراً بدون انتظار
             if (_printersCache && _printersCache.length > 0) {
                 renderPrinters(_printersCache);
-                refreshBtn.classList.remove('spinning');
             } else {
-                // اعرض skeleton أثناء التحميل
+                badge.style.display = 'none';
                 container.innerHTML = `
                     <div class="printers-grid">
                         <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                         <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                         <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                     </div>`;
-                badge.style.display = 'none';
             }
 
             try {
                 let printers;
 
                 if (window.ElectronBridge?.isElectron) {
-                    // Timeout 3 ثانية — بعدها نقبل قائمة فاضية
-                    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000));
+                    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة الاتصال بقائمة الطابعات')), 10000));
                     printers = await Promise.race([window.ElectronBridge.getPrinters(), timeout]);
                 } else {
-                    const ctrl = new AbortController();
-                    const tid = setTimeout(() => ctrl.abort(), 3000);
+                    const configuredOrigin = window.POS_API_ORIGIN || '';
+                    const origins = [];
+                    const addOrigin = origin => {
+                        const normalized = String(origin || '').replace(/\/+$/, '');
+                        if (normalized && !origins.includes(normalized)) origins.push(normalized);
+                    };
+                    let configuredServerOrigin = false;
                     try {
-                        const response = await fetch(`${window.POS_API_ORIGIN}/printers`, { signal: ctrl.signal });
-                        clearTimeout(tid);
-                        if (!response.ok) throw new Error('فشل');
-                        printers = await response.json();
-                    } catch(e) {
-                        clearTimeout(tid);
-                        throw e;
+                        configuredServerOrigin = new URL(configuredOrigin).port === '3001';
+                    } catch (error) {
+                        console.warn('عنوان خادم الطباعة غير صالح:', error);
                     }
+
+                    if (location.protocol === 'file:' || configuredServerOrigin) addOrigin(configuredOrigin);
+                    addOrigin('http://localhost:3001');
+                    addOrigin('http://127.0.0.1:3001');
+                    addOrigin(configuredOrigin);
+
+                    let lastError;
+                    for (const origin of origins) {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 12000);
+                        try {
+                            const response = await fetch(`${origin}/printers`, { signal: controller.signal });
+                            if (!response.ok) throw new Error(`الخادم رفض طلب الطابعات (${response.status})`);
+                            const result = await response.json();
+                            if (!Array.isArray(result)) throw new Error('استجابة قائمة الطابعات غير صالحة');
+                            printers = result;
+                            lastError = null;
+                            break;
+                        } catch (error) {
+                            lastError = error;
+                        } finally {
+                            clearTimeout(timeoutId);
+                        }
+                    }
+
+                    if (lastError) throw lastError;
                 }
 
+                if (!Array.isArray(printers)) throw new Error('استجابة قائمة الطابعات غير صالحة');
                 _printersCache = printers;   // حفظ في cache
                 renderPrinters(printers);
 
             } catch (err) {
-                refreshBtn.classList.remove('spinning');
-                // لو عندنا cache قديم — اعرضه بدلاً من رسالة الخطأ
                 if (_printersCache && _printersCache.length > 0) {
                     renderPrinters(_printersCache);
-                    return;
+                } else {
+                    badge.style.display = 'none';
+                    container.innerHTML = `
+                        <div class="no-printers-msg">
+                            <span class="big-icon">⚠️</span>
+                            تعذّر جلب قائمة الطابعات.<br>
+                            <small style="color:#64748b;">تأكد من تشغيل خادم النظام، ثم اضغط «تحديث القائمة»</small>
+                        </div>`;
                 }
-                container.innerHTML = `
-                    <div class="no-printers-msg">
-                        <span class="big-icon">⚠️</span>
-                        تعذّر جلب قائمة الطابعات.<br>
-                        <small style="color:#64748b;">اضغط "تحديث القائمة" للمحاولة مرة أخرى</small>
-                    </div>`;
-                console.warn('Printer fetch error:', err.message);
+                console.warn('Printer fetch error:', err);
+            } finally {
+                refreshBtn.classList.remove('spinning');
             }
         }
 
-    function renderPrinters(printers) {
-    const container  = document.getElementById('printersGridContainer');
-    const badge      = document.getElementById('printerCountBadge');
-    const countNum   = document.getElementById('printerCountNum');
-    const refreshBtn = document.getElementById('refreshPrintersBtn');
-    refreshBtn.classList.remove('spinning');
+        function renderPrinters(printers) {
+            const container = document.getElementById('printersGridContainer');
+            const badge = document.getElementById('printerCountBadge');
+            const countNum = document.getElementById('printerCountNum');
+            const refreshBtn = document.getElementById('refreshPrintersBtn');
+            if (!container || !badge || !countNum || !refreshBtn) return;
 
-    // 👈 تصفية الطابعات واستبعاد طابعات الويندوز الوهمية (Fax, PDF, XPS, إلخ)
-    const filteredPrinters = (printers || []).filter(p => {
-        const name = (p.name || p).toLowerCase();
-        return !name.includes('fax') && 
-               !name.includes('pdf') && 
-               !name.includes('onenote') && 
-               !name.includes('xps') &&
-               !name.includes('document writer');
-    });
+            const virtualPrinterTerms = ['fax', 'pdf', 'onenote', 'xps', 'document writer'];
+            _discoveredPrinters = (Array.isArray(printers) ? printers : []).filter(printer => {
+                const name = String(printer.name || printer).toLowerCase();
+                return !virtualPrinterTerms.some(term => name.includes(term));
+            });
 
-    if (!filteredPrinters || filteredPrinters.length === 0) {
-        container.innerHTML = `
-            <div class="no-printers-msg">
-                <span class="big-icon">🚫</span>
-                لم يتم العثور على أي طابعة حقيقية مثبتة على هذا الجهاز.
-            </div>`;
-        badge.style.display = 'none';
-        return;
-    }
+            if (_discoveredPrinters.length === 0) {
+                badge.style.display = 'none';
+                container.innerHTML = `
+                    <div class="no-printers-msg">
+                        <span class="big-icon">🚫</span>
+                        لم يتم العثور على طابعات فعلية مثبتة على هذا الجهاز.
+                    </div>`;
+                return;
+            }
 
-    countNum.textContent = filteredPrinters.length;
-    badge.style.display  = 'inline-flex';
-    _discoveredPrinters  = filteredPrinters;
+            countNum.textContent = _discoveredPrinters.length;
+            badge.style.display = 'inline-flex';
+            const grid = document.createElement('div');
+            grid.className = 'printers-grid';
 
-    const grid = document.createElement('div');
-    grid.className = 'printers-grid';
+            _discoveredPrinters.forEach(printer => {
+                const name = printer.name || printer;
+                const card = document.createElement('div');
+                card.className = 'printer-card';
+                const statusDot = document.createElement('div');
+                statusDot.className = 'printer-status-dot';
+                const icon = document.createElement('div');
+                icon.className = 'printer-card-icon';
+                icon.textContent = '🖨️';
+                const nameElement = document.createElement('div');
+                nameElement.className = 'printer-card-name';
+                nameElement.textContent = name;
+                const actions = document.createElement('div');
+                actions.className = 'printer-card-actions';
 
-    filteredPrinters.forEach((p) => {
-        const name = p.name || p;
-        const card = document.createElement('div');
-        card.className = 'printer-card';
-        card.innerHTML = `
-            <div class="printer-status-dot"></div>
-            <div class="printer-card-icon">🖨️</div>
-            <div class="printer-card-name">${name}</div>
-            <div class="printer-card-actions">
-                <button class="assign-btn assign-cashier" onclick="assignPrinter('cashier','${name.replace(/'/g, "\\'")}')">📋 كاشير</button>
-                <button class="assign-btn assign-kitchen" onclick="assignPrinter('kitchen','${name.replace(/'/g, "\\'")}')">🍳 مطبخ</button>
-            </div>`;
-        grid.appendChild(card);
-    });
+                const cashierButton = document.createElement('button');
+                cashierButton.className = 'assign-btn assign-cashier';
+                cashierButton.textContent = '📋 كاشير';
+                cashierButton.addEventListener('click', () => assignPrinter('cashier', name));
 
-    container.innerHTML = '';
-    container.appendChild(grid);
-}
+                const kitchenButton = document.createElement('button');
+                kitchenButton.className = 'assign-btn assign-kitchen';
+                kitchenButton.textContent = '🍳 مطبخ';
+                kitchenButton.addEventListener('click', () => assignPrinter('kitchen', name));
+
+                actions.append(cashierButton, kitchenButton);
+                card.append(statusDot, icon, nameElement, actions);
+                grid.appendChild(card);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(grid);
+        }
         /* ============================================================
            نظام مواقع الطباعة الديناميكي
         ============================================================ */
@@ -1417,14 +1444,34 @@
         let _printerLocations = [];
         // الطابعات المكتشفة (cached)
         let _discoveredPrinters = [];
+
+        function isPdfPrinterName(name) {
+            return /pdf|save as pdf|print to pdf/i.test(String(name || '').trim());
+        }
+
+        function removePdfPrinterLocations(locations) {
+            return (Array.isArray(locations) ? locations : []).filter(loc =>
+                loc && !isPdfPrinterName(loc.printer) && !isPdfPrinterName(loc.alias)
+            );
+        }
         // معرّف الصف الذي يُعدَّل (null = إضافة جديدة)
         let _editingLocationId = null;
 
         /* ---- تحميل/حفظ ---- */
         async function loadLocations() {
             try {
-                _printerLocations = JSON.parse(localStorage.getItem('printerLocations') || '[]');
+                _printerLocations = removePdfPrinterLocations(JSON.parse(localStorage.getItem('printerLocations') || '[]'));
             } catch { _printerLocations = []; }
+
+            if (isPdfPrinterName(localStorage.getItem('cashierPrinterName'))) {
+                localStorage.removeItem('cashierPrinterName');
+                localStorage.removeItem('cashierPrinterAlias');
+            }
+            if (isPdfPrinterName(localStorage.getItem('kitchenPrinterName'))) {
+                localStorage.removeItem('kitchenPrinterName');
+                localStorage.removeItem('kitchenPrinterAlias');
+            }
+            localStorage.setItem('printerLocations', JSON.stringify(_printerLocations));
 
             // عرض محلي فوري أولاً لضمان سرعة الاستجابة عدم التأخير
             renderLocationsList();
@@ -1434,14 +1481,9 @@
                     const res = await DB.request('/settings/printerLocations');
                     if (res && res.value) {
                         const serverLocs = JSON.parse(res.value);
-                        if (Array.isArray(serverLocs) && serverLocs.length > 0) {
-                            _printerLocations = serverLocs;
+                        if (Array.isArray(serverLocs)) {
+                            _printerLocations = removePdfPrinterLocations(serverLocs);
                             localStorage.setItem('printerLocations', JSON.stringify(_printerLocations));
-                            renderLocationsList();
-                        } else if (Array.isArray(serverLocs) && serverLocs.length === 0) {
-                            // السيرفر محدّث بقائمة فاضية — احترمها
-                            _printerLocations = [];
-                            localStorage.setItem('printerLocations', '[]');
                             renderLocationsList();
                         }
                     }
@@ -1452,6 +1494,9 @@
         }
 
       async function saveLocations() {
+            // منع حفظ أي طابعة PDF وإزالة المواقع القديمة نهائياً
+            _printerLocations = removePdfPrinterLocations(_printerLocations);
+
             // حفظ محلياً فوراً
             localStorage.setItem('printerLocations', JSON.stringify(_printerLocations));
             
@@ -1663,6 +1708,9 @@
             if (!printer) {
                 prtErr.textContent = '⚠️ يرجى اختيار طابعة.';
                 hasErr = true;
+            } else if (printer.toLowerCase().includes('pdf')) {
+                prtErr.textContent = '⚠️ طابعات PDF غير مدعومة. يرجى اختيار طابعة فعلية.';
+                hasErr = true;
             }
             if (!_selectedInvoiceType) {
                 typeErr.textContent = '⚠️ يرجى اختيار نوع الفاتورة (كاش أو مطبخ).';
@@ -1766,11 +1814,11 @@
                 const oldKitchenName  = localStorage.getItem('kitchenPrinterName');
                 const oldKitchenAlias = localStorage.getItem('kitchenPrinterAlias') || 'مطبخ';
                 let migrated = false;
-                if (oldCashierName && oldCashierName !== 'foul' && !_printerLocations.some(l => l.printer === oldCashierName)) {
+                if (oldCashierName && oldCashierName !== 'foul' && !isPdfPrinterName(oldCashierName) && !_printerLocations.some(l => l.printer === oldCashierName)) {
                     _printerLocations.push({ id: 'loc_cash', alias: oldCashierAlias, printer: oldCashierName, invoiceType: 'cash' });
                     migrated = true;
                 }
-                if (oldKitchenName && oldKitchenName !== 'foul1' && !_printerLocations.some(l => l.printer === oldKitchenName)) {
+                if (oldKitchenName && oldKitchenName !== 'foul1' && !isPdfPrinterName(oldKitchenName) && !_printerLocations.some(l => l.printer === oldKitchenName)) {
                     _printerLocations.push({ id: 'loc_kitchen', alias: oldKitchenAlias, printer: oldKitchenName, invoiceType: 'kitchen' });
                     migrated = true;
                 }

@@ -1,8 +1,8 @@
 {
   "id": "./login.html",
-  "name": "نظام كاشيرك المتطور",
-  "short_name": "نظام كاشيرك",
-  "description": "نظام إدارة المطعم ونقاط البيع",
+  "name": "نظام إدارة الصيدلية",
+  "short_name": "الصيدلية",
+  "description": "نظام مبيعات ومخزون الأدوية وإدارة الصيدلية",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./login.html",

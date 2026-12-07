@@ -1,0 +1,565 @@
+/* ========================================================
+   نظام القائمة الجانبية السريعة للتنقل (Navigation Drawer)
+   ======================================================== */
+
+:root {
+    --nav-drawer-width: 130px;
+    --nav-drawer-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(30, 41, 59, 0.98) 100%);
+    --nav-drawer-border: rgba(255, 255, 255, 0.12);
+    --nav-drawer-accent: #38bdf8;
+    --nav-drawer-text: #f8fafc;
+    --nav-drawer-item-bg: rgba(255, 255, 255, 0.05);
+    --nav-drawer-item-border: rgba(255, 255, 255, 0.08);
+}
+
+/* خلفية التعتيم عند فتح القائمة */
+.nav-drawer-backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: 99997 !important;
+    opacity: 0;
+    pointer-events: none;
+    margin-left: 10px !important;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-drawer-backdrop.active {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* هيكل القائمة الجانبية (150 بكسل بطول الشاشة) */
+.nav-drawer-container {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100% !important;
+    width: var(--nav-drawer-width) !important;
+    min-width: var(--nav-drawer-width) !important;
+    max-width: var(--nav-drawer-width) !important;
+    background: var(--nav-drawer-bg) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    z-index: 99998 !important;
+    box-sizing: border-box !important;
+    
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.7) !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    font-family: 'Cairo', sans-serif !important;
+    direction: rtl !important;
+    color: var(--nav-drawer-text) !important;
+    user-select: none !important;
+}
+
+/* في شاشة Index1: القائمة من على الشمال */
+.nav-drawer-left {
+    left: 0 !important;
+    right: auto !important;
+    border-right: 1px solid var(--nav-drawer-border) !important;
+    transform: translateX(-100%) !important;
+}
+
+.nav-drawer-left.open {
+    transform: translateX(0) !important;
+}
+
+/* في باقي شاشات السيستم: القائمة من على اليمين وتكون مفتوحة وثابتة دائماً */
+.nav-drawer-right {
+    right: 0 !important;
+    left: auto !important;
+    border-left: 1px solid var(--nav-drawer-border) !important;
+    transform: translateX(0) !important; /* تعديلها من 100% إلى 0 لتظل مفتوحة وثابتة */
+}
+.nav-drawer-right.open {
+    transform: translateX(0) !important;
+}
+
+/* ترويسة القائمة */
+.nav-drawer-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 10px !important;
+    border-bottom: 1px solid var(--nav-drawer-border) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    min-height: 48px !important;
+    box-sizing: border-box !important;
+}
+
+.nav-drawer-title {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: var(--nav-drawer-accent) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.nav-drawer-close {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-size: 16px !important;
+    transition: all 0.2s ease !important;
+}
+
+.nav-drawer-close:hover {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    transform: scale(1.1) !important;
+}
+
+/* محتوى الأزرار قابل للتمرير */
+.nav-drawer-body {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+     padding: 8px 6px 20px 6px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+}
+
+/* شريط تمرير أنيق */
+.nav-drawer-body::-webkit-scrollbar {
+    width: 4px !important;
+}
+
+.nav-drawer-body::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+.nav-drawer-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border-radius: 4px !important;
+}
+
+.nav-drawer-body::-webkit-scrollbar-thumb:hover {
+    background: var(--nav-drawer-accent) !important;
+}
+
+/* تصميم زر التنقل داخل الكارت */
+.nav-drawer-item {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: var(--nav-drawer-item-bg) !important;
+    border: 1px solid var(--nav-drawer-item-border) !important;
+    border-radius: 10px !important;
+    padding: 7px 5px !important;
+    cursor: pointer !important;
+    color: #f1f5f9 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    text-decoration: none !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative !important;
+    outline: none !important;
+    text-align: center !important;
+}
+
+.nav-drawer-item:hover {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.25)) !important;
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25) !important;
+}
+
+.nav-drawer-item:active {
+    transform: translateY(0) scale(0.98) !important;
+}
+
+/* الأيقونة داخل الزر */
+.nav-drawer-item i {
+    font-size: 1.15rem !important;
+    color: var(--nav-drawer-accent) !important;
+    transition: transform 0.2s ease, color 0.2s ease !important;
+}
+
+.nav-drawer-item:hover i {
+    transform: scale(1.15) !important;
+    color: #ffffff !important;
+}
+
+/* النص داخل الزر */
+.nav-drawer-item span {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #e2e8f0 !important;
+    line-height: 1.25 !important;
+    display: block !important;
+    word-break: break-word !important;
+}
+
+/* تمييز الشاشة الحالية النشطة */
+.nav-drawer-item.active {
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4) !important;
+}
+
+.nav-drawer-item.active i {
+    color: #ffffff !important;
+}
+
+.nav-drawer-item.active span {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+/* تصميم مميز لزر "مزيد" (شاشة الإدارة) */
+.nav-drawer-item.item-more {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.25)) !important;
+    border-color: rgba(245, 158, 11, 0.4) !important;
+}
+
+.nav-drawer-item.item-more i {
+    color: #fbbf24 !important;
+}
+
+.nav-drawer-item.item-more span {
+    color: #fef08a !important;
+    font-weight: 800 !important;
+}
+
+.nav-drawer-item.item-more:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    border-color: #fde047 !important;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4) !important;
+}
+
+.nav-drawer-item.item-more:hover i,
+.nav-drawer-item.item-more:hover span {
+    color: #ffffff !important;
+}
+
+/* تصميم مميز لزر "تسجيل خروج" */
+.nav-drawer-item.item-moree {
+    background: linear-gradient(135deg, rgb(185, 28, 28), rgb(220, 38, 38)) !important; /* تدرج أحمر احترافي */
+    border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+.nav-drawer-item.item-moree i {
+    color: #ffffff !important;
+}
+
+.nav-drawer-item.item-moree span {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+.nav-drawer-item.item-moree:hover {
+    background: linear-gradient(135deg, rgb(127, 29, 29), rgb(153, 27, 27)) !important; /* درجة أغمق عند المرور */
+    border-color: #f87171 !important;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4) !important;
+}
+
+.nav-drawer-item.item-moree:hover i,
+.nav-drawer-item.item-moree:hover span {
+    color: #ffffff !important;
+}/* خلفية معتمة تغطي الشاشة بالكامل وتتوسطها النافذة */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.custom-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* صندوق النافذة في منتصف الشاشة */
+.custom-modal-box {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 580px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    transform: scale(0.8);
+    transition: transform 0.3s ease;
+}
+
+.custom-modal-overlay.active .custom-modal-box {
+    transform: scale(1);
+}
+
+/* أيقونة النافذة */
+.custom-modal-box .modal-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    margin: 0 auto 15px;
+}
+
+.custom-modal-box h3 {
+    margin: 0 0 10px;
+    color: #1f2937;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.custom-modal-box p {
+    color: #000000;
+    font-size: 17px;
+    margin: 0 0 25px;
+    line-height: 1.5;
+}
+
+/* الأزرار داخل النافذة */
+.custom-modal-box .modal-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.custom-modal-box .modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.custom-modal-box .btn-confirm {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.custom-modal-box .btn-confirm:hover {
+    background: #b91c1c;
+}
+
+.custom-modal-box .btn-cancel {
+    background: #3d3e41;
+    color: #ffffff;
+}
+
+.custom-modal-box .btn-cancel:hover {
+    background: #020202;
+}
+
+/* ========================================================
+   أزرار الفتح بالثلاث شرط (Hamburger Button)
+   ======================================================== */
+
+/* زر الـ 3 شرط داخل شاشة Index1 (مكان زر الآلة الحاسبة) */
+.btn-left-btn.btn-nav-trigger {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    color: var(--nav-drawer-accent) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-size: 1.4rem !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-left-btn.btn-nav-trigger:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border-color: #38bdf8 !important;
+    transform: scale(1.05) !important;
+    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4) !important;
+}
+
+/* زر الـ 3 شرط العائم في باقي شاشات السيستم على اليمين */
+.nav-drawer-floating-btn {
+    position: fixed !important;
+    top: 18px !important;
+    right: 18px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
+    color: var(--nav-drawer-accent) !important;
+    font-size: 1.3rem !important;
+    cursor: pointer !important;
+    z-index: 999999 !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    outline: none !important;
+    user-select: none !important;
+}
+
+.nav-drawer-floating-btn:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    transform: scale(1.08) !important;
+    box-shadow: 0 6px 25px rgba(2, 132, 199, 0.5) !important;
+    border-color: #38bdf8 !important;
+}
+
+.nav-drawer-floating-btn:active {
+    transform: scale(0.95) !important;
+}
+
+
+/* ========================================================
+   تنسيق الشاشات بجانب القائمة الجانبية (لكل الشاشات ما عدا شاشة البيع)
+   بحيث تظل القائمة على اليمين والشاشة بالكامل بجانبها على اليسار
+   بدون أن يختفي أو ينحجب أي زر أو كارت أو محتوى
+   ======================================================== */
+
+body.has-nav-drawer-layout,
+body:has(#navDrawerContainer.nav-drawer-right.open):not(.is-sales-screen) {
+    margin-right: var(--nav-drawer-width, 150px) !important;
+    width: calc(100% - var(--nav-drawer-width, 150px)) !important;
+    max-width: calc(100% - var(--nav-drawer-width, 150px)) !important;
+    box-sizing: border-box !important;
+    transition: margin-right 0.25s ease, width 0.25s ease !important;
+}
+
+/* شريط الحالة السفلي في الصفحة الرئيسية وغيرها */
+body.has-nav-drawer-layout .footer-status-bar,
+body:has(#navDrawerContainer.nav-drawer-right.open):not(.is-sales-screen) .footer-status-bar {
+    right: var(--nav-drawer-width, 150px) !important;
+    width: calc(100% - var(--nav-drawer-width, 150px)) !important;
+}
+
+/* استثناء شاشة البيع (Index1): تظل بدون أي إزاحة للـ body */
+body.is-sales-screen {
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+body.is-sales-screen .btn-oll,
+body:has(#navDrawerContainer.nav-drawer-right.open).is-sales-screen .btn-oll {
+    width: calc(100% - var(--nav-drawer-width, 150px)) !important;
+    margin-right: var(--nav-drawer-width, 150px) !important;
+}
+
+body.is-sales-screen .nav-drawer-floating-btn {
+    display: none !important;
+}
+
+/* ضمان ظهور النوافذ المنبثقة فوق القائمة الجانبية دائماً */
+.modal, .overlay, #confirmOverlay, #passwordModal {
+    z-index: 1000000 !important;
+}
+
+/* ========================================================
+   إصلاح القائمة الجانبية على الموبايل والأجهزة اللوحية
+   على الموبايل: لا إزاحة للـ body، الدراور بيتعرض فوق الشاشة
+   ======================================================== */
+@media screen and (max-width: 768px) {
+    body.is-sales-screen .btn-oll,
+    body:has(#navDrawerContainer.nav-drawer-right.open).is-sales-screen .btn-oll {
+        width: 100vw !important;
+        margin-right: 0 !important;
+    }
+
+    body.has-nav-drawer-layout,
+    body:has(#navDrawerContainer.nav-drawer-right.open):not(.is-sales-screen) {
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    body.has-nav-drawer-layout .footer-status-bar,
+    body:has(#navDrawerContainer.nav-drawer-right.open):not(.is-sales-screen) .footer-status-bar {
+        right: 0 !important;
+        width: 100% !important;
+    }
+
+    /* على الموبايل: زر الـ 3 شرط يكون أصغر */
+    .nav-drawer-floating-btn {
+        display: flex !important;
+        top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+        right: 10px !important;
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 1.1rem !important;
+        z-index: 1000001 !important;
+    }
+
+    /* قائمة الشاشات تفتح عند الطلب حتى لا تحجب مساحة البيع على الهاتف */
+    .nav-drawer-container.nav-drawer-right {
+        width: min(270px, 82vw) !important;
+        min-width: min(270px, 82vw) !important;
+        max-width: min(270px, 82vw) !important;
+        transform: translateX(100%) !important;
+    }
+
+    .nav-drawer-container.nav-drawer-right.open {
+        transform: translateX(0) !important;
+    }
+
+    .nav-drawer-item span {
+        font-size: 12px !important;
+    }
+
+    .nav-drawer-item i {
+        font-size: 1.15rem !important;
+    }
+
+    body.is-sales-screen .nav-drawer-floating-btn {
+        display: flex !important;
+        position: fixed !important;
+        top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+        right: 10px !important;
+        left: auto !important;
+        z-index: 1000001 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 1px solid rgba(255,255,255,.2) !important;
+        border-radius: 12px !important;
+        background: #2563eb !important;
+        color: #fff !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,.35) !important;
+    }
+}
+
+@media screen and (max-width: 900px) and (orientation: landscape) {
+    .nav-drawer-floating-btn {
+        display: flex !important;
+    }
+}

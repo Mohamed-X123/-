@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشتريات الصيدلية والموردون</title>
+    <script src="api.js"></script>
+    <script src="add.js"></script>
+    <script src="protection.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="permissions.js"></script>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <style>
+        @import url('lib/google-fonts/cairo.css');
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --indigo-grad: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            --card-inner-bg: rgba(0, 0, 0, 0.2);
+        }
+
+        /* دعم الوضع النهاري والليلـي مثل باقي الشاشات وشاشة الأندكس */
+        body.theme-light3d2025 {
+            --dark-bg: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-inner-bg: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .logo-area h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body.theme-light3d2025 .logo-area h1 {
+            background: linear-gradient(135deg, #0f172a 0%, #475569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle-btn {
+            background: var(--indigo-grad);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none   ;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.2);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        body.theme-light3d2025 .search-input {
+            background: #fff;
+            color: #0f172a;
+        }
+
+        /* شريط أدوات التقرير العام الخارجي */
+        .report-bar {
+            background: var(--card-bg);
+            padding: 15px 25px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .report-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .date-picker {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+            color: inherit;
+            font-size: 0.95rem;
+            font-weight: bold;
+            outline: none;
+        }
+
+        body.theme-light3d2025 .date-picker {
+            background: #fff;
+            color: #0f172a;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+        }
+
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            height: fit-content;
+        }
+        
+        .products-panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: 0.2s;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .category-item:hover, .category-item.active {
+            background: var(--indigo-grad);
+            color: white;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-card {
+            background: var(--card-inner-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .stock-badge {
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .badge-normal { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-low { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .badge-empty { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+        .variant-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.05);
+            font-size: 0.85rem;
+        }
+
+        body.theme-light3d2025 .variant-row {
+            border-bottom-color: rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            color: white;
+        }
+
+        /* نافذة التنبيهات */
+        div[style*="position: fixed"] div,
+        div[style*="position: fixed"] *,
+        div[style*="position: absolute"] div,
+        div[style*="position: absolute"] *,
+        [class*="alert"], 
+        [class*="alert"] *, 
+        [id*="alert"],
+        [id*="alert"] * {
+             border-radius: 20px !important; 
+             background: var(--container-bg) !important;
+             color: var(--card-shadow , #fff) !important;
+        }
+
+        [class*="alert"] h2, [id*="alert"] h2, div[style*="position: fixed"] h2 {
+            font-size: 1.1rem !important;
+            margin-bottom: 8px !important;
+        }
+
+        [class*="alert"] p, [id*="alert"] p, div[style*="position: fixed"] p, div[style*="position: fixed"] span {
+            font-size: 0.9rem !important;
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-primary { background: var(--primary); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); color: black; }
+        .btn-global-report { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: black; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+            background: #1e293b;
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            border-radius: 20px;
+            width: 420px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+        }
+
+        body.theme-light3d2025 .modal-content {
+            background: white;
+            color: #0f172a;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        body.theme-light3d2025 .modal-input {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            width: 55px;
+            height: 55px;
+            background: var(--indigo-grad);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+            z-index: 999;
+        }
+
+        .preview-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        body.theme-light3d2025 .preview-box {
+            background: #f8fafc;
+        }
+
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            background: var(--card-inner-bg);
+            border-radius: 16px;
+            border: 1px dashed var(--glass-border);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <h1>إدارة التوريدات والمخزون الذكي</h1>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle-btn" onclick="toggleTheme()">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                    <span id="themeBtnText">الوضع النهاري</span>
+                </button>
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="ابحث عن صنف بالمخزن..." oninput="searchProducts()">
+                </div>
+            </div>
+        </header>
+
+        <div class="report-bar">
+            <div class="report-controls">
+                <label style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);"><i class="fa-solid fa-calendar-days"></i> تاريخ التقرير:</label>
+                <input type="date" id="reportDate" class="date-picker">
+            </div>
+            <div class="report-controls">
+                <label style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);"><i class="fa-solid fa-print"></i> طابعة التوريدات:</label>
+                <select id="procurementPrinterSelect" class="date-picker" style="cursor: pointer; min-width: 170px;" onchange="saveProcurementPrinter(this.value)">
+                    <option value="">جاري تحميل الطابعات...</option>
+                </select>
+            </div>
+            <button class="btn btn-global-report" data-print-route="printDailyProcurementReport" onclick="printDailyProcurementReport()">
+                <i class="fa-solid fa-print"></i> طباعة تقرير التوريدات الشامل (صامت)
+            </button>
+        </div>
+        <div class="grid-layout">
+             <div class="sidebar">
+                <h3 style="margin-bottom:15px; font-size:1.1rem;">الأقسام والفئات</h3> 
+                 <div id="categoriesList"></div>
+            </div>
+
+            <div class="products-panel">
+                <h2 id="panelTitle" style="font-size:1.3rem;">الأصناف المخزنية</h2>
+                <div class="products-grid" id="productsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="supplyModal" class="modal">
+        <div class="modal-content">
+            <h3 id="supplyModalTitle" style="color:var(--text-main); margin-bottom:15px; font-weight:800; text-align:center;">إرسال توريد صنف</h3>
+            
+            <input type="hidden" id="hiddenHasVariants" value="false">
+            <input type="hidden" id="hiddenVariantIdx" value="0">
+            <input type="hidden" id="hiddenItemName" value="">
+
+            <div style="display:flex; flex-direction:column; gap:12px; text-align:right; margin-bottom:15px;">
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">اسم المورد:</label>
+                    <input type="text" id="supplySupplierName" class="modal-input" autocomplete="organization" placeholder="اسم المورد">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">رقم فاتورة المورد:</label>
+                    <input type="text" id="supplyInvoiceNumber" class="modal-input" autocomplete="off" placeholder="اختياري">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">الكمية الموردة الحالية:</label>
+                    <input type="number" id="supplyQty" class="modal-input" placeholder="0" oninput="calculateLiveTotal()">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">رقم التشغيلة:</label>
+                    <input type="text" id="supplyBatchNumber" class="modal-input" autocomplete="off" placeholder="رقم التشغيلة">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">تاريخ انتهاء الصلاحية:</label>
+                    <input type="date" id="supplyExpiryDate" class="modal-input" onchange="updateSuggestedAlertDate()">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">تاريخ بدء التنبيه بقرب الانتهاء:</label>
+                    <input type="date" id="supplyAlertDate" class="modal-input" oninput="this.dataset.userEdited='true'">
+                    <small style="color:var(--text-muted);">يُقترح تلقائيًا حسب مدة التنبيه المحددة في شاشة المخزون، ويمكن تعديله.</small>
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:3px;">سعر تكلفة الشراء الحالية (ج.م):</label>
+                    <input type="number" id="supplyCost" class="modal-input" placeholder="0.00" step="0.01" oninput="calculateLiveTotal()">
+                </div>
+                
+                <div>
+                    <label style="font-size:0.85rem; color:var(--text-warning); display:block; margin-bottom:3px;">سعر البيع الجديد للكاشير (ج.م):</label>
+                    <input type="number" id="supplyPrice" class="modal-input" placeholder="اكتب السعر الجديد ليحدث فوراً" step="0.01">
+                </div>
+
+                
+            </div>
+
+            <div class="preview-box">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                    <span>الحساب التلقائي الحالي:</span>
+                    <span id="liveMathText" style="font-weight:700; color:var(--text-muted)">0 × 0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; border-top:1px dashed var(--glass-border); padding-top:5px; font-weight:800;">
+                    <span style="color:var(--text-main)">إجمالي حركة التوريد:</span>
+                    <span id="liveTotalText" style="color:var(--success)">0.00 ج.م</span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-top:15px;">
+                <button class="btn btn-success" style="justify-content:center; font-weight: bold;" onclick="confirmSupplyOnly()">
+                    <i class="fa-solid fa-circle-check"></i> تأكيد وحفظ التوريد للمخزن
+                </button>
+                <button class="btn btn-danger" style="justify-content:center;" onclick="closeModal('supplyModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProductModal" class="modal">
+        <div class="modal-content" style="width: 450px;">
+            <h3 style="color:var(--text-main); margin-bottom:15px; font-weight:800; text-align:center;">تعديل السعر والمخزون المباشر</h3>
+            <div style="display:flex; flex-direction:column; gap:12px; text-align:right; margin-bottom:20px;" id="editModalBody"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button class="btn btn-primary" style="justify-content:center;" onclick="confirmProductEdit()">حفظ التعديلات</button>
+                <button class="btn btn-danger" style="justify-content:center;" onclick="closeModal('editProductModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+ 
+    <script>
+        let products = [];
+        let currentEditingId = null;
+        let selectedCategory = null; // جعل الفئة المحددة null بشكل افتراضي لتكون مخفية عند الفتح
+
+        function isInventoryControlEnabled() {
+            return localStorage.getItem('inventoryControlEnabled') !== 'false';
+        }
+
+        function getExpiryWarningDays() {
+            const savedValue = localStorage.getItem('expiryWarningDays');
+            if (savedValue === null || savedValue.trim() === '') return 90;
+            const value = Number(savedValue);
+            return Number.isFinite(value) && value >= 0 ? value : 90;
+        }
+
+        function getSuggestedAlertDate(expiryDate) {
+            if (!expiryDate) return '';
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(expiryDate);
+            if (!match) return '';
+            const expiry = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            if (expiry.getFullYear() !== Number(match[1]) ||
+                expiry.getMonth() !== Number(match[2]) - 1 ||
+                expiry.getDate() !== Number(match[3])) return '';
+            expiry.setDate(expiry.getDate() - getExpiryWarningDays());
+            return `${expiry.getFullYear()}-${String(expiry.getMonth() + 1).padStart(2, '0')}-${String(expiry.getDate()).padStart(2, '0')}`;
+        }
+
+        function updateSuggestedAlertDate() {
+            const alertDateInput = document.getElementById('supplyAlertDate');
+            if (!alertDateInput.dataset.userEdited) {
+                alertDateInput.value = getSuggestedAlertDate(document.getElementById('supplyExpiryDate').value);
+            }
+        }
+
+        function getExpiryStatus(expiryDate) {
+            if (!expiryDate) return { state: 'missing', days: null };
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const expiry = new Date(`${expiryDate}T00:00:00`);
+            if (Number.isNaN(expiry.getTime())) return { state: 'invalid', days: null };
+            const days = Math.ceil((expiry.getTime() - today.getTime()) / 86400000);
+            if (days < 0) return { state: 'expired', days };
+            if (days <= getExpiryWarningDays()) return { state: 'warning', days };
+            return { state: 'valid', days };
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initTheme(); // تطبيق نظام الثيمات المعتمد
+            initProcurementPrinter();
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('reportDate').value = today;
+
+            const stored = localStorage.getItem('products');
+            if (stored) {
+                products = JSON.parse(stored);
+            }
+            renderCategories();
+            renderProducts(); // ستعرض الرسالة الإرشادية فقط لأن selectedCategory = null
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'products' || e.key === 'products_updated_signal') {
+                    const latest = localStorage.getItem('products');
+                    if(latest) products = JSON.parse(latest);
+                    renderProducts();
+                }
+            });
+        });
+
+        // ==========================================
+        // وظائف إدارة الثيم (النهاري/الليلي) وتناسق الألوان
+        // ==========================================
+        function initTheme() {
+            const currentTheme = localStorage.getItem('theme') || localStorage.getItem('theme3d');
+            if (currentTheme === 'light' || currentTheme === 'theme-light3d2025') {
+                document.body.classList.add('theme-light3d2025');
+                document.getElementById('themeBtnText').innerText = 'الوضع الليلي';
+            } else {
+                document.body.classList.remove('theme-light3d2025');
+                document.getElementById('themeBtnText').innerText = 'الوضع النهاري';
+            }
+        }
+        const ThemeManager = {
+    currentYear: new Date().getFullYear(),
+
+    themes: {
+        classic: {
+            name: "Classic",
+            vars: {
+                '--main-bg': 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+                '--container-bg': '#ffffff',
+                '--text-primary': '#333333',
+                '--text-secondary': '#666666',
+                '--accent-color': '#4a90e2',
+                '--btn-primary-bg': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                '--btn-primary-text': '#ffffff',
+                '--btn-success-bg': 'linear-gradient(135deg, #28a745 0%, #218838 100%)',
+                '--btn-danger-bg': 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)',
+                '--btn-info-bg': 'linear-gradient(135deg, #17a2b8 0%, #138496 100%)',
+                '--btn-warning-bg': 'linear-gradient(135deg, #ffc107 0%, #e0a800 100%)',
+                '--card-shadow': '0 10px 40px rgba(0, 0, 0, 0.1)',
+                '--border-radius': '15px',
+                '--input-bg': '#ffffff',
+                '--input-border': '#e0e0e0',
+                '--header-bg': '#ffffff',
+                '--header-text': '#667eea',
+                '--table-head-bg': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                '--table-row-hover': '#f5f5f5',
+                '--sidebar-bg': '#ffffff',
+                '--calculator-bg': '#ffffff',
+                '--numpad-btn-bg': '#f0f2f5',
+                '--numpad-btn-text': '#333333'
+            }
+        },
+        ultra3d2025: {
+            name: "Ultra 3D Max (Dark)",
+            type: 'dark',
+            vars: {
+                // 3D Max Inspired Theme - High Depth, Metallic/Plastic Feel
+                '--main-bg': '#1a1a1c',
+                '--container-bg': '#2d2d30',
+                '--text-primary': '#ffffff',
+                '--text-secondary': '#b0b0b0',
+                '--accent-color': '#00bcd4',
+                '--btn-primary-bg': 'linear-gradient(135deg, #3a3a3c 0%, #1a1a1c 100%)',
+                '--btn-primary-text': '#00bcd4',
+                '--btn-success-bg': 'linear-gradient(135deg, #28a745 0%, #1e7e34 100%)',
+                '--btn-danger-bg': 'linear-gradient(135deg, #dc3545 0%, #a71d2a 100%)',
+                '--btn-info-bg': 'linear-gradient(135deg, #17a2b8 0%, #117a8b 100%)',
+                '--btn-warning-bg': 'linear-gradient(135deg, #ffc107 0%, #d39e00 100%)',
+                '--card-shadow': '10px 10px 20px #0e0e0f, -10px -10px 20px #222225',
+                '--border-radius': '12px',
+                '--input-bg': '#222224',
+                '--input-border': '#3a3a3c',
+                '--header-bg': '#1a1a1c',
+                '--header-text': '#00bcd4',
+                '--table-head-bg': '#3a3a3c',
+                '--table-row-hover': '#38383a',
+                '--sidebar-bg': '#1a1a1c',
+                '--calculator-bg': '#252526',
+                '--numpad-btn-bg': '#333333',
+                '--numpad-btn-text': '#ffffff'
+            }
+        },
+        light3d2025: {
+            name: "Ultra 3D Max (Light)",
+            type: 'light',
+            vars: {
+                '--main-bg': '#f0f2f5',
+                '--container-bg': '#ffffff',
+                '--text-primary': '#1a1a1a',
+                '--text-secondary': '#666666',
+                '--accent-color': '#007bff',
+                '--btn-primary-bg': 'linear-gradient(135deg, #007bff 0%, #0056b3 100%)',
+                '--btn-primary-text': '#ffffff',
+                '--btn-success-bg': 'linear-gradient(135deg, #28a745 0%, #218838 100%)',
+                '--btn-danger-bg': 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)',
+                '--btn-info-bg': 'linear-gradient(135deg, #17a2b8 0%, #138496 100%)',
+                '--btn-warning-bg': 'linear-gradient(135deg, #ffc107 0%, #e0a800 100%)',
+                '--card-shadow': '0 8px 30px rgba(0,0,0,0.08)',
+                '--border-radius': '12px',
+                '--input-bg': '#ffffff',
+                '--input-border': '#dee2e6',
+                '--header-bg': '#ffffff',
+                '--header-text': '#007bff',
+                '--table-head-bg': '#4a5568',
+                '--table-row-hover': '#d1d9e6',
+                '--sidebar-bg': '#e6eaf0',
+                '--calculator-bg': '#e6eaf0',
+                '--numpad-btn-bg': '#e6eaf0',
+                '--numpad-btn-text': '#2d3748'
+            }
+        }
+    },
+
+    init: function () {
+        console.log("🚀 Theme Engine Initialized. Year: " + this.currentYear);
+        this.loadPreference();
+    },
+
+    loadPreference: function () {
+        // 1. Check LocalStorage
+        const savedTheme = localStorage.getItem('selectedTheme');
+        if (savedTheme && this.themes[savedTheme]) {
+            console.log("💾 Loading Saved Theme:", savedTheme);
+            this.applyTheme(this.themes[savedTheme], savedTheme);
+            return;
+        }
+
+        // 2. Fallback to Auto
+        this.applyAutoTheme();
+    },
+
+    applyAutoTheme: function () {
+        let selectedThemeKey = 'classic';
+
+        // Auto-Upgrade Logic
+        if (this.currentYear >= 2025) {
+            selectedThemeKey = 'ultra3d2025'; // Switch to 3D Dark by default
+            console.log("🧊 Applying Ultra 3D Max Theme (Auto)");
+        }
+
+        this.applyTheme(this.themes[selectedThemeKey], selectedThemeKey);
+    },
+
+    applyTheme: function (theme, themeKey) {
+        const root = document.documentElement;
+
+        // Remove old theme classes
+        document.body.classList.remove('theme-classic', 'theme-modern2025', 'theme-ultra-3d-max', 'theme-light-3d-max', 'theme-ultra3d2025', 'theme-light3d2025');
+
+        // Apply new theme class
+        const safeClassName = `theme-${themeKey}`;
+        document.body.classList.add(safeClassName);
+
+        // Apply Variables
+        Object.entries(theme.vars).forEach(([key, value]) => {
+            root.style.setProperty(key, value);
+        });
+
+        // Dynamic Global Overrides for 100% theme coverage
+        const styleId = 'theme-dynamic-overrides';
+        let styleTag = document.getElementById(styleId);
+        if (!styleTag) {
+            styleTag = document.createElement('style');
+            styleTag.id = styleId;
+            document.head.appendChild(styleTag);
+        }
+
+        // Inject styles that force variables on common UI elements
+        styleTag.textContent = `
+            body { 
+                background: var(--main-bg) !important; 
+                color: var(--text-primary) !important; 
+            }
+            .container, .card, .modal-content, .modal-contentt, .product-container, .btn-center, .btn-centerr, .btn-right-labelll, .btn-right-labellll { 
+                background: var(--container-bg) !important; 
+                color: var(--text-primary) !important; 
+            }
+            input, select, textarea, .form-grouppp input { 
+                background: var(--input-bg) !important; 
+                color: var(--text-primary) !important; 
+                border-color: var(--input-border) !important; 
+            }
+            .btn-primary, .action-btn.enter-btn, .btn-center-cen, .btn-save, .btn-bottom, .btn-footer-save { 
+                background: var(--btn-success-bg) !important; 
+                color: white !important; 
+            }
+            .btn-danger, .calc-btn.clear, .btn-footer, .btn-danger-btn { 
+                background: var(--btn-danger-bg) !important; 
+                color: white !important; 
+            }
+            .btn-botoom { 
+                background: var(--btn-warning-bg) !important; 
+                color: white !important; 
+            }
+            .numpad button, .calc-btn, .btn-left-btn, .btn-botoom-btnn, .btn-footerr { 
+                background: var(--btn-primary-bg) !important; 
+                color: white !important; 
+                border: 1px solid rgba(255,255,255,0.2) !important;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+                transition: transform 0.2s, box-shadow 0.2s !important;
+                border-radius: 12px !important;
+            }
+            button:disabled {
+                opacity: 0.4 !important;
+                filter: grayscale(1) !important;
+                cursor: not-allowed !important;
+                transform: none !important;
+                box-shadow: none !important;
+            }
+            .numpad button:hover, .calc-btn:hover, .btn-left-btn:hover, .btn-botoom-btnn:hover, .btn-footerr:hover, .btn-botoom:hover, .btn-footer:hover, .btn-footer-save:hover {
+                transform: translateY(-2px) !important;
+                box-shadow: 0 6px 12px rgba(0,0,0,0.15) !important;
+                filter: brightness(1.1) !important;
+            }
+            .label-botoom, .btn-left-btnn, .btn-footer-save, .cat-btn, .orderHeaderDisplay {
+                background: var(--btn-primary-bg) !important;
+                color: var(--btn-primary-text) !important;
+            }
+            table th, .btn-right-labell {
+                background: var(--table-head-bg) !important;
+                color: white !important;
+                border: 1px solid rgba(255,255,255,0.1) !important;
+            }
+            table td {
+                color: var(--text-primary) !important;
+                border-bottom: 1px solid var(--input-border) !important;
+                padding: 10px 5px !important;
+            }
+            table tr:nth-child(even) {
+                background: rgba(0,0,0,0.02) !important;
+            }
+            .footer-stats-container {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                padding: 10px;
+                justify-content: center;
+                min-width: 250px;
+            }
+            .stat-row {
+                display: flex;
+                flex-direction: row-reverse;
+                justify-content: space-between;
+                align-items: center;
+                background: var(--input-bg);
+                border: 1px solid var(--input-border);
+                border-radius: 8px;
+                padding: 6px 15px;
+                height: 27px;
+                box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .total-row {
+                height: 50px;
+                background: var(--btn-primary-bg) !important;
+                border-color: rgba(255,255,255,0.2) !important;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2) !important;
+            }
+            .stat-label {
+                color: var(--text-primary) !important;
+                font-size: 16px;
+                font-weight: bold;
+                margin: 0;
+            }
+            .total-row .stat-label, .total-row .stat-value {
+                color: white !important;
+                font-size: 20px;
+            }
+            .stat-value {
+                color: #00e5ff !important;
+                font-size: 20px;
+                font-weight: 900;
+                font-family: 'Segoe UI', Tahoma, sans-serif;
+            }
+            .btn-botoom-left {
+                flex-shrink: 0;
+            }
+            .quantity-display {
+                color: var(--text-primary) !important;
+                font-weight: 800 !important;
+            }
+            #index-cats-wrap h4 {
+                color: var(--header-text) !important;
+            }
+        `;
+
+        // Update Toggle Icon
+        const icon = document.getElementById('themeIcon');
+        if (icon) {
+            icon.textContent = theme.type === 'dark' ? '☀️' : '🌙'; // If dark, show sun to switch to light
+        }
+
+        // Save current selection key
+        this.currentThemeKey = themeKey;
+        localStorage.setItem('selectedTheme', themeKey);
+    },
+
+    toggleTheme: function () {
+        if (this.currentThemeKey === 'ultra3d2025') {
+            this.applyTheme(this.themes.light3d2025, 'light3d2025');
+        } else {
+            this.applyTheme(this.themes.ultra3d2025, 'ultra3d2025');
+        }
+    }
+}; document.addEventListener('DOMContentLoaded', () => {
+    ThemeManager.init();
+});
+        function toggleTheme() {
+            document.body.classList.toggle('theme-light3d2025');
+            const isLight = document.body.classList.contains('theme-light3d2025');
+            
+            if (isLight) {
+                localStorage.setItem('theme', 'light');
+                localStorage.setItem('theme3d', 'theme-light3d2025');
+                document.getElementById('themeBtnText').innerText = 'الوضع الليلي';
+            } else {
+                localStorage.setItem('theme', 'dark');
+                localStorage.setItem('theme3d', 'dark');
+                document.getElementById('themeBtnText').innerText = 'الوضع النهاري';
+            }
+        }
+
+        // ==========================================
+        // عرض الأقسام والمنتجات التحكم
+        // ==========================================
+        function renderCategories() {
+            const list = document.getElementById('categoriesList');
+            const cats = new Set();
+            products.forEach(p => { if(p.category) cats.add(p.category); });
+
+            let html = `<div class="category-item ${selectedCategory === 'all' ? 'active' : ''}" onclick="filterCat('all')"><span>عرض الكل</span></div>`;
+            cats.forEach(c => {
+                html += `<div class="category-item ${selectedCategory === c ? 'active' : ''}" onclick="filterCat('${c}')"><span>${c}</span></div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function filterCat(c) {
+            selectedCategory = c;
+            renderCategories();
+            renderProducts();
+            document.getElementById('panelTitle').innerText = c === 'all' ? 'جميع الأصناف المخزنية' : `قسم : ${c}`;
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.trim();
+            // إذا بدأ المستخدم بالبحث ولم يحدد قسم، نعرض النتائج عبر البحث
+            if (query && selectedCategory === null) {
+                selectedCategory = 'all';
+                renderCategories();
+            }
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            // شرط إخفاء الأصناف عند بداية فتح الشاشة حتى يتم الضغط على أي زرار أو قسم أو بحث
+            if (selectedCategory === null && !query) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                        <h3>يرجى اختيار قسم من القائمة الجانبية أو البحث لعرض الأصناف المخزنة</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            let filtered = products;
+            if (selectedCategory !== 'all' && selectedCategory !== null) {
+                filtered = filtered.filter(p => p.category === selectedCategory);
+            }
+            if (query) {
+                filtered = filtered.filter(p => p.name && p.name.toLowerCase().includes(query));
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>لا يوجد أصناف مطابقة للبحث أو القسم الحالي</p></div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const id = p.id || `idx-${products.indexOf(p)}`;
+                const stock = parseFloat(p.stockQuantity) || 0;
+                let badgeClass = 'badge-normal';
+                if (stock <= 0) badgeClass = 'badge-empty';
+                else if (stock < 10) badgeClass = 'badge-low';
+
+                const hasVariants = p.prices && Array.isArray(p.prices) && p.prices.length > 0;
+
+                return `
+                    <div class="product-card">
+                        <div>
+                            <span class="stock-badge ${badgeClass}">مخزن: ${stock}</span>
+                            <h4 class="product-title" style="margin-top:25px;">${p.name}</h4>
+                             
+                            ${hasVariants ? `
+                                <div style="margin-bottom:15px;">
+                                    ${p.prices.map((v, vIdx) => `
+                                        <div class="variant-row">
+                                            <span>${v.label} (مخزن: ${v.stockQuantity || 0})</span>
+                                            <div style="display:flex; gap:5px; align-items:center;">
+                                                <strong style="color:var(--success)">${parseFloat(v.price || 0).toFixed(2)} ج.م</strong>
+                                                <button class="btn btn-success" style="padding:2px 6px; font-size:0.75rem;" onclick="openSupplyVariantModal('${id}', ${vIdx}, '${v.label}')"><i class="fa-solid fa-plus"></i> توريد</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                                    <span>سعر البيع: <strong style="color:var(--success); font-size:1.1rem;">${parseFloat(p.price || 0).toFixed(2)} ج.م</strong></span>
+                                </div>
+                            `}
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:${hasVariants ? '1fr' : '1fr'}; gap:8px; margin-top:auto;">
+                            ${!hasVariants ? `<button class="btn btn-success" style="justify-content:center;" onclick="openSupplyModal('${id}')"><i class="fa-solid fa-truck-ramp-box"></i> توريد سريع</button>` : ''}
+                         </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function closeModal(mId) {
+            const modal = document.getElementById(mId);
+            if (!modal) return;
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) closeModal(modal.id);
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const activeModal = document.querySelector('.modal.active');
+            if (activeModal) closeModal(activeModal.id);
+        });
+
+        function calculateLiveTotal() {
+            const qty = parseFloat(document.getElementById('supplyQty').value) || 0;
+            const cost = parseFloat(document.getElementById('supplyCost').value) || 0;
+            const total = qty * cost;
+
+            document.getElementById('liveMathText').innerText = `${qty} × ${cost.toFixed(2)}`;
+            document.getElementById('liveTotalText').innerText = `${total.toFixed(2)} ج.م`;
+        }
+
+        function openSupplyModal(id) {
+            currentEditingId = id;
+            const product = products.find(p => p.id == id || `idx-${products.indexOf(p)}` == id);
+            if (!product) return;
+
+            document.getElementById('hiddenHasVariants').value = "false";
+            document.getElementById('hiddenVariantIdx').value = "0";
+            document.getElementById('hiddenItemName').value = product.name;
+
+            document.getElementById('supplyModalTitle').innerText = `إرسال توريد: ${product.name}`;
+            document.getElementById('supplySupplierName').value = product.lastSupplierName || '';
+            document.getElementById('supplyInvoiceNumber').value = '';
+            document.getElementById('supplyCost').value = product.costPrice || '';
+            document.getElementById('supplyQty').value = '';
+            document.getElementById('supplyBatchNumber').value = '';
+            document.getElementById('supplyExpiryDate').value = '';
+            document.getElementById('supplyAlertDate').value = '';
+            delete document.getElementById('supplyAlertDate').dataset.userEdited;
+            document.getElementById('supplyPrice').value = product.price || '';
+
+            calculateLiveTotal();
+            document.getElementById('supplyModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => document.getElementById('supplyQty').focus(), 300);
+        }
+
+        function openSupplyVariantModal(id, variantIdx, variantLabel) {
+            currentEditingId = id;
+            const product = products.find(p => p.id == id || `idx-${products.indexOf(p)}` == id);
+            if (!product) return;
+
+            document.getElementById('hiddenHasVariants').value = "true";
+            document.getElementById('hiddenVariantIdx').value = variantIdx.toString();
+            document.getElementById('hiddenItemName').value = `${product.name} (${variantLabel})`;
+
+            document.getElementById('supplyModalTitle').innerText = `إرسال توريد: ${product.name} (${variantLabel})`;
+            document.getElementById('supplySupplierName').value = product.lastSupplierName || '';
+            document.getElementById('supplyInvoiceNumber').value = '';
+            
+            const v = product.prices[variantIdx];
+            document.getElementById('supplyQty').value = '';
+            document.getElementById('supplyBatchNumber').value = '';
+            document.getElementById('supplyExpiryDate').value = '';
+            document.getElementById('supplyAlertDate').value = '';
+            delete document.getElementById('supplyAlertDate').dataset.userEdited;
+            document.getElementById('supplyPrice').value = v ? (v.price || '') : '';
+
+            calculateLiveTotal();
+            document.getElementById('supplyModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => document.getElementById('supplyQty').focus(), 300);
+        }
+
+        async function confirmSupplyOnly() {
+            const costInput = document.getElementById('supplyCost');
+            const qtyInput = document.getElementById('supplyQty');
+            const priceInput = document.getElementById('supplyPrice');
+            const batchNumber = document.getElementById('supplyBatchNumber').value.trim();
+            const expiryDate = document.getElementById('supplyExpiryDate').value;
+            const alertDate = document.getElementById('supplyAlertDate').value;
+            const supplierName = document.getElementById('supplySupplierName').value.trim();
+            const supplierInvoiceNumber = document.getElementById('supplyInvoiceNumber').value.trim();
+
+            const supplyCost = parseFloat(costInput.value) || 0;
+            const qty = parseFloat(qtyInput.value) || 0;
+            const newSalePrice = parseFloat(priceInput.value) || 0;
+            const totalCost = qty * supplyCost;
+
+            if (qty <= 0) {
+                alert('⚠️ يرجى إدخال كمية توريد صحيحة أكبر من الصفر');
+                return;
+            }
+            if (isInventoryControlEnabled() && (!batchNumber || !expiryDate)) {
+                alert('أدخل رقم التشغيلة وتاريخ انتهاء الصلاحية قبل حفظ التوريد لأن المخزون مربوط.');
+                return;
+            }
+            if (expiryDate && (!alertDate || alertDate > expiryDate)) {
+                alert('حدد تاريخ بدء التنبيه، ويجب أن يكون في يوم انتهاء الصلاحية أو قبله.');
+                document.getElementById('supplyAlertDate').focus();
+                return;
+            }
+            if (expiryDate) {
+                const expiryStatus = getExpiryStatus(expiryDate);
+                if (isInventoryControlEnabled() && (expiryStatus.state === 'expired' || expiryStatus.state === 'invalid')) {
+                    alert('تعذر التوريد: تاريخ صلاحية التشغيلة منتهي أو غير صحيح.');
+                    return;
+                }
+                if (isInventoryControlEnabled() && expiryStatus.state === 'warning') {
+                    if (typeof showPremiumAlert === 'function') {
+                        showPremiumAlert(`تنبيه صلاحية: يبقى على انتهاء التشغيلة ${expiryStatus.days} يومًا.`, 'warning');
+                    }
+                }
+            }
+            if (!supplierName) {
+                alert('أدخل اسم المورد قبل حفظ التوريد.');
+                document.getElementById('supplySupplierName').focus();
+                return;
+            }
+
+            const product = products.find(p => p.id == currentEditingId || `idx-${products.indexOf(p)}` == currentEditingId);
+            if (!product) return;
+
+            const hasVariantsAttr = document.getElementById('hiddenHasVariants').value === "true";
+            const variantIdxAttr = parseInt(document.getElementById('hiddenVariantIdx').value) || 0;
+            const finalFullTitle = document.getElementById('hiddenItemName').value;
+
+            product.lastSupplyDate = new Date().toISOString();
+            product.lastSupplierName = supplierName;
+            const inventoryTarget = hasVariantsAttr && product.prices && product.prices[variantIdxAttr]
+                ? product.prices[variantIdxAttr]
+                : product;
+            const previousStock = Number(inventoryTarget.stockQuantity) || 0;
+            if (!Array.isArray(inventoryTarget.batches)) {
+                inventoryTarget.batches = previousStock > 0
+                    ? [{ batchNumber: 'رصيد سابق غير متتبع', expiryDate: '', quantity: previousStock, untracked: true }]
+                    : [];
+            }
+            const matchingBatch = inventoryTarget.batches.find(batch => batch.batchNumber === batchNumber && batch.expiryDate === expiryDate);
+            if (matchingBatch) {
+                matchingBatch.quantity = (Number(matchingBatch.quantity) || 0) + qty;
+                matchingBatch.alertDate = alertDate;
+            } else {
+                inventoryTarget.batches.push({
+                    batchNumber,
+                    expiryDate,
+                    alertDate,
+                    quantity: qty,
+                    purchasePrice: supplyCost,
+                    receivedAt: new Date().toISOString()
+                });
+            }
+            inventoryTarget.stockQuantity = inventoryTarget.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+
+            if (hasVariantsAttr && product.prices && product.prices[variantIdxAttr]) {
+                const v = product.prices[variantIdxAttr];
+                v.stockQuantity = inventoryTarget.stockQuantity;
+                if (newSalePrice > 0) v.price = newSalePrice;
+                product.stockQuantity = product.prices.reduce((sum, pr) => sum + (parseFloat(pr.stockQuantity) || 0), 0);
+            } else {
+                product.stockQuantity = inventoryTarget.stockQuantity;
+                if (Array.isArray(product.prices) && product.prices.length > 0) {
+                    const basePrice = product.prices.find(price => !price.label) || product.prices[0];
+                    basePrice.stockQuantity = product.stockQuantity;
+                }
+                if (newSalePrice > 0) product.price = newSalePrice;
+            }
+
+            let logs = JSON.parse(localStorage.getItem('procurement_logs')) || [];
+            logs.push({
+                date: new Date().toISOString().split('T')[0], 
+                timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+                name: finalFullTitle,
+                quantity: qty,
+                costPrice: supplyCost,
+                supplierName,
+                supplierInvoiceNumber,
+                batchNumber,
+                expiryDate,
+                alertDate,
+                total: totalCost
+            });
+            localStorage.setItem('procurement_logs', JSON.stringify(logs));
+
+            localStorage.setItem('products', JSON.stringify(products));
+            if (window.DB && typeof DB.push === 'function') {
+                try { await DB.push('products', products); } catch (e) { console.log(e); }
+            }
+
+            localStorage.setItem('products_updated_signal', Date.now());
+            window.dispatchEvent(new Event('storage'));
+
+            if (typeof showPremiumAlert === 'function') showPremiumAlert('✅ تم التوريد وحفظ السجل بنجاح', 'success');
+            else alert('✅ تم التوريد بنجاح وتسجيل الحركة للتقرير السنوي/اليومي');
+
+            closeModal('supplyModal');
+            renderProducts();
+            renderCategories();
+        }
+
+        // ==========================================
+        // إدارة طابعة التوريدات والطباعة الصامتة
+        // ==========================================
+        async function initProcurementPrinter() {
+            const select = document.getElementById('procurementPrinterSelect');
+            if (!select) return;
+
+            let printersList = [];
+            let seen = new Set();
+
+            function addPrinterOption(name, alias) {
+                const cleanName = (name || '').trim();
+                if (!cleanName || seen.has(cleanName) || cleanName.toLowerCase().includes('fax') || cleanName.toLowerCase().includes('pdf')) return;
+                seen.add(cleanName);
+                printersList.push({ name: cleanName, alias: alias || cleanName });
+            }
+
+            // 1. مواقع الطباعة المحفوظة في النظام
+            try {
+                const locs = JSON.parse(localStorage.getItem('printerLocations') || '[]');
+                locs.forEach(l => {
+                    if (l && l.printer) addPrinterOption(l.printer, l.alias ? `${l.alias} (${l.printer})` : l.printer);
+                });
+            } catch (e) {}
+
+            // 2. طابعات النظام عبر Electron
+            if (window.ElectronBridge && typeof window.ElectronBridge.getPrinters === 'function') {
+                try {
+                    const elPrinters = await window.ElectronBridge.getPrinters();
+                    if (Array.isArray(elPrinters)) {
+                        elPrinters.forEach(p => {
+                            const pName = typeof p === 'string' ? p : (p.name || p.displayName);
+                            if (pName) addPrinterOption(pName, pName);
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            // 3. طابعات السيرفر المحلي عبر HTTP
+            try {
+                const res = await fetch(`${window.POS_API_ORIGIN}/printers`, { signal: AbortSignal.timeout(2000) });
+                if (res.ok) {
+                    const serverPrinters = await res.json();
+                    if (Array.isArray(serverPrinters)) {
+                        serverPrinters.forEach(p => {
+                            const pName = typeof p === 'string' ? p : (p.name || p.displayName);
+                            if (pName) addPrinterOption(pName, pName);
+                        });
+                    }
+                }
+            } catch (e) {}
+
+            // 4. طابعات الكاشير والمطبخ الافتراضية
+            const cashierP = localStorage.getItem('cashierPrinterName');
+            if (cashierP) addPrinterOption(cashierP, `طابعة الكاشير (${cashierP})`);
+            const kitchenP = localStorage.getItem('kitchenPrinterName');
+            if (kitchenP) addPrinterOption(kitchenP, `طابعة المطبخ (${kitchenP})`);
+
+            // 5. الطابعة المحددة مسبقاً (من localStorage أو من قواعد التوجيه)
+            let savedPrinter = localStorage.getItem('procurement_printer') || '';
+            if (!savedPrinter) {
+                try {
+                    const rules = JSON.parse(localStorage.getItem('printRoutingRulesV2') || '{}');
+                    const poRules = rules['purchase_orders.html'];
+                    if (poRules && poRules['printDailyProcurementReport'] && poRules['printDailyProcurementReport'].length > 0) {
+                        const rId = poRules['printDailyProcurementReport'][0];
+                        const locs = JSON.parse(localStorage.getItem('printerLocations') || '[]');
+                        const matchedLoc = locs.find(l => l.id === rId || l.alias === rId || l.printer === rId);
+                        savedPrinter = matchedLoc ? matchedLoc.printer : rId;
+                    }
+                } catch (e) {}
+            }
+
+            if (!savedPrinter && printersList.length > 0) {
+                savedPrinter = printersList[0].name;
+            }
+
+            select.innerHTML = '';
+            if (printersList.length === 0) {
+                select.innerHTML = '<option value="">لا توجد طابعات متاحة</option>';
+                return;
+            }
+
+            printersList.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.name;
+                opt.textContent = p.alias;
+                if (p.name === savedPrinter) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+
+            if (savedPrinter) {
+                select.value = savedPrinter;
+                localStorage.setItem('procurement_printer', savedPrinter);
+            }
+        }
+
+        function saveProcurementPrinter(printerName) {
+            if (!printerName) return;
+            localStorage.setItem('procurement_printer', printerName);
+
+            // تحديث قواعد التوجيه لتبقى متزامنة مع شاشة التوجيه
+            try {
+                let rules = JSON.parse(localStorage.getItem('printRoutingRulesV2') || '{}');
+                rules['purchase_orders.html'] = rules['purchase_orders.html'] || {};
+                rules['purchase_orders.html']['printDailyProcurementReport'] = [printerName];
+                const payload = JSON.stringify(rules);
+                localStorage.setItem('printRoutingRulesV2', payload);
+                if (window.DB && typeof DB.request === 'function') {
+                    DB.request('/settings', 'POST', { key: 'printRoutingRulesV2', value: payload }).catch(() => {});
+                }
+            } catch (e) {}
+
+            if (typeof showPremiumAlert === 'function') {
+                showPremiumAlert(`✅ تم تحديد طابعة التوريدات: ${printerName}`, 'success');
+            }
+        }
+
+        // ==========================================
+        // طباعة تقرير التوريدات بالطباعة الصامتة
+        // ==========================================
+        async function printDailyProcurementReport() {
+            const targetDate = document.getElementById('reportDate').value;
+            if (!targetDate) {
+                if (typeof showPremiumAlert === 'function') showPremiumAlert('⚠️ يرجى تحديد التاريخ أولاً', 'warning');
+                else alert('يرجى تحديد التاريخ أولاً');
+                return;
+            }
+
+            const logs = JSON.parse(localStorage.getItem('procurement_logs')) || [];
+            const filteredLogs = logs.filter(log => log.date === targetDate);
+
+            if (filteredLogs.length === 0) {
+                if (typeof showPremiumAlert === 'function') showPremiumAlert(`⚠️ لا توجد أي سجلات توريدات مسجلة لتاريخ: ${targetDate}`, 'warning');
+                else alert(`لم يتم العثور على أي عمليات توريد في هذا التاريخ: ${targetDate}`);
+                return;
+            }
+
+            let totalReportSum = 0;
+            const rowsHtml = filteredLogs.map((log, index) => {
+                totalReportSum += Number(log.total) || 0;
+                return `
+                    <tr>
+                        <td style="width: 6%; text-align: center; font-weight: bold;">${index + 1}</td>
+                        <td style="width: 20%; text-align: right; font-weight: bold; word-break: break-word;">${log.name}</td>
+                        <td style="width: 16%; text-align: center; font-weight: bold;">${log.supplierName || '-' }${log.supplierInvoiceNumber ? `<br>فاتورة: ${log.supplierInvoiceNumber}` : ''}</td>
+                        <td style="width: 13%; text-align: center; font-weight: bold;">${log.batchNumber || '-'}</td>
+                        <td style="width: 11%; text-align: center; font-weight: bold;">${log.expiryDate || '-'}</td>
+                        <td style="width: 10%; text-align: center; font-weight: bold;">${log.alertDate || '-'}</td>
+                        <td style="width: 8%; text-align: center; font-weight: bold;">${log.quantity}</td>
+                        <td style="width: 8%; text-align: center; font-weight: bold;">${(Number(log.costPrice) || 0).toFixed(2)}</td>
+                        <td style="width: 8%; text-align: center; font-weight: bold;">${(Number(log.total) || 0).toFixed(2)}</td>
+                     </tr>
+                `;
+            }).join('');
+
+            const shopName = localStorage.getItem('shopName') || 'نظام إدارة الصيدلية';
+
+            const reportContent = `
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>مشتريات الصيدلية ${targetDate}</title>
+                    <style>
+                        @import url('lib/google-fonts/cairo.css');
+                        
+                        html, body {
+                            margin: 0;
+                            padding: 0;
+                            width: 100%;
+                            background: #fff;
+                            color: #000;
+                            font-family: 'Cairo', Tahoma, sans-serif;
+                            direction: rtl;
+                            -webkit-print-color-adjust: exact;
+                        }
+                        
+                        .bill-container {
+                            width: 100%;
+                            max-width: 100%;
+                            padding: 6px;
+                            box-sizing: border-box;
+                        }
+
+                        .header {
+                            text-align: center;
+                            margin-bottom: 10px;
+                            padding-bottom: 8px;
+                            border-bottom: 2px dashed #000;
+                        }
+
+                        .header h2 {
+                            font-size: 16px;
+                            font-weight: 900;
+                            margin: 2px 0;
+                        }
+
+                        .header p {
+                            font-size: 12px;
+                            margin: 2px 0;
+                            font-weight: bold;
+                        }
+
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            table-layout: fixed;
+                            margin-bottom: 10px;
+                        }
+
+                        th {
+                            border-top: 1px solid #000;
+                            border-bottom: 1px solid #000;
+                            padding: 4px 1px;
+                            font-size: 11px;
+                            font-weight: bold;
+                            color: #fff;
+                            background: #000;
+                        }
+
+                        td {
+                            border-bottom: 1px solid #000;
+                            padding: 6px 2px;
+                            font-size: 11px;
+                            vertical-align: middle;
+                            white-space: normal;
+                            word-wrap: break-word;
+                        }
+
+                        .total-section {
+                            margin-top: 10px;
+                            padding-top: 8px;
+                            border-top: 2px solid #000;
+                            font-size: 13px;
+                            font-weight: bold;
+                        }
+
+                        .total-row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 4px;
+                        }
+
+                        .footer {
+                            margin-top: 15px;
+                            text-align: center;
+                            font-size: 10px;
+                            border-top: 1px solid #000;
+                            padding-top: 6px;
+                        }
+
+                        @page {
+                            size: auto;
+                            margin: 0mm;
+                        }
+                        @media print {
+                            body { padding: 0; }
+                            .bill-container { width: 100%; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="bill-container">
+                        <div class="header">
+                            <h2>${shopName}</h2>
+                            <p>تقرير التوريدات ليوم: ${targetDate}</p>
+                        </div>
+
+                        <table>
+                            <thead>
+                                 <tr>
+                                    <th style="width: 6%;">#</th>
+                                    <th style="width: 20%;">الدواء/الصنف</th>
+                                    <th style="width: 16%;">المورد</th>
+                                    <th style="width: 13%;">التشغيلة</th>
+                                    <th style="width: 11%;">الصلاحية</th>
+                                    <th style="width: 10%;">بدء التنبيه</th>
+                                    <th style="width: 8%;">الكمية</th>
+                                    <th style="width: 8%;">التكلفة</th>
+                                    <th style="width: 8%;">الإجمالي</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+
+                        <div class="total-section">
+                            <div class="total-row">
+                                <span>إجمالي التوريدات:</span>
+                                <span>${totalReportSum.toFixed(2)} ج.م</span>
+                            </div>
+                        </div>
+
+                        <div class="footer">
+                             <p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')} - ${new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'})}</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // قراءة الطابعة المحددة للتوريدات
+            const selEl = document.getElementById('procurementPrinterSelect');
+            const selectedPrinter = (selEl ? selEl.value : '') || localStorage.getItem('procurement_printer') || localStorage.getItem('cashierPrinterName') || '';
+            if (selectedPrinter.toLowerCase().includes('pdf')) {
+                showPremiumAlert('⚠️ طابعات PDF غير مدعومة. اختر طابعة فعلية لتقرير التوريدات.', 'warning');
+                return;
+            }
+
+            // محاولة الطباعة الصامتة
+            let printDone = false;
+
+            // 1. إذا كان التطبيق يعمل داخل Electron
+            if (window.ElectronBridge && typeof window.ElectronBridge.silentPrint === 'function' && selectedPrinter) {
+                try {
+                    console.log(`[Procurement] Direct Electron silent print to: ${selectedPrinter}`);
+                    const elRes = await window.ElectronBridge.silentPrint(reportContent, selectedPrinter);
+                    if (elRes && (elRes.success || elRes === true)) {
+                        printDone = true;
+                    }
+                } catch (e) {
+                    console.warn('[Procurement] Electron silent print failed:', e);
+                }
+            }
+
+            // 2. استخدام PrintRouter مع تمرير الطابعة المستهدفة صراحة
+            if (!printDone && window.PrintRouter && typeof window.PrintRouter.print === 'function') {
+                try {
+                    const routerRes = await window.PrintRouter.print(reportContent, {
+                        file: 'purchase_orders.html',
+                        action: 'printDailyProcurementReport',
+                        title: `بون توريدات ${targetDate}`,
+                        targetPrinter: selectedPrinter,
+                        fallbackPrinter: selectedPrinter
+                    });
+                    if (routerRes) printDone = true;
+                } catch (e) {
+                    console.warn('[Procurement] PrintRouter print failed:', e);
+                }
+            }
+
+            // 3. استخدام سيرفر الطباعة المحلي HTTP
+            if (!printDone && selectedPrinter) {
+                try {
+                    const printUrl = `${window.POS_API_ORIGIN}/print`;
+                    const response = await fetch(printUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ printer: selectedPrinter, html: reportContent })
+                    });
+                    if (response.ok) printDone = true;
+                } catch (e) {
+                    console.warn('[Procurement] HTTP silent print failed:', e);
+                }
+            }
+
+            if (printDone) {
+                if (typeof showPremiumAlert === 'function') {
+                    showPremiumAlert(`🖨️ تم إرسال تقرير التوريدات للطباعة الصامتة على طابعة: ${selectedPrinter || 'الافتراضية'}`, 'success');
+                } else {
+                    alert(`✅ تم إرسال أمر الطباعة بنجاح للطابعة: ${selectedPrinter || 'الافتراضية'}`);
+                }
+                return;
+            }
+
+            // 4. حل أخير إذا تعذرت كافة خيارات الطباعة الصامتة (iframe بدون نافذة منبثقة)
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            document.body.appendChild(iframe);
+            iframe.contentDocument.write(reportContent);
+            iframe.contentDocument.close();
+            setTimeout(() => {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                setTimeout(() => document.body.removeChild(iframe), 1500);
+            }, 300);
+        }
+
+        async function confirmProductEdit() {
+            const product = products.find(p => p.id == currentEditingId || `idx-${products.indexOf(p)}` == currentEditingId);
+            if (!product) return;
+
+            product.name = document.getElementById('editName').value.trim();
+            const hasVariants = product.prices && Array.isArray(product.prices) && product.prices.length > 0;
+
+            if (hasVariants) {
+                const pInputs = document.querySelectorAll('.variant-price-input');
+                pInputs.forEach(input => {
+                    const idx = input.dataset.idx;
+                    product.prices[idx].price = parseFloat(input.value) || 0;
+                });
+
+                const vInputs = document.querySelectorAll('.variant-stock-input');
+                vInputs.forEach(input => {
+                    const idx = input.dataset.idx;
+                    const variation = product.prices[idx];
+                    if (Array.isArray(variation.batches)) {
+                        variation.stockQuantity = variation.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                    } else {
+                        variation.stockQuantity = parseFloat(input.value) || 0;
+                    }
+                });
+                product.stockQuantity = product.prices.reduce((sum, pr) => sum + (parseFloat(pr.stockQuantity) || 0), 0);
+            } else {
+                product.price = parseFloat(document.getElementById('editPrice').value) || 0;
+                if (Array.isArray(product.batches)) {
+                    product.stockQuantity = product.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                } else {
+                    product.stockQuantity = parseFloat(document.getElementById('editStock').value) || 0;
+                }
+            }
+
+            localStorage.setItem('products', JSON.stringify(products));
+            if (window.DB) await DB.push('products', products);
+
+            localStorage.setItem('products_updated_signal', Date.now());
+            window.dispatchEvent(new Event('storage'));
+
+            if (typeof showPremiumAlert === 'function') showPremiumAlert('✅ تم حفظ التعديلات بنجاح', 'success');
+            closeModal('editProductModal');
+            renderProducts();
+            renderCategories();
+        }
+    </script>
+</body>
+
+</html>

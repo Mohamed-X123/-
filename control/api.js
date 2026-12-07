@@ -234,6 +234,14 @@
         }
 
         // 5. إرسال أمر الطباعة لكل طابعة مستهدفة صامتة
+        targetPrinters = targetPrinters.filter(loc =>
+            !String(loc.printer || loc.alias || '').toLowerCase().includes('pdf')
+        );
+        if (targetPrinters.length === 0) {
+            console.warn(`[SilentPrint Router] PDF printers are not supported for Action: ${actionKey}`);
+            return false;
+        }
+
         let allSuccess = true;
         for (const targetLoc of targetPrinters) {
             const deviceName = targetLoc.printer;

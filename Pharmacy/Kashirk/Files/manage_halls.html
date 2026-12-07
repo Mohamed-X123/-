@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الصالات | نظام الكاشير الذكي</title>
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="lib/google-fonts/cairo.css">
+    <script src="api.js"></script>
+    <script src="activation.js"></script>
+    <script src="add.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="protection.js"></script>
+    <script src="permissions.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body.theme-classic,
+        body.theme-light3d2025 {
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(15, 23, 42, 0.1);
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        body.theme-classic,
+        body.theme-light3d2025 {
+            background: var(--main-bg);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+  
+        .btn-add {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .halls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .hall-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hall-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-5px);
+        }
+
+        .hall-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+        }
+
+        .hall-info {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .info-item span:last-child {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-edit {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: var(--accent-primary);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Occupied Hall Styles */
+        .hall-card.occupied {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        .hall-card.occupied h3 {
+            color: var(--danger);
+        }
+
+        .hall-card.occupied .btn-delete {
+            background: rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .hall-card.occupied .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: none;
+        }
+
+        .occupied-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--danger);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        #emptyState {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+            background: var(--glass-bg);
+            border-radius: 24px;
+            grid-column: 1 / -1;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0d1624;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            padding: 35px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            animation: modalSlide 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--accent-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            flex: 2;
+            padding: 14px;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            background:#750c0c;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            transition: 0.4s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1) rotate(-10deg);
+        }
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-hotel"></i> إدارة الصالات والأماكن</h1>
+            <div style="display: flex; gap: 10px;">
+                
+                <button class="btn-add" onclick="openModal()">
+                    <i class="fa-solid fa-plus"></i> إضافة صالة جديدة
+                </button>
+            </div>
+        </div>
+
+        <div class="halls-grid" id="hallsGrid">
+            <!-- Halls will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="hallModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">إضافة صالة جديدة</h2>
+            <form id="hallForm">
+                <input type="hidden" id="hallId">
+                <div class="form-group">
+                    <label>اسم الصالة / المكان</label>
+                    <input type="text" id="hallName" placeholder="مثال: الصالة الرئيسية، التراس..." required maxlength="10">
+                </div>
+                <div class="form-group">
+                    <label>نسبة الخدمة (%)</label>
+                    <input type="number" id="hallService" step="0.01" value="" required>
+                </div>
+                <div class="form-group">
+                    <label>نسبة الضريبة (%)</label>
+                    <input type="number" id="hallTax" step="0.01" value="" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-submit">حفظ البيانات</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+   
+
+    <script src="script.js"></script>
+    <script>
+        let halls = [];
+        let editingId = null;
+
+        async function init() {
+            halls = JSON.parse(localStorage.getItem('restaurant_halls')) || [];
+            renderHalls(); // Render cached data immediately
+
+            if (window.DB) {
+                await DB.pull();
+                halls = JSON.parse(localStorage.getItem('restaurant_halls')) || [];
+                renderHalls(); // Re-render after pull
+            }
+        }
+
+       
+        function checkIfHallOccupied(hallId, pendingOrders, allTables) {
+            try {
+                const hallOrders = pendingOrders.filter(order => {
+                    const table = allTables.find(t => String(t.id) === String(order.tableId));
+                    return table && String(table.hallId) === String(hallId);
+                });
+                return hallOrders.length > 0;
+            } catch (error) {
+                console.error('❌ Error checking hall occupancy:', error);
+                return false;
+            }
+        }
+
+        function getHallTables() {
+            const currentTables = JSON.parse(localStorage.getItem('all_hall_tables') || '[]');
+            const legacyTables = JSON.parse(localStorage.getItem('hall_tables') || '[]');
+            return currentTables.length ? currentTables : legacyTables;
+        }
+
+        function renderHalls() {
+            const grid = document.getElementById('hallsGrid');
+            grid.innerHTML = '';
+
+            if (halls.length === 0) {
+                grid.innerHTML = `
+                    <div id="emptyState">
+                        <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                        <p>لا توجد صالات مضافة حالياً. اضغط على زر "إضافة" للبدء.</p>
+                    </div>`;
+                return;
+            }
+
+            // Optimization: Parse once per render
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            const allTables = getHallTables();
+
+            const fragment = document.createDocumentFragment();
+
+            halls.forEach(hall => {
+                const isOccupied = checkIfHallOccupied(hall.id, pendingOrders, allTables);
+                
+                const card = document.createElement('div');
+                card.className = `hall-card ${isOccupied ? 'occupied' : ''}`;
+                
+                let cardHTML = '';
+                if (isOccupied) {
+                    cardHTML += `<div class="occupied-badge">مشغولة</div>`;
+                }
+                
+                cardHTML += `
+                    <h3>${hall.name}</h3>
+                    <div class="hall-info">
+                        <div class="info-item"><span>نسبة الخدمة:</span> <span>${hall.service}%</span></div>
+                        <div class="info-item"><span>نسبة الضريبة:</span> <span>${hall.tax}%</span></div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-action btn-edit" onclick="editHall('${hall.id}')">
+                            <i class="fa-solid fa-pen-to-square"></i> تعديل
+                        </button>
+                        <button class="btn-action btn-delete" onclick="deleteHall('${hall.id}')" ${isOccupied ? 'disabled' : ''}>
+                            <i class="fa-solid fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `;
+                
+                card.innerHTML = cardHTML;
+                fragment.appendChild(card);
+            });
+            grid.appendChild(fragment);
+        }
+
+        function openModal(hallId = null) {
+            editingId = hallId;
+            const modal = document.getElementById('hallModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('hallForm');
+
+            if (hallId) {
+                const hall = halls.find(h => String(h.id) === String(hallId));
+                if (!hall) {
+                    showPremiumAlert('تعذر العثور على الصالة المطلوبة.', 'error');
+                    return;
+                }
+                title.textContent = 'تعديل بيانات الصالة';
+                document.getElementById('hallName').value = hall.name;
+                document.getElementById('hallService').value = hall.service;
+                document.getElementById('hallTax').value = hall.tax;
+            } else {
+                title.textContent = 'إضافة صالة جديدة';
+                form.reset();
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('hallModal').style.display = 'none';
+        }
+
+        async function saveHall(e) {
+            e.preventDefault();
+
+            const hallData = {
+                id: editingId || Date.now().toString(),
+                name: document.getElementById('hallName').value,
+                service: parseFloat(document.getElementById('hallService').value) || 0,
+                tax: parseFloat(document.getElementById('hallTax').value) || 0
+            };
+
+            // Check if there are any active orders in this hall (only for editing)
+            if (editingId) {
+                const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+                const allTables = getHallTables();
+                const isOccupied = checkIfHallOccupied(editingId, pendingOrders, allTables);
+
+                // If hall has active orders, show confirmation message
+                if (isOccupied) {
+                    const confirmed = await showPremiumConfirm(
+                        '⚠️ صالة تحتوي على طلبات نشطة', 
+                        `هذه الصالة تحتوي على طلبات نشطة. هل أنت متأكد من تعديلها رغم وجود الطلبات؟\n\nملاحظة: قد يؤثر التعديل على الطلبات الحالية.`
+                    );
+                    if (!confirmed) return;
+                } else {
+                    // If no active orders, show normal confirmation
+                    const confirmed = await showPremiumConfirm('تعديل الصالة', 'هل أنت متأكد من تعديل بيانات هذه الصالة؟');
+                    if (!confirmed) return;
+                }
+            }
+
+            if (editingId) {
+                const index = halls.findIndex(h => String(h.id) === String(editingId));
+                if (index === -1) {
+                    showPremiumAlert('تعذر العثور على الصالة المطلوبة لحفظ التعديلات.', 'error');
+                    return;
+                }
+                halls[index] = hallData;
+            } else {
+                halls.push(hallData);
+            }
+
+            localStorage.setItem('restaurant_halls', JSON.stringify(halls));
+            if (window.DB) {
+                await DB.push('restaurant_halls', halls);
+            }
+
+            closeModal();
+            renderHalls();
+
+            if (typeof showPremiumAlert === 'function') {
+                showPremiumAlert('✅ تم حفظ بيانات الصالة بنجاح', 'success');
+            }
+        }
+
+        async function deleteHall(id) {
+            const hall = halls.find(h => String(h.id) === String(id));
+            if (!hall) return;
+
+            // Check if there are any active orders in this hall
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            const allTables = getHallTables();
+            const isOccupied = checkIfHallOccupied(id, pendingOrders, allTables);
+
+            // If hall has active orders, prevent deletion
+            if (isOccupied) {
+                showPremiumAlert(
+                    '⚠️ لا يمكن حذف الصالة', 
+                    `هذه الصالة تحتوي على طلبات نشطة حالياً.\n\nيجب إنهاء جميع الطلبات من صفحة "عمل أوردر صالة" أولاً قبل حذف الصالة.`,
+                    'error'
+                );
+                return;
+            }
+
+            // If no active orders, show normal confirmation
+            const confirmed = await showPremiumConfirm('حذف الصالة', 'هل أنت متأكد من حذف هذه الصالة؟');
+            if (confirmed) {
+                halls = halls.filter(h => String(h.id) !== String(id));
+                localStorage.setItem('restaurant_halls', JSON.stringify(halls));
+                if (window.DB) {
+                    await DB.push('restaurant_halls', halls);
+                }
+                renderHalls();
+                
+                if (typeof showPremiumAlert === 'function') {
+                    showPremiumAlert('✅ تم حذف الصالة بنجاح', 'success');
+                }
+            }
+        }
+
+        function editHall(id) {
+            openModal(id);
+        }
+
+        document.getElementById('hallForm').addEventListener('submit', saveHall);
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof initPagePermission === 'function') {
+                await initPagePermission('manage_halls');
+            }
+            init();
+        });
+    </script>
+</body>
+
+</html>

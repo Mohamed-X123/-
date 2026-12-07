@@ -1,0 +1,4088 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script src="auth-check.js"></script>
+    <link rel="stylesheet" href="xx.css">
+    <link rel="stylesheet" href="icons.css">
+    <script src="api.js?v=file-origin-printer-discovery-20261118-2120"></script>
+    <script src="activation.js"></script>
+    <script src="license.js"></script>
+    <script src="permissions.js"></script>
+<style>
+    
+    /* === تصميم عصري ومرتب لنافذة بحث التوصيل (Delivery Modal) === */
+    #deliveryModal.modal {
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    #deliveryModal .modal-content {
+        margin: 0;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #4facfe transparent;
+        background: linear-gradient(135deg, rgba(20, 24, 33, 0.95) 0%, rgba(30, 39, 46, 0.98) 100%);
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: white;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+        border-radius: 24px;
+        padding: 30px;
+        max-width: 750px !important;
+        width: 90%;
+    }
+
+    #deliveryModal h4 {
+        color: #4facfe;
+        font-size: 22px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: 800;
+        text-shadow: 0 0 15px rgba(79, 172, 254, 0.3);
+    }
+
+    #deliveryModal .modal-body-content {
+        display: flex;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    #deliveryModal .input-section {
+        flex: 1.2;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #deliveryModal .form-groupp label {
+        font-size: 15px;
+        margin-bottom: 8px;
+        color: rgba(255, 255, 255, 0.8);
+        display: block;
+        font-weight: 600;
+    }
+input {
+    width: "280px" !important;
+}
+    #deliveryModal .form-grouppp input,
+    #deliveryModal #clientInput {
+        background: rgba(0, 0, 0, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        height: 50px;
+        font-size: 20px;
+        border-radius: 14px;
+        margin-bottom: 15px;
+        padding: 0 15px;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        unicode-bidi: plaintext;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    #deliveryModal #clientInput:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 15px rgba(79, 172, 254, 0.4);
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    #deliveryModal .numpad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    #deliveryModal .numpad button {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: white;
+        padding: 12px;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    #deliveryModal .numpad button:hover {
+        background: rgba(79, 172, 254, 0.2);
+        border-color: #4facfe;
+        transform: translateY(-2px);
+    }
+
+    #deliveryModal .control-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    #deliveryModal .action-btn, 
+    #deliveryModal .btn-cancel-logout {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s;
+    }
+
+    #deliveryModal .enter-btn {
+        background: linear-gradient(135deg, #2ed573 0%, #26af5f 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(46, 213, 115, 0.3);
+    }
+
+    #deliveryModal .enter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(46, 213, 115, 0.5);
+    }
+
+    #deliveryModal .add-client-btn {
+        flex: 1;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #fff;
+    }
+
+    #deliveryModal .btn-cancel-logout {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ff4d4d;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    #deliveryModal .btn-cancel-logout:hover {
+        background: #ef4444;
+        color: white;
+    }
+
+    #deliveryModal .client-details-section {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        color: #fff;
+    }
+
+    #deliveryModal .client-details-section h3 {
+        color: #2ed573;
+        font-weight: 700;
+        font-size: 18px;
+        margin-top: 0;
+        margin-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 8px;
+    }
+
+    #deliveryModal .client-display p {
+        margin: 8px 0;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    #deliveryModal .client-display strong {
+        color: #a0aec0;
+        font-size: 13px;
+    }
+
+    #deliveryModal .client-display span {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    #deliveryModal #searchMessage {
+        margin-top: auto;
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+        border: 1px solid rgba(255, 193, 7, 0.2);
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+    }
+        /* إصلاحات responsive للعرض الصحيح على Windows Desktop */
+        /* تصميم النوافذ المنبثقة (Modals) الاحترافي */
+    .modal {
+    display: none;
+    position: fixed;
+    z-index: 99999; /* رفع الطبقة لتكون فوق جميع عناصر الصفحة وأشرطة التمرير */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.6); /* تعتيم الخلفية بشكل أفضل */
+    direction: rtl;
+}
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+ 
+        .modal-contentt {
+            background-color: var(--container-bg, #ffffff);
+            margin: 5% auto; 
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1000px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary, #333);
+        }
+        .modal-content {
+            background-color: var(--container-bg, #e70606);
+          
+            border-radius: 20px;
+            
+            max-width: 680px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary, #333);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 70px;
+            height: 70px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: 0.4s;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-15deg);
+            background: var(--accent-primary);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: #888;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s, transform 0.2s;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #ff3b3b;
+            transform: scale(1.1);
+        }
+
+        .modal h2 {
+            color: var(--header-text, var(--accent-color));
+            text-align: center;
+            margin-bottom: 7px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .modal-body-content {
+            display: flex;
+             direction: rtl;
+        }
+ 
+
+        .form-groupp {
+            margin-bottom: 20px;
+        }
+
+        .form-groupp label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #444;
+            font-size: 16px;
+        }
+
+        .form-grouppp input {
+            width: 100%;
+            padding: 5px 8px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+            transition: all 0.3s;
+            background: var(--input-bg, #ecf9fc);
+            color: #000;
+            box-sizing: border-box;
+        }
+
+        .form-groupp input:focus {
+            outline: none;
+            border-color: var(--accent-color, var(--accent-color));
+            background: var(--input-bg, #fff);
+            box-shadow: 0 0 0 4px rgba(26, 11, 161, 0.1);
+        }
+
+        .numpadd {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+             margin: 7px 0;
+        }
+
+        .numpadd button {
+            padding: 12px;
+            margin: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: var(--numpad-btn-bg, var(--numpad-btn-bg, #f0f2f5));
+            color: var(--numpad-btn-text, #333);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .numpadd button:hover {
+            background: var(--btn-primary-bg, var(--accent-color));
+            color: var(--btn-primary-text, white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 11, 161, 0.2);
+        }
+
+        .numpadd button:active {
+            transform: translateY(0);
+        }
+
+        .control-buttonss {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+           padding: 7px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+      
+        .enter-btn {
+           
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            font-size: 16px;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 212, 121, 0.726);
+        }
+
+        .cancel-btn {
+            
+            background: #940505dc;
+            color: #ffffff;
+            border: 1px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background: #cf0000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(209, 6, 6, 0.726);
+            color: #ffffff;
+        }
+      
+        .client-details-section {
+            
+            background: var(--container-bg, var(--container-bg, #212222));
+            color: var(--text-primary);
+           
+            border-radius: 15px;
+            border: 1px solid var(--input-border, var(--input-border, #0e0f0f));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .client-details-section h3 {
+            color: var(--header-text, var(--accent-color));
+            margin-top: 0;
+             
+            font-size: 18px;
+            border-bottom: 2px solid var(--input-border, #eee);
+          
+        }
+        /* منع التمرير الجانبي الذي يسبب الرجوع للخلف في المتصفح */
+html, body {
+    overscroll-behavior-x: none;
+    overflow-x: hidden;
+}
+     
+        .client-display p {
+            
+            margin-bottom: 10px;
+            font-size: 15px;
+          
+        }
+
+        .client-display strong {
+            color: #3b82f6;
+            font-size: 13px;
+            display: block;
+         }
+
+        .client-display span {
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        #deliveryModal .modal-content {
+            background: rgba(30, 30, 35, 0.95);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+         
+        }
+
+        #deliveryModal h2 {
+            color: #4facfe;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+
+        #deliveryModal .modal-body-content {
+            display: flex;
+             align-items: stretch;
+        }
+
+        #deliveryModal .form-grouppp label {
+            font-size: 19px;
+            margin-bottom: 5px;
+             display: block;
+        }
+
+        #deliveryModal .form-grouppp input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            height: 55px;
+            font-size: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #deliveryModal .form-grouppp input:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.5), inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+            outline: none;
+        }
+
+        #deliveryModal .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        #deliveryModal .numpad button {
+            background: linear-gradient(145deg, #333, #222);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 18px;
+            font-size: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        #deliveryModal .numpad button:hover {
+            background: linear-gradient(145deg, #444, #333);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #deliveryModal .numpad button:active {
+            transform: translateY(0);
+        }
+
+        #deliveryModal .client-details-section {
+            flex: 1;
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+
+        #deliveryModal .client-details-section h3 {
+            color: #28a745;
+            font-weight: 800;
+            font-size: 22px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+
+       
+
+        #deliveryModal .client-display strong {
+            display: block;
+            color: #a0aec0;
+            font-size: 12px;
+         }
+
+        #deliveryModal .client-display span {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        #deliveryModal #searchMessage {
+            margin-top: auto;
+            background: rgba(255, 193, 7, 0.1);
+            color: #b7791f;
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* تعديل عرض الحاوية الرئيسية */
+        .btn-oll {
+            max-width: 100%;
+            max-height: 950px;
+            overflow-x: auto;
+        }
+
+        /* تعديل عرض القسم الأوسط */
+        .btn-center-oll {
+            width: auto !important;
+            max-width: 100% !important;
+            flex: 1;
+            min-width: 600px;
+        }
+
+        /* تعديل عرض زر Header */
+    .btn-left-btnn {
+
+            background: var(--btn-primary-bg) !important;
+            width: 100% !important;
+             box-sizing: border-box;
+             color: #fff !important;
+        }
+    .btn-left-btnnn {
+            border-radius: 12px;
+            background: var(--btn-primary-bg) !important;
+            width: 25%  ;
+            font-size: 24px !important;
+             box-sizing: border-box;
+             color: #fff !important;
+        }
+
+        /* تعديل عرض الجداول */
+        table {
+            width: 100% !important;
+             box-sizing: border-box;
+        }
+        .table td {
+            color: #070707 !important;
+        }
+
+       
+
+        /* تعديل الأزرار لتناسب الشاشة */
+        .btn-left-btn {
+            width: 90px !important;
+            box-sizing: border-box;
+            height: 46px;
+        }
+        .btn-left{
+            width: 100px;
+        }
+        /* تعديل عرض input fields */
+
+html, body {
+    overscroll-behavior: none !important;
+    overflow: hidden !important;
+    
+    margin: 0;
+    padding: 0;
+    position: fixed;
+}
+        /* تحسين توزيع العناصر في الصفحة */
+        .btn-center {
+            height: 80%;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #checkoutModal .modal-content {
+            padding: 12px;
+            border-radius: 15px;
+            max-width: 320px !important;
+        }
+
+        #checkoutModal h2 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .checkout-summary {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .checkout-row {
+            font-size: 0.95rem;
+            margin: 4px 0;
+        }
+
+        #amountPaidInput {
+            font-size: 1.2rem;
+            padding: 4px;
+            width: 120px;
+            border: 2px solid #3498db;
+        }
+
+        .numpad {
+            gap: 5px;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .numpad button {
+            padding: 8px;
+            font-size: 1rem;
+            border-radius: 8px;
+        }
+
+        .payment-methods {
+            
+            margin-bottom: 15px;
+            padding: 5px;
+            font-size: 0.9rem;
+        }
+
+        #checkoutModal .btn-success {
+            padding: 10px;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .btn-centerr {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* تحسين عرض الجداول على الشاشات الكبيرة */
+        @media (min-width: 1024px) {
+            .btn-center-oll {
+                width: auto;
+                flex: 1;
+            }
+
+            .btn-oll {
+                display: flex;
+                gap: 10px;
+            }
+        }
+
+        @page {
+            margin: 0;
+            size: 80mm auto;
+            /* العرض 80 ملم والطول تلقائي */
+        }
+
+        /* تحسين للشاشات الصغيرة */
+        @media (max-width: 1366px) {
+            .btn-center-oll {
+                min-width: 500px;
+            }
+
+            .btn-left-btnn {
+                font-size: 16px;
+            }
+        }
+
+        /* للشاشات الكبيرة جداً */
+        @media (min-width: 1920px) {
+            .btn-center-oll {
+                max-width: 1200px;
+            }
+        }
+
+        /* تنسيق modal الآلة الحاسبة */
+        .calculator-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .calculator-content {
+            background: var(--btn-primary-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: var(--card-shadow, 0 10px 40px rgba(0, 0, 0, 0.5));
+        }
+
+        .calculator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calculator-header h2 {
+            color: #fff;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .calc-close {
+            color: #fff;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .calc-close:hover {
+            transform: scale(1.2);
+        }
+
+        .calculator-display {
+            background-color: var(--input-bg, rgba(255, 255, 255, 0.95));
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: right;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            min-height: 60px;
+            word-wrap: break-word;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            background: var(--numpad-btn-bg, #eee);
+            border: none;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--numpad-btn-text, #333);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+
+        .calc-btn.operator {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .calc-btn.equals {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            grid-column: span 2;
+        }
+
+        .calc-btn.clear {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .calc-btn.zero {
+            grid-column: span 2;
+        }
+
+        .discount-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            padding: 5px;
+        }
+
+        .btn-discount {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            border: none;
+            border-radius: 10px;
+            color: #333;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-discount:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-discount.custom {
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            grid-column: span 3;
+            font-size: 18px;
+            padding: 12px;
+        }
+
+        /* Discount Choice Modal Styling */
+        .discount-choice-content {
+            background: var(--container-bg, #fff);
+            color: var(--text-primary, #333);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--input-border, rgba(0, 0, 0, 0.1));
+            text-align: center;
+            max-width: 500px !important;
+        }
+
+        .discount-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .discount-option-btn {
+            background: var(--numpad-btn-bg, #f8f9fa);
+            border: 1px solid var(--input-border, rgba(0, 0, 0, 0.1));
+            border-radius: 20px;
+            padding: 30px 15px;
+            color: var(--text-primary, #333);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .discount-option-btn:hover {
+            background: var(--btn-primary-bg, var(--accent-color));
+            color: var(--btn-primary-text, white);
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .discount-option-btn i {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-order-discount i {
+            color: #4facfe;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-item-discount i {
+            color: #f5576c;
+            text-shadow: 0 0 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .discount-option-btn:hover i {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .btn-order-discount:hover i {
+            filter: drop-shadow(0 0 10px var(--accent-primary));
+        }
+
+        .btn-item-discount:hover i {
+            filter: drop-shadow(0 0 10px #f5576c);
+        }
+
+        /* Checkout Modal Styling */
+        .checkout-summary {
+            background: var(--container-bg, #f8f9fb);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            direction: rtl;
+            border: 1px solid var(--input-border, #eee);
+        }
+
+        .checkout-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .checkout-row.total {
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--input-border, #eee);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkout-row.change {
+            border-top: 1px solid var(--input-border, #eee);
+            padding-top: 10px;
+            color: #e74c3c;
+            font-weight: 800;
+        }
+
+        #amountPaidInput {
+            width: 160px;
+            padding: 12px;
+            font-size: 1.8rem;
+            text-align: center;
+            border: 2px solid var(--accent-color, #3498db);
+            border-radius: 12px;
+            background: var(--input-bg, #fff);
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-bottom: 25px;
+             
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 12px;
+        }
+
+        .payment-method-item {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 10px 12px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+        /* زر ظاهر لفتح لوحة المفاتيح على أجهزة اللمس والكمبيوتر */
+.keyboard-toggle {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 54px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.35);
+    font: 700 14px 'Cairo', sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.keyboard-toggle:hover {
+    background: #1d4ed8;
+}
+
+.keyboard-toggle:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}
+
+.keyboard-toggle i {
+    font-size: 1.15rem;
+}
+
+body.keyboard-open .keyboard-toggle {
+    display: none;
+}
+
+/* === تصميم لوحة المفاتيح الكاملة (مظهر زجاجي مدمج) === */
+.full-keyboard-modal {
+    display: none;
+    position: fixed;
+    z-index: 10001;
+    left: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
+    width: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    direction: ltr; /* لتنظيم أزرار الكيبورد بشكل قياسي من اليسار لليمين */
+    max-height: min(48dvh, 360px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+body.theme-light3d2025 .full-keyboard-modal,
+body.theme-classic .full-keyboard-modal {
+    background: rgba(240, 242, 245, 0.95);
+    border-top: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.kbd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 0 10px;
+}
+
+.kbd-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    color: var(--adaptive-text, #fff);
+    margin: 0;
+}
+
+.kbd-close {
+    background: #ff3b3b;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: bold;
+}
+
+.kbd-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.kbd-key {
+    flex: 1;
+    max-width: 60px;
+    min-width: 0;
+    height: clamp(36px, 6.5vh, 48px);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s;
+    user-select: none;
+}
+
+body.theme-light3d2025 .kbd-key,
+body.theme-classic .kbd-key {
+    background: #fff;
+    border: 1px solid #ccc;
+    color: #1a1a2e;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.kbd-key:active, .kbd-key.active {
+    transform: scale(0.95);
+    background: #3b82f6; /* اللون الأزرق عند الضغط */
+    color: white;
+}
+
+.kbd-key.wide { max-width: 100px; font-size: 1rem; font-family: 'Cairo', sans-serif; }
+.kbd-key.space { max-width: 400px; }
+.kbd-key.backspace { max-width: 90px; background: rgba(239, 68, 68, 0.2); }
+
+        .payment-method-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .payment-method-item input[type="radio"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+ 
+        
+    </style>
+    <link rel="stylesheet" href="nav-drawer.css">
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+    <style>
+        @media screen and (max-width: 768px) {
+            html:has(body.is-sales-screen),
+            body.is-sales-screen {
+                position: static !important;
+                width: 100vw !important;
+                max-width: 100vw !important;
+                min-width: 0 !important;
+                height: auto !important;
+                min-height: 100dvh !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                overscroll-behavior: auto !important;
+                touch-action: pan-y !important;
+                padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+
+            body.is-sales-screen .btn-oll {
+                display: grid !important;
+                grid-template-columns: clamp(76px, 24vw, 100px) minmax(0, 1fr) !important;
+                grid-template-rows: auto auto !important;
+                align-items: start !important;
+                gap: 4px !important;
+                width: 100vw !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 0 4px 8px !important;
+                overflow: visible !important;
+                touch-action: pan-y !important;
+            }
+
+            body.is-sales-screen .btn-left,
+            body.is-sales-screen .btn-center-oll,
+            body.is-sales-screen .btn-center,
+            body.is-sales-screen .btn-right,
+            body.is-sales-screen .btn-right-labell {
+                touch-action: pan-y !important;
+                overscroll-behavior-y: auto !important;
+            }
+
+            body.is-sales-screen .btn-center-oll {
+                grid-column: 2 !important;
+                grid-row: 1 !important;
+                order: initial !important;
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                grid-template-rows: minmax(0, 1fr) 72px !important;
+                align-content: start !important;
+                gap: 4px !important;
+                width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                min-height: 0 !important;
+                flex: none !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen .btn-center {
+                grid-row: 1 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                margin-top: 0 !important;
+                padding: 2px !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen .btn-centerr {
+                grid-row: 2 !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+                border: 0 !important;
+            }
+
+            body.is-sales-screen #index-cats-wrap {
+                width: 100% !important;
+                height: auto !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen #indexCategories {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                grid-template-rows: repeat(2, 34px) !important;
+                grid-auto-rows: 34px !important;
+                gap: 4px !important;
+                width: 100% !important;
+                height: 72px !important;
+                padding: 0 !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                overscroll-behavior: auto !important;
+                touch-action: pan-y;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.is-sales-screen #indexCategories .cat-btn {
+                width: 100% !important;
+                min-width: 0 !important;
+                height: 34px !important;
+                min-height: 0 !important;
+                padding: 2px !important;
+                font-size: clamp(9px, 2.8vw, 12px) !important;
+                line-height: 1.1 !important;
+            }
+
+            body.is-sales-screen #indexProductsGrid {
+                flex: 1 1 auto !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                grid-template-rows: none !important;
+                grid-auto-rows: minmax(64px, auto) !important;
+                gap: 6px !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                overscroll-behavior: auto !important;
+                touch-action: pan-y;
+                padding: 4px 0 !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.is-sales-screen #indexProductsGrid .index-prod-btn {
+                min-width: 0 !important;
+                min-height: 0 !important;
+                padding: 4px 2px !important;
+                font-size: clamp(10px, 3vw, 13px) !important;
+                line-height: 1.3 !important;
+                touch-action: pan-y;
+            }
+
+            body.is-sales-screen .btn-right {
+                grid-column: 1 / -1 !important;
+                grid-row: 2 !important;
+                order: initial !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                flex: none !important;
+                margin: 0 !important;
+            }
+
+            body.is-sales-screen .btn-right-labell {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 110px;
+                max-height: 34vh;
+                overflow: auto !important;
+                font-size: 12px !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.is-sales-screen .btn-right-labell table,
+            body.is-sales-screen #data-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: fixed !important;
+                font-size: 11px !important;
+            }
+
+            body.is-sales-screen .btn-right-labell th,
+            body.is-sales-screen .btn-right-labell td {
+                padding: 4px 2px !important;
+                font-size: 11px !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere !important;
+            }
+
+            body.is-sales-screen .btn-right-labelll {
+                display: none !important;
+            }
+
+            body.is-sales-screen .btn-right-labellll {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+                height: auto !important;
+                min-width: 0 !important;
+                padding: 8px !important;
+            }
+
+            body.is-sales-screen .btn-botoom-left {
+                display: flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                width: 100% !important;
+            }
+
+            body.is-sales-screen .btn-botoom-left hr {
+                display: none !important;
+            }
+
+            body.is-sales-screen .btn-botoom-btnn {
+                flex: 1 !important;
+                width: auto !important;
+                height: 40px !important;
+                margin: 0 !important;
+            }
+
+            body.is-sales-screen .footer-stats-container {
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.is-sales-screen .vvv {
+                display: flex !important;
+                gap: 6px !important;
+                width: 100% !important;
+                margin: 8px 0 !important;
+            }
+
+            body.is-sales-screen .vvv button {
+                flex: 1 1 0 !important;
+                width: auto !important;
+                min-width: 0 !important;
+                min-height: 46px !important;
+                padding: 6px !important;
+                font-size: clamp(12px, 3.5vw, 16px) !important;
+            }
+
+            body.is-sales-screen .btn-left {
+                grid-column: 1 !important;
+                grid-row: 1 !important;
+                order: initial !important;
+                display: grid !important;
+                grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+                align-content: start !important;
+                gap: 3px !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-width: 0 !important;
+                min-height: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+            }
+
+            body.is-sales-screen .btn-left > td,
+            body.is-sales-screen .btn-left > tr {
+                display: contents !important;
+            }
+
+            body.is-sales-screen .btn-left-btn {
+                width: 100% !important;
+                height: 29px !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 1px !important;
+                font-size: clamp(8px, 2.4vw, 10px) !important;
+                line-height: 1 !important;
+                overflow-wrap: anywhere !important;
+            }
+
+            body.is-sales-screen .btn-left .btn-left-btn:nth-of-type(-n+2),
+            body.is-sales-screen .btn-left .quantity-display {
+                grid-column: 1 / -1 !important;
+            }
+
+            body.is-sales-screen .btn-left .quantity-display {
+                min-height: 26px !important;
+                padding: 2px !important;
+                font-size: 10px !important;
+            }
+
+            body.is-sales-screen .btn-left .btn-left-btn:nth-of-type(-n+2) {
+                height: 27px !important;
+                font-size: 9px !important;
+            }
+
+            body.is-sales-screen .btn-left-btnn {
+                min-height: 44px !important;
+                height: auto !important;
+                font-size: 14px !important;
+            }
+
+            body.is-sales-screen .btn-footerr {
+                width: 100% !important;
+                min-height: 40px !important;
+                margin: 0 !important;
+            }
+
+            body.is-sales-screen #deliveryModal .modal-body-content {
+                flex-direction: column !important;
+            }
+
+            body.is-sales-screen #deliveryModal .modal-content {
+                width: calc(100vw - 24px) !important;
+                max-width: 480px !important;
+                max-height: calc(100dvh - 28px) !important;
+                overflow-y: auto !important;
+                padding: 18px !important;
+            }
+        }
+
+        @media screen and (max-width: 900px) and (orientation: landscape) {
+            html:has(body.is-sales-screen),
+            body.is-sales-screen {
+                --sales-mobile-nav-width: clamp(54px, 8vw, 72px);
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100dvh !important;
+                min-height: 0 !important;
+                padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen .btn-oll {
+                position: fixed !important;
+                inset: env(safe-area-inset-top, 0px) var(--sales-mobile-nav-width) env(safe-area-inset-bottom, 0px) 0 !important;
+                display: grid !important;
+                grid-template-columns: clamp(44px, 8vw, 68px) minmax(0, 1fr) clamp(165px, 29vw, 245px) !important;
+                grid-template-rows: minmax(0, 1fr) !important;
+                gap: 4px !important;
+                width: auto !important;
+                height: auto !important;
+                max-width: none !important;
+                max-height: none !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 3px !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+                direction: ltr !important;
+            }
+
+            body.is-sales-screen .btn-left {
+                grid-column: 1 !important;
+                grid-row: 1 !important;
+                order: initial !important;
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                grid-auto-rows: minmax(16px, 1fr) !important;
+                align-content: stretch !important;
+                gap: 2px !important;
+                width: auto !important;
+                min-width: 0 !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                direction: rtl !important;
+            }
+
+            body.is-sales-screen .btn-left > td,
+            body.is-sales-screen .btn-left tr {
+                display: contents !important;
+            }
+
+            body.is-sales-screen .btn-left-btn {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                padding: 1px !important;
+                font-size: clamp(9px, 1.5vw, 12px) !important;
+                line-height: 1.05 !important;
+                border-radius: 6px !important;
+            }
+
+            body.is-sales-screen .quantity-display {
+                min-height: 0 !important;
+                padding: 0 2px !important;
+                font-size: clamp(9px, 1.4vw, 12px) !important;
+                line-height: 1.1 !important;
+            }
+
+            body.is-sales-screen .btn-center-oll {
+                grid-column: 2 !important;
+                grid-row: 1 !important;
+                order: initial !important;
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                grid-template-rows: minmax(0, 1fr) minmax(52px, 21%) !important;
+                gap: 4px !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                direction: rtl !important;
+            }
+
+            body.is-sales-screen .btn-center {
+                grid-row: 1 !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 3px !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen .btn-center > div:first-child {
+                gap: 3px !important;
+            }
+
+            body.is-sales-screen #orderHeaderDisplay,
+            body.is-sales-screen #displayUserName {
+                min-width: 0 !important;
+                height: 30px !important;
+                padding: 2px 4px !important;
+                font-size: clamp(9px, 1.6vw, 12px) !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen #indexProductsGrid {
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                gap: 3px !important;
+                width: 100% !important;
+                height: calc(100% - 34px) !important;
+                max-height: none !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 3px !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+            }
+
+            body.is-sales-screen #indexProductsGrid .index-prod-btn {
+                min-width: 0 !important;
+                min-height: 34px !important;
+                padding: 2px !important;
+                font-size: clamp(9px, 1.5vw, 12px) !important;
+                line-height: 1.15 !important;
+            }
+
+            body.is-sales-screen .btn-centerr {
+                grid-row: 2 !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 2px !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen #index-cats-wrap {
+                width: 100% !important;
+                height: 100% !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+            }
+ 
+            body.is-sales-screen #indexCategories {
+                display: grid !important;
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                grid-auto-rows: minmax(20px, 1fr) !important;
+                gap: 3px !important;
+                width: 100% !important;
+                height: 100% !important;
+                padding: 1px !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+            }
+
+            body.is-sales-screen #indexCategories .cat-btn {
+                width: 100% !important;
+                height: auto !important;
+                min-width: 0 !important;
+                min-height: 0 !important;
+                padding: 1px 2px !important;
+                font-size: clamp(8px, 1.3vw, 11px) !important;
+                line-height: 1.1 !important;
+                border-radius: 5px !important;
+            }
+
+            body.is-sales-screen #resizer {
+                display: none !important;
+            }
+
+            body.is-sales-screen .btn-right {
+                grid-column: 3 !important;
+                grid-row: 1 !important;
+                order: initial !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 3px !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                max-height: none !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                direction: rtl !important;
+            }
+
+            body.is-sales-screen .btn-right-labell {
+                flex: 1 1 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                font-size: 10px !important;
+                overflow: auto !important;
+            }
+
+            body.is-sales-screen .btn-right-labell table,
+            body.is-sales-screen #data-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: fixed !important;
+                font-size: 9px !important;
+            }
+
+            body.is-sales-screen .btn-right-labell th,
+            body.is-sales-screen .btn-right-labell td {
+                padding: 2px 1px !important;
+                font-size: 9px !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere !important;
+            }
+
+            body.is-sales-screen .btn-right-labelll {
+                display: none !important;
+            }
+
+            body.is-sales-screen .btn-right-labellll {
+                display: flex !important;
+                flex: 0 0 auto !important;
+                flex-direction: row !important;
+                align-items: stretch !important;
+                gap: 3px !important;
+                width: 100% !important;
+                height: auto !important;
+                min-width: 0 !important;
+                min-height: 0 !important;
+                max-height: 33% !important;
+                padding: 3px !important;
+                overflow: hidden !important;
+            }
+
+            body.is-sales-screen .btn-botoom-left {
+                display: flex !important;
+                flex: 0 0 22% !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 2px !important;
+                width: 22% !important;
+                min-width: 0 !important;
+                height: auto !important;
+            }
+
+            body.is-sales-screen .btn-botoom-btnn,
+            body.is-sales-screen #openNotesModal {
+                flex: 1 1 0 !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                min-height: 18px !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 1px !important;
+                font-size: 9px !important;
+            }
+
+            body.is-sales-screen .footer-stats-container {
+                flex: 1 1 0 !important;
+                width: auto !important;
+                min-width: 0 !important;
+                min-height: 0 !important;
+                padding: 2px !important;
+                gap: 1px !important;
+                overflow-y: auto !important;
+            }
+
+            body.is-sales-screen .footer-stats-container .stat-row {
+                min-height: 16px !important;
+                padding: 1px 3px !important;
+                font-size: 9px !important;
+            }
+
+            body.is-sales-screen .footer-stats-container .stat-label,
+            body.is-sales-screen .footer-stats-container .stat-value {
+                font-size: 9px !important;
+            }
+
+            body.is-sales-screen .vvv {
+                flex: 0 0 auto !important;
+                gap: 3px !important;
+                width: 100% !important;
+                min-height: 28px !important;
+                margin: 0 !important;
+            }
+
+            body.is-sales-screen .vvv button {
+                min-width: 0 !important;
+                min-height: 28px !important;
+                height: auto !important;
+                padding: 2px !important;
+                font-size: clamp(9px, 1.6vw, 12px) !important;
+            }
+
+            body.is-sales-screen .nav-drawer-container.nav-drawer-right {
+                width: var(--sales-mobile-nav-width) !important;
+                min-width: var(--sales-mobile-nav-width) !important;
+                max-width: var(--sales-mobile-nav-width) !important;
+                height: 100dvh !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                transform: translateX(100%) !important;
+            }
+
+            body.is-sales-screen .nav-drawer-container.nav-drawer-right.open {
+                transform: translateX(0) !important;
+            }
+
+            body.is-sales-screen .nav-drawer-item {
+                min-height: 34px !important;
+                padding: 2px 1px !important;
+                gap: 1px !important;
+            }
+
+            body.is-sales-screen .nav-drawer-item span {
+                font-size: 7px !important;
+                line-height: 1.1 !important;
+            }
+
+            body.is-sales-screen .nav-drawer-item i {
+                font-size: 13px !important;
+            }
+
+            body.is-sales-screen .nav-drawer-floating-btn {
+                top: calc(4px + env(safe-area-inset-top, 0px)) !important;
+                right: 4px !important;
+                width: calc(var(--sales-mobile-nav-width) - 8px) !important;
+                height: 32px !important;
+                min-width: 0 !important;
+                z-index: 1000001 !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="is-sales-screen">
+
+    <div class="btn-oll">
+        <!-- قائمة الأزرار على اليسار -->
+        <div class="btn-left">
+            <td>
+                <tr>
+                    <!-- مجموعة من الأزرار للأرقام والعمليات الحسابية -->
+                    <button class="btn-left-btn" onclick="openOrderTypeModal()">
+                        بيع مباشر
+                    </button>
+                    <button class="btn-left-btn" onclick="openCalculator()"><i class="fas fa-calculator"></i> آلة
+                        حاسبة</button>
+                    <!-- زر الآلة الحاسبة -->
+
+                    <!-- أزرار للأرقام -->
+                    <button id="1" class="btn-left-btn" value="1" onclick="appendQuantity(this.value)">1</button>
+                    <button id="2" class="btn-left-btn" value="2" onclick="appendQuantity(this.value)">2</button>
+                    <button id="3" class="btn-left-btn" value="3" onclick="appendQuantity(this.value)">3</button>
+                    <button id="4" class="btn-left-btn" value="4" onclick="appendQuantity(this.value)">4</button>
+                    <button id="5" class="btn-left-btn" value="5" onclick="appendQuantity(this.value)">5</button>
+                    <button id="6" class="btn-left-btn" value="6" onclick="appendQuantity(this.value)">6</button>
+                    <button id="7" class="btn-left-btn" value="7" onclick="appendQuantity(this.value)">7</button>
+                    <button id="8" class="btn-left-btn" value="8" onclick="appendQuantity(this.value)">8</button>
+                    <button id="9" class="btn-left-btn" value="9" onclick="appendQuantity(this.value)">9</button>
+                    <button id="0" class="btn-left-btn" value="0" onclick="appendQuantity(this.value)">0</button>
+                    <button class="btn-left-btn" onclick="clearQuantity()">مسح</button>
+                     
+                    <button class="btn-left-btn" onclick="increaseQuantity()">+</button> <!-- زر لتزويد الكمية -->
+                    <button class="btn-left-btn" onclick="decreaseQuantity()">-</button> <!-- زر لإنقاص الكمية -->
+                     <div class="quantity-display"><span id="quantity">الكمية</span></div>
+ 
+
+                </tr>
+            </td>
+        </div>
+<button type="button" class="keyboard-toggle" onclick="toggleFullKeyboard()" title="فتح لوحة المفاتيح" aria-label="فتح لوحة المفاتيح" aria-controls="fullKeyboardModal" aria-expanded="false">
+    <i class="fas fa-keyboard" aria-hidden="true"></i>
+    <span>لوحة المفاتيح</span>
+</button>
+
+<div id="fullKeyboardModal" class="full-keyboard-modal">
+    <div class="kbd-header">
+        <h3 class="kbd-title">⌨️ لوحة المفاتيح الذكية</h3>
+        <button class="kbd-close" onclick="toggleFullKeyboard()">إغلاق ✕</button>
+    </div>
+    <div id="kbdContainer"></div>
+</div>
+        <div class="btn-center-oll">
+            <!-- قائمة الأزرار في المنتصف -->
+            <div class="btn-center">
+                <td>
+                    <tr><div style="display: flex; gap: 6px; ">
+                        <button type="button" id="orderHeaderDisplay" class="btn-left-btnn">نوع البيع: <i
+                            class="fas fa-capsules"></i> <span id="orderTypeText">بيع مباشر</span></button>
+
+ <button class="btn-left-btnnn" id="displayUserName"   >الكاشير : </button>
+ 
+</div> <div class="btn-left-btnnn" style="display:flex; padding: 5px; width: 100%; justify-content: space-between; gap:8px; margin:0 0 8px;">
+                            <input style="height: 40px; width: 200px;" id="pharmacyBarcodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="امسح باركود الدواء ثم اضغط Enter" aria-label="باركود الدواء">
+                            <input style="height: 40px;width: 200px; color: var(--text-primary, #333); id="pharmacyActiveIngredientSearch" type="search" autocomplete="off" placeholder="ابحث بالمادة الفعالة" aria-label="البحث عن الأدوية بالمادة الفعالة">
+                        </div>
+                        <!-- خلفية لتغطية الصفحة -->
+                        <div class="overlay" id="overlay" onclick="closePopupOnOverlay()"></div>
+
+                        <!-- الاصناف-->
+                        <!-- Delivery Modal -->
+                     <div id="deliveryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDeliveryModal()">×</span>
+            <h4 style="margin-bottom: 10px;">📞 البحث عن عميل التوصيل</h4>
+            <div class="modal-body-content">
+                <div class="input-section">
+                    <div class="form-groupp">
+                        <label for="clientInput">أدخل رقم الهاتف أو الاسم:</label>
+                        <input type="text" id="clientInput" dir="auto" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف أو الاسم" autofocus>
+                    </div>
+                    <div class="numpad">
+                        <button onclick="appendToInput('7')">7</button>
+                        <button onclick="appendToInput('8')">8</button>
+                        <button onclick="appendToInput('9')">9</button>
+                        <button onclick="appendToInput('4')">4</button>
+                        <button onclick="appendToInput('5')">5</button>
+                        <button onclick="appendToInput('6')">6</button>
+                        <button onclick="appendToInput('1')">1</button>
+                        <button onclick="appendToInput('2')">2</button>
+                        <button onclick="appendToInput('3')">3</button>
+                        <button onclick="appendToInput('0')">0</button>
+                        <button onclick="clearInput()">مسح</button>
+                        <button onclick="deleteLastChar()">حذف</button>
+                    </div>
+                    <div class="control-buttons">
+                        <button id="searchEnterBtn" class="action-btn enter-btn"
+                            onclick="searchClientAndProceed()">دخول</button>
+                        <button id="addClientFromSearchBtn" class="action-btn add-client-btn" type="button"
+                            onclick="addCustomerFromSearch()" style="display:none;">➕ إضافة عميل جديد</button>
+                        <button class="btn-cancel-logout" onclick="closeDeliveryModal()">إلغاء</button>
+                    </div>
+                </div>
+                <div class="client-details-section">
+                    <h3>بيانات العميل:</h3>
+                    <div id="clientDisplayArea" class="client-display">
+                        <p><strong>الاسم:</strong> <span id="display-name">---</span></p>
+                        <p><strong>الهاتف:</strong> <span id="display-phone">---</span></p>
+                        <p><strong>العنوان:</strong> <span id="display-address">---</span></p>
+                        <p><strong>عمارة:</strong> <span id="display-building">---</span></p>
+                         <p><strong>تكلفة التوصيل:</strong> <span id="display-delivery-fee">---</span></p>
+                        <p><strong>ملاحظة العميل:</strong> <span id="display-note" style="color: #ff9100; font-weight: bold;">---</span></p>
+                    </div>
+                    <small id="searchMessage" style="color:#dc3545; display:block; margin-top:10px;">يرجى إدخال رقم هاتف
+                        العميل أو اسمه للبحث.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+                        <!-- أزرار الأصناف المعلبات -->
+
+
+                        <!-- منطقة الأصناف (تكون فارغة أولاً) -->
+
+
+                       
+                        <div id="indexProductsGrid" class="grid"></div>
+                        <div id="indexProductsEmpty" style="color:#666; "></div>
+                        </main>
+
+
+
+                        <!---سندوتشات شاني-->
+
+
+                        <!-- نافذة الملاحظات (Modal) -->
+                        <div id="notesModal" class="modal">
+    <div class="modal-contentt" style="max-width: 90%; width: 100%;">
+        <span class="close">&times;</span>
+        <h2 style="margin-bottom: 12px;"><i class="fas fa-sticky-note"></i> إضافة ملاحظة</h2>
+                                
+                                <!-- القسم العلوي: ملاحظات عادية (بدون سعر) -->
+                                <div class="quick-notes-group-container">
+                                    <div class="quick-notes-header-title">
+                                        <i class="fas fa-comment-dots" style="color: #2563eb;"></i> ملاحظات عامة (بدون سعر)
+                                    </div>
+                                    <div id="quickNotesGridFree" class="quick-notes-grid quick-notes-grid-free">
+                                        <!-- الملاحظات العادية ستظهر هنا -->
+                                    </div>
+                                </div>
+
+                                <!-- الفاصل بين المجموعتين: المكان اللي بيتكتب فيه -->
+                                <div class="note-input-divider-container" style="margin: 10px 0;">
+                                    <div class="quick-notes-header-title" style="margin-bottom: 6px;">
+                                        <i class="fas fa-keyboard" style="color: #6366f1;"></i> نص الملاحظة (اكتب هنا أو اختر من الأزرار)
+                                    </div>
+                                    <textarea id="noteText" class="form-grouppp" style="margin-bottom: 8px; height: 80px;"
+                                        placeholder="اكتب الملاحظة هنا أو اضغط على الأزرار للإضافة..."></textarea>
+                                </div>
+
+                                <!-- القسم السفلي: ملاحظات بسعر إضافي -->
+                                <div class="quick-notes-group-container">
+                                    <div class="quick-notes-header-title">
+                                        <i class="fas fa-coins" style="color: #d97706;"></i> إضافات وملاحظات بسعر إضافي (تُحسب بالكمية)
+                                    </div>
+                                    <div id="quickNotesGridPriced" class="quick-notes-grid quick-notes-grid-priced">
+                                        <!-- الملاحظات ذات السعر ستظهر هنا -->
+                                    </div>
+                                    
+                                </div>
+
+                                <!-- أزرار التحكم -->
+                                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                    <button id="saveNote" class="btn-save" style="flex: 2;">💾 حفظ الملاحظة</button>
+                                    <button type="button" onclick="clearCurrentNoteInput()" class="btn-save" style="flex: 1; background: #64748b;" title="مسح الملاحظة">🧹 مسح</button>
+                                </div>
+                                 
+                            </div>
+                        </div>
+
+                        <!-- نافذة الآلة الحاسبة -->
+                        <div id="calculatorModal" class="modal">
+                            <div class="calculator-content">
+                                <div class="calculator-header">
+                                    <h2><i class="fas fa-calculator"></i> الآلة الحاسبة</h2>
+                                    <button class="calc-close" onclick="closeCalculator()">&times;</button>
+                                </div>
+                                <div id="calcDisplay" class="calculator-display">0</div>
+                                <div class="calculator-buttons">
+                                    <button class="calc-btn clear" onclick="clearCalc()">C</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('/')">/</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('*')">×</button>
+                                    <button class="calc-btn operator" onclick="deleteLastCalc()">⌫</button>
+
+                                    <button class="calc-btn" onclick="appendCalc('7')">7</button>
+                                    <button class="calc-btn" onclick="appendCalc('8')">8</button>
+                                    <button class="calc-btn" onclick="appendCalc('9')">9</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('-')">-</button>
+
+                                    <button class="calc-btn" onclick="appendCalc('4')">4</button>
+                                    <button class="calc-btn" onclick="appendCalc('5')">5</button>
+                                    <button class="calc-btn" onclick="appendCalc('6')">6</button>
+                                    <button class="calc-btn operator" onclick="appendCalc('+')">+</button>
+
+                                    <button class="calc-btn" onclick="appendCalc('1')">1</button>
+                                    <button class="calc-btn" onclick="appendCalc('2')">2</button>
+                                    <button class="calc-btn" onclick="appendCalc('3')">3</button>
+                                    <button class="calc-btn " onclick="appendCalc('.')">.</button>
+                                    <button class="calc-btn equals" onclick="calculateResult()">=</button>
+
+
+                                    <button class="calc-btn zero" onclick="appendCalc('0')">0</button>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </tr>
+                </td>
+            </div>
+            <div class="btn-centerr">
+                <td>
+                    <tr>
+
+
+                        <div>
+                            <!-- القائمة الجانبية للأقسام -->
+                            <aside id="index-cats-wrap">
+                                <div id="indexCategories" style="color: #000;"></div>
+                            </aside>
+
+
+                        </div>
+
+                        <!-- ...existing code... -->
+
+                    </tr>
+                </td>
+            </div>
+        </div>
+        <!-- 👈 ضف السطر ده هنا بين القسم الأوسط والقسم الأيمن -->
+<div id="resizer" title="اسحب لتعديل الحجم"></div>
+        <!-- قائمة الكاشير على اليمين -->
+        <div class="btn-right">
+
+
+            <!-- جدول البيانات لعرض الأصناف المضافة -->
+            <div ID="log" class="btn-right-labell">
+                <table>
+                    <tr>
+                        <th style="width: 46px;">تحديد</th>
+                        <th style="width: 71px;">الاجمالي</th>
+                        <th style="width:50px ;">السعر</th>
+                        <th style="width: 51px;">الكمية</th>
+                        <th>اســــم الصنـــــف</th>
+                    </tr>
+                    <table id="data-table">
+                        <tbody>
+                            <!-- سيتم إضافة البيانات هنا عبر جافا سكريبت -->
+                        </tbody>
+                    </table>
+                </table>
+            </div>
+            <div class="btn-right-labelll">
+
+            </div>
+
+
+            <div class="btn-right-labellll">
+                <div class="btn-botoom-left">
+                    <td>
+                        <tr>
+
+
+                            <button id="openNotesModal" class="btn-botoom" disabled>ملاحظات</button>
+                            <!-- معطل إلى أن يتم تحديد صنف --> <!-- زر التسجيل الصوتي -->
+                            <button onclick="moveRow('up')" class="btn-botoom-btnn" style="margin-bottom: 7px; margin-top: 7px;">أعلى</button>
+                            
+
+                            <button onclick="moveRow('down')" class="btn-botoom-btnn">أسفل</button>
+                        </tr>
+                    </td>
+                </div>
+                <div class="footer-stats-container">
+                    <div class="stat-row">
+                        <label class="stat-label">عدد الاصناف</label>
+                        <div id="totalSandwiches" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-row" id="deliveryRow">
+                        <label class="stat-label" id="deliveryFeeLabel">خدمة التوصيل</label>
+                        <div id="deliveryFee" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-row" id="discountRow" style="color: #e74c3c;">
+                        <label class="stat-label">خصم علي الاجمالي </label>
+                        <div id="discountAmount" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-row" id="hallServiceRow" style="display:none;">
+                        <label class="stat-label" id="hallServiceLabel">خدمة الصالة</label>
+                        <div id="hallServiceAmount" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-row" id="hallTaxRow" style="display:none;">
+                        <label class="stat-label" id="hallTaxLabel">الضريبة</label>
+                        <div id="hallTaxAmount" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-row total-row">
+                        <label class="stat-label">الاجمالي العام</label>
+                        <div id="totalAmountt" class="stat-value">00.00</div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            </tr>
+            </td>
+
+<div class="vvv">
+            <button class="btn-footer" onclick="deleteSelectedRows()">حذف</button>
+            <button class="btn-footerD" onclick="openDiscountChoiceModal()">خصم</button>
+            <button id="invoicePrintActionButton" class="btn-footer-save" onclick="handleInvoicePrintAction()">طباعة الفاتورة</button>
+</div>
+
+            <!-- نافذة اختيار نوع الخصم -->
+            <div id="discountChoiceModal" class="modal">
+                <div class="modal-content discount-choice-content">
+                    <span class="close-btn" onclick="closeDiscountChoiceModal()">×</span>
+                    <h2 style="color: var(--header-text, var(--accent-color)); font-weight: 800;">💰 اختر نوع الخصم</h2>
+                    <p style="color: var(--text-primary); opacity: 0.7; margin-top: 10px; font-weight: 600;">هل تود
+                        تطبيق الخصم على كامل الفاتورة أم على صنف محدد؟</p>
+
+                    <div class="discount-options">
+                        <button class="discount-option-btn btn-order-discount" onclick="selectDiscountType('order')">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>خصم فاتورة</span>
+                        </button>
+                        <button class="discount-option-btn btn-item-discount" onclick="selectDiscountType('item')">
+                            <i class="fas fa-tags"></i>
+                            <span>خصم صنف</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نافذة خيارات الطباعة للصالة -->
+            <div id="printOptionsModal" class="modal">
+                <div class="modal-content discount-choice-content"  style="margin-top: 200px;">
+                    <span class="close-btn" onclick="closePrintOptionsModal()">&times;</span>
+                    <h2 style="color: var(--header-text, var(--accent-color)); font-weight: 800;">🖨️ خيارات الطباعة
+                    </h2>
+                    <p style="color: var(--text-primary); opacity: 0.7; margin-top: 10px; font-weight: 600;">اختر نوع
+                        العملية</p>
+
+                    <div class="discount-options">
+                        <button class="discount-option-btn btn-order-discount" onclick="handlePayment()">
+                            <i class="fas fa-money-check-alt"></i>
+                            <span>سداد</span>
+                            <small style="font-size: 0.8rem; opacity: 0.8; font-size: 18px; margin-top: 5px;">فتح نافذة الدفع
+                                والطباعة</small>
+                        </button>
+                        <button class="discount-option-btn btn-item-discount" onclick="handlePreparation()">
+                            <i class="fas fa-utensils"></i>
+                            <span>تجهيز</span>
+                            <small style="font-size: 0.8rem; opacity: 0.8; font-size: 18px; margin-top: 5px;">طباعة فاتورة المطبخ
+                                فقط</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Modal (نافذة الدفع) -->
+            <div id="checkoutModal" class="modal">
+                <div class="modal-content" style="max-width: 400px; width: 400px; margin-top: 200px;">
+                    <span class="close-btn" onclick="closeCheckoutModal()">×</span>
+                    <h2 style="color: var(--header-text, var(--accent-color)); font-weight: 800;">💳 إتمام عملية الدفع
+                    </h2>
+
+                    <div class="checkout-summary">
+                        <div class="checkout-row total">
+                            <span>إجمالي الحساب:</span>
+                            <span id="checkoutTotal" style="font-weight: 800;">0.00</span>
+                        </div>
+                        <div class="checkout-row">
+                            <span>المدفوع:</span>
+                            <input type="number" id="amountPaidInput" placeholder="0" oninput="updateCheckoutChange()">
+                        </div>
+                        <div class="checkout-row change">
+                            <span>الباقي:</span>
+                            <span id="changeAmount">0.00</span>
+                        </div>
+                        <div class="checkout-row" id="customerNameRow"
+                            style="display: none; border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 10px;">
+                            <span>اسم العميل:</span>
+                            <input type="text" id="customerNameInput" placeholder="اسم العميل"
+                                style="width: 60%; padding: 5px; border-radius: 5px; border: 1px solid #ccc;">
+                        </div>
+                    </div>
+
+                    <div class="payment-methods">
+                        <label class="payment-method-item">
+                            <input type="radio" name="paymentMethod" value="cash" checked> كاش
+                        </label>
+                        <label class="payment-method-item">
+                            <input type="radio" name="paymentMethod" value="visa"> فيزا
+                        </label>
+                        <label class="payment-method-item">
+                            <input type="radio" name="paymentMethod" value="insta"> إنستا
+                        </label>
+                    </div>
+
+                
+                    <div class="control-buttons">
+                        <button class="action-btn enter-btn" style="width: 100%; height: 60px; font-size: 1.3rem;"
+                            onclick="processFinalPrint()">
+                            <i class="fas fa-print"></i> طباعة الفاتورة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+
+
+    <!-- الأزرار في الفوتر أسفل الصفحة -->
+
+
+
+
+
+    <script>
+        
+        // === وظائف الآلة الحاسبة ===
+        let calcCurrentValue = '0';
+        let calcPreviousValue = '';
+        let calcOperation = null;
+
+        function openCalculator() {
+            document.getElementById('calculatorModal').style.display = 'block';
+        }
+
+        function closeCalculator() {
+            document.getElementById('calculatorModal').style.display = 'none';
+            clearCalc();
+        }
+
+        // إغلاق النوافذ عند الضغط خارج المحتوى
+        window.onclick = function (event) {
+            const modals = [
+                'calculatorModal', 'deliveryModal', 'notesModal',
+                'customDiscountModal', 'itemDiscountModal',
+                'discountChoiceModal', 'printOptionsModal', 'checkoutModal',
+                'gramsModal'
+            ];
+
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) {
+                    if (id === 'calculatorModal') closeCalculator();
+                    else if (id === 'deliveryModal') closeDeliveryModal();
+                    else if (id === 'notesModal') modal.style.display = "none";
+                    else if (id === 'customDiscountModal') closeCustomDiscountModal();
+                    else if (id === 'itemDiscountModal') closeItemDiscountModal();
+                    else if (id === 'discountChoiceModal') closeDiscountChoiceModal();
+                    else if (id === 'printOptionsModal') closePrintOptionsModal();
+                    else if (id === 'checkoutModal') closeCheckoutModal();
+                    else if (id === 'gramsModal') modal.remove();
+                }
+            });
+        };
+
+        function updateCalcDisplay() {
+            document.getElementById('calcDisplay').textContent = calcCurrentValue;
+        }
+
+        function appendCalc(value) {
+            if (calcCurrentValue === '0' && value !== '.') {
+                calcCurrentValue = value;
+            } else if (value === '.' && calcCurrentValue.includes('.')) {
+                return; // منع إضافة نقطة عشرية ثانية
+            } else {
+                calcCurrentValue += value;
+            }
+            updateCalcDisplay();
+        }
+
+        function clearCalc() {
+            calcCurrentValue = '0';
+            calcPreviousValue = '';
+            calcOperation = null;
+            updateCalcDisplay();
+        }
+
+        function deleteLastCalc() {
+            if (calcCurrentValue.length > 1) {
+                calcCurrentValue = calcCurrentValue.slice(0, -1);
+            } else {
+                calcCurrentValue = '0';
+            }
+            updateCalcDisplay();
+        }
+
+        function calculateResult() {
+            try {
+                // استخدام Function بدلاً من eval لمزيد من الأمان
+                const result = Function('"use strict"; return (' + calcCurrentValue + ')')();
+                calcCurrentValue = result.toString();
+                updateCalcDisplay();
+            } catch (error) {
+                calcCurrentValue = 'خطأ';
+                updateCalcDisplay();
+                setTimeout(() => {
+                    clearCalc();
+                }, 1500);
+            }
+        }
+
+        // دعم لوحة المفاتيح للنوافذ المنبثقة (الآلة الحاسبة، البحث، والخصومات)
+        document.addEventListener('keydown', function (event) {
+            const calcModal = document.getElementById('calculatorModal');
+            const deliveryModal = document.getElementById('deliveryModal');
+            const customDiscountModal = document.getElementById('customDiscountModal');
+            const itemDiscountModal = document.getElementById('itemDiscountModal');
+
+            const key = event.key;
+
+            // 1. دعم الآلة الحاسبة
+            if (calcModal && calcModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    appendCalc(key);
+                } else if (key === '.') {
+                    appendCalc('.');
+                } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                    appendCalc(key);
+                } else if (key === 'Enter' || key === '=') {
+                    event.preventDefault();
+                    calculateResult();
+                } else if (key === 'Backspace') {
+                    deleteLastCalc();
+                } else if (key === 'Escape') {
+                    closeCalculator();
+                } else if (key === 'c' || key === 'C') {
+                    clearCalc();
+                }
+            }
+            // 2. دعم نافذة البحث عن عميل (بدء الطلب)
+           // 2. دعم نافذة البحث عن عميل (بدء الطلب)
+else if (deliveryModal && deliveryModal.style.display === 'block') {
+    if (/[0-9٠-٩۰-۹]/.test(key)) {
+        if (document.activeElement.id !== 'clientInput') {
+            appendToInput(key);
+        }
+    } else if (key === 'Enter') {
+        if (document.activeElement.id !== 'clientInput') {
+            event.preventDefault();
+            searchClientAndProceed();
+        }
+    } else if (key === 'Backspace') {
+        if (document.activeElement.id !== 'clientInput') {
+            deleteLastChar();
+        }
+    } else if (key === 'Escape') {
+        closeDeliveryModal();
+    }
+}
+            // 3. دعم خصم الفاتورة
+            else if (customDiscountModal && customDiscountModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    appendToDiscountInput(key);
+                } else if (key === 'Enter') {
+                    event.preventDefault();
+                    applyCustomDiscount();
+                } else if (key === 'Backspace') {
+                    deleteLastDiscountChar();
+                } else if (key === 'Escape') {
+                    closeCustomDiscountModal();
+                }
+            }
+            // 4. دعم خصم الصنف
+            else if (itemDiscountModal && itemDiscountModal.style.display === 'block') {
+                if (/[0-9]/.test(key)) {
+                    appendToItemDiscountInput(key);
+                } else if (key === 'Enter') {
+                    event.preventDefault();
+                    applyItemDiscount();
+                } else if (key === 'Backspace') {
+                    deleteLastItemDiscountChar();
+                } else if (key === 'Escape') {
+                    closeItemDiscountModal();
+                }
+            }
+            // 5. دعم نافذة الدفع (Checkout Modal)
+            else if (document.getElementById('checkoutModal').style.display === 'block') {
+                if (key === 'Enter') {
+                    event.preventDefault();
+                    processFinalPrint();
+                } else if (key === 'Escape') {
+                    closeCheckoutModal();
+                } else if (key.toLowerCase() === 'c') {
+                    document.querySelector('input[name="paymentMethod"][value="cash"]').checked = true;
+                } else if (key.toLowerCase() === 'v') {
+                    document.querySelector('input[name="paymentMethod"][value="visa"]').checked = true;
+                } else if (key.toLowerCase() === 'i') {
+                    document.querySelector('input[name="paymentMethod"][value="insta"]').checked = true;
+                }
+            }
+        });
+
+
+
+
+
+
+
+
+
+function searchClientAndProceed() {
+    const searchInput = document.getElementById('clientInput');
+    if (!searchInput) return;
+    const foundClient = searchClient();
+    if (!foundClient) return;
+
+    window.currentFoundClient = foundClient;
+    if (typeof confirmClientSelection === 'function') {
+        confirmClientSelection();
+    } else {
+        console.warn('دالة تأكيد اختيار العميل غير متاحة.');
+    }
+}
+
+function addCustomerFromSearch() {
+    const input = document.getElementById('clientInput');
+    if (!input) return;
+    const phone = input.value
+        .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+        .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+        .replace(/\D/g, '');
+    if (phone.length < 2) {
+        searchClient();
+        return;
+    }
+    if (typeof window.guardInvoiceEditNavigation === 'function' &&
+        !window.guardInvoiceEditNavigation()) {
+        return;
+    }
+    window.location.href = `New_Customar.html?phone=${encodeURIComponent(phone)}`;
+}
+
+ function confirmClientSelection() {
+    const activeClient = window.currentFoundClient || window.currentFoundClientData;
+    
+    if (activeClient) {
+        // 1. تعيين بيانات العميل في المتغير العام لكي يتعرف عليه نظام الحفظ والمجاعيم
+        currentClientData = activeClient;
+        currentSaleType = 'توصيل';
+        
+        // 2. استدعاء دالة تحديث الهيدر الرسمية لعرض اسم العميل ورقم تليفونه وتحديث الشريط العلوي بالكامل
+        if (typeof applyClientData === 'function') {
+            applyClientData(activeClient);
+        } else if (typeof updateClientInfoDisplay === 'function') {
+            updateClientInfoDisplay(activeClient);
+        }
+
+        // 3. تحديث قيمة خدمة التوصيل في الواجهة
+        const deliveryFeeElement = document.getElementById('deliveryFee');
+        const deliveryFee = parseFloat(activeClient.deliveryFee) || 0;
+        if (deliveryFeeElement) {
+            deliveryFeeElement.textContent = deliveryFee.toFixed(2);
+        }
+
+        // 4. حفظ البيانات في التخزين المحلي
+        localStorage.setItem('currentClientData', JSON.stringify(activeClient));
+
+        // 5. إعادة احتساب المجاميع
+        if (typeof updateTotals === 'function') {
+            updateTotals();
+        }
+
+        // 6. إغلاق نافذة البحث
+        closeDeliveryModal();
+    } else {
+        showPremiumAlert('اختر عميلًا مطابقًا أو استخدم زر إضافة عميل جديد.', 'warning');
+    }
+}
+
+
+
+
+
+
+
+
+
+        function openDeliveryWindow() {
+            document.getElementById('clientInput').value = '';
+            updateClientDisplay(null);
+            document.getElementById('deliveryModal').style.display = 'block';
+            // التركيز التلقائي على حقل الإدخال
+            setTimeout(() => {
+                document.getElementById('clientInput').focus();
+            }, 100);
+        }
+
+        function closeDeliveryModal() {
+            document.getElementById('deliveryModal').style.display = 'none';
+        }
+
+     
+        // تعطيل القائمة المنسدلة للزر الأيمن على مستوى الصفحة بالكامل
+        document.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+        });
+
+
+
+
+
+    </script>
+
+    <!-- نافذة الخصم المخصص -->
+    <!-- نافذة الخصم المخصص للفاتورة -->
+<div id="customDiscountModal" class="modal" style="display: none; position: fixed; z-index: 10005; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; direction: rtl;">
+    
+    <style>
+        /* تنسيق كارت النافذة الزجاجي */
+        #customDiscountModal .modal-content {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            padding: 20px;
+            width: 90%;
+            max-width: 360px;
+            position: relative;
+            margin: auto;
+            animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScaleUp {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* زر الإغلاق السريع (X) */
+        #customDiscountModal .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        #customDiscountModal .close-btn:hover {
+            color: #ff4757;
+        }
+
+        /* شبكة أزرار الآلة الحامبة (Numpad) */
+        #customDiscountModal .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* أزرار الأرقام */
+        #customDiscountModal .numpad button {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+
+        #customDiscountModal .numpad button:active {
+            transform: scale(0.93);
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+
+        /* زر المسح الشامل */
+        #customDiscountModal .numpad button.clear {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ff4d4d;
+            font-size: 1.1rem;
+            font-family: 'Cairo', sans-serif;
+        }
+        #customDiscountModal .numpad button.clear:active {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* زر حذف آخر حرف */
+        #customDiscountModal .numpad button.operator {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+        #customDiscountModal .numpad button.operator:active {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        /* أزرار التحكم السفلية (تطبيق / إلغاء) */
+        #customDiscountModal .control-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        #customDiscountModal .action-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        #customDiscountModal .enter-btn {
+            background: linear-gradient(135deg, #2ed573 0%, #26af5f 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(38, 175, 95, 0.3);
+        }
+        #customDiscountModal .enter-btn:active { transform: scale(0.96); }
+
+        #customDiscountModal .cancel-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        #customDiscountModal .cancel-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+        /* تكيّف النافذة وانكماشها الذكي التلقائي عند زوم 175% */
+        @media screen and (max-width: 1200px), screen and (max-height: 750px) {
+            #customDiscountModal .modal-content {
+                max-width: 310px !important;
+                padding: 15px !important;
+                border-radius: 18px !important;
+            }
+            #customDiscountModal h2 {
+                font-size: 1.1rem !important;
+                margin-bottom: 10px !important;
+            }
+            #customDiscountModal .form-groupp label {
+                font-size: 0.85rem !important;
+                margin-bottom: 6px !important;
+            }
+            #customDiscountModal #customDiscountInput {
+                padding: 8px !important;
+                font-size: 1.6rem !important;
+                border-radius: 10px !important;
+                margin-bottom: 12px !important;
+            }
+            #customDiscountModal .numpad {
+                gap: 6px !important;
+                margin-bottom: 12px !important;
+            }
+            #customDiscountModal .numpad button {
+                padding: 8px 0 !important;
+                font-size: 1.2rem !important;
+                border-radius: 10px !important;
+            }
+            #customDiscountModal .numpad button.clear { font-size: 0.95rem !important; }
+            #customDiscountModal .action-btn {
+                padding: 9px !important;
+                font-size: 0.9rem !important;
+                border-radius: 10px !important;
+            }
+        }
+    </style>
+
+    <div class="modal-content">
+        <span class="close-btn"  onclick="closeCustomDiscountModal()">×</span>
+        
+        <h2 style="font-family: 'Cairo', sans-serif; font-size: 1.3rem; color: #ffffff; text-align: center; margin-top: 5px; margin-bottom: 15px; font-weight: 700;">
+            💰 إدخال خصم فاتورة
+        </h2>
+        
+        <div class="modal-body-content">
+            <div class="input-section">
+                <div class="form-groupp">
+                    <label for="customDiscountInput" style="font-family: 'Cairo', sans-serif; display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 0.95rem;">
+                        نسبة الخصم (%):
+                    </label>
+                    <input type="text" id="customDiscountInput" placeholder="0" readonly style="width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; color: #2ed573; font-weight: 700; font-size: 2rem; text-align: center; margin-bottom: 15px; box-sizing: border-box; font-family: monospace; shadow: inset 0 2px 8px rgba(0,0,0,0.5);">
+                </div>
+                
+                <div class="numpad">
+                    <button onclick="appendToDiscountInput('7')">7</button>
+                    <button onclick="appendToDiscountInput('8')">8</button>
+                    <button onclick="appendToDiscountInput('9')">9</button>
+                    
+                    <button onclick="appendToDiscountInput('4')">4</button>
+                    <button onclick="appendToDiscountInput('5')">5</button>
+                    <button onclick="appendToDiscountInput('6')">6</button>
+                    
+                    <button onclick="appendToDiscountInput('1')">1</button>
+                    <button onclick="appendToDiscountInput('2')">2</button>
+                    <button onclick="appendToDiscountInput('3')">3</button>
+                    
+                    <button class="clear" onclick="clearDiscountInput()">مسح</button>
+                    <button onclick="appendToDiscountInput('0')">0</button>
+                    <button class="operator" onclick="deleteLastDiscountChar()">⌫</button>
+                </div>
+                
+                <div class="control-buttons">
+                    <button id="applyCustomDiscountBtn" class="action-btn enter-btn" onclick="applyCustomDiscount()">تطبيق</button>
+                    <button class="action-btn cancel-btn" onclick="closeCustomDiscountModal()">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ <div id="itemDiscountModal" class="modal" style="display: none; position: fixed; z-index: 10006; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; direction: rtl;">
+    
+    <style>
+        /* تنسيق كارت النافذة الزجاجي */
+        #itemDiscountModal .modal-content {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            padding: 20px;
+            width: 90%;
+            max-width: 360px;
+            position: relative;
+            margin: auto;
+            animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScaleUp {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* زر الإغلاق السريع (X) */
+        #itemDiscountModal .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        #itemDiscountModal .close-btn:hover {
+            color: #ff4757;
+        }
+
+        /* شبكة أزرار الآلة الحاسبة (Numpad) */
+        #itemDiscountModal .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* أزرار الأرقام */
+        #itemDiscountModal .numpad button {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+
+        #itemDiscountModal .numpad button:active {
+            transform: scale(0.93);
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+
+        /* زر المسح الشامل */
+        #itemDiscountModal .numpad button.clear {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ff4d4d;
+            font-size: 1.1rem;
+            font-family: 'Cairo', sans-serif;
+        }
+        #itemDiscountModal .numpad button.clear:active {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* زر حذف آخر حرف */
+        #itemDiscountModal .numpad button.operator {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+        #itemDiscountModal .numpad button.operator:active {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        /* أزرار التحكم السفلية (تطبيق / إلغاء) */
+        #itemDiscountModal .control-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        #itemDiscountModal .action-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        #itemDiscountModal .enter-btn {
+            background: linear-gradient(135deg, #2ed573 0%, #26af5f 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(38, 175, 95, 0.3);
+        }
+        #itemDiscountModal .enter-btn:active { transform: scale(0.96); }
+
+        #itemDiscountModal .cancel-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        #itemDiscountModal .cancel-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+        /* تكيّف النافذة وانكماشها الذكي التلقائي عند زوم 175% */
+        @media screen and (max-width: 1200px), screen and (max-height: 750px) {
+            #itemDiscountModal .modal-content {
+                max-width: 310px !important;
+                padding: 15px !important;
+                border-radius: 18px !important;
+            }
+            #itemDiscountModal h2 {
+                font-size: 1.1rem !important;
+                margin-bottom: 10px !important;
+            }
+            #itemDiscountModal .form-groupp label {
+                font-size: 0.85rem !important;
+                margin-bottom: 6px !important;
+            }
+            #itemDiscountModal #itemDiscountInput {
+                padding: 8px !important;
+                font-size: 1.6rem !important;
+                border-radius: 10px !important;
+                margin-bottom: 12px !important;
+            }
+            #itemDiscountModal .numpad {
+                gap: 6px !important;
+                margin-bottom: 12px !important;
+            }
+            #itemDiscountModal .numpad button {
+                padding: 8px 0 !important;
+                font-size: 1.2rem !important;
+                border-radius: 10px !important;
+            }
+            #itemDiscountModal .numpad button.clear { font-size: 0.95rem !important; }
+            #itemDiscountModal .action-btn {
+                padding: 9px !important;
+                font-size: 0.9rem !important;
+                border-radius: 10px !important;
+            }
+        }
+    </style>
+
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeItemDiscountModal()">×</span>
+        
+        <h2 style="font-family: 'Cairo', sans-serif; font-size: 1.3rem; color: #ffffff; text-align: center; margin-top: 5px; margin-bottom: 15px; font-weight: 700;">
+            💰 خصم على الصنف
+        </h2>
+        
+        <div class="modal-body-content">
+            <div class="input-section">
+                <div class="form-groupp">
+                    <label for="itemDiscountInput" style="font-family: 'Cairo', sans-serif; display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 0.95rem;">
+                        أدخل نسبة الخصم (%):
+                    </label>
+                    <input type="text" id="itemDiscountInput" placeholder="0" readonly style="width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; color: #2ed573; font-weight: 700; font-size: 2rem; text-align: center; margin-bottom: 15px; box-sizing: border-box; font-family: monospace; box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);">
+                </div>
+                
+                <div class="numpad">
+                    <button onclick="appendToItemDiscountInput('7')">7</button>
+                    <button onclick="appendToItemDiscountInput('8')">8</button>
+                    <button onclick="appendToItemDiscountInput('9')">9</button>
+                    
+                    <button onclick="appendToItemDiscountInput('4')">4</button>
+                    <button onclick="appendToItemDiscountInput('5')">5</button>
+                    <button onclick="appendToItemDiscountInput('6')">6</button>
+                    
+                    <button onclick="appendToItemDiscountInput('1')">1</button>
+                    <button onclick="appendToItemDiscountInput('2')">2</button>
+                    <button onclick="appendToItemDiscountInput('3')">3</button>
+                    
+                    <button class="clear" onclick="clearItemDiscountInput()">مسح</button>
+                    <button onclick="appendToItemDiscountInput('0')">0</button>
+                    <button class="operator" onclick="deleteLastItemDiscountChar()">⌫</button>
+                </div>
+                
+                <div class="control-buttons">
+                    <button id="applyItemDiscountBtn" class="action-btn enter-btn" onclick="applyItemDiscount()">تطبيق الخصم</button>
+                    <button class="action-btn cancel-btn" onclick="closeItemDiscountModal()">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="permissions.js"></script> <!-- نظام الصلاحيات -->
+    <script src="script.js?v=invoice-row-blank-area-20261206-0350"></script> <!-- ربط ملف جافا سكريبت -->
+    <script src="invoice_edit.js"></script> <!-- وظيفة تعديل الفواتير -->
+
+    <script>
+        // === نظام لوحة المفاتيح الشاملة والذكية المطور لشاشة المبيعات ===
+let currentActiveInput = null;
+let isArabic = true;
+let isShift = false;
+
+// توزيع الحروف القياسية للغتين العربية والإنجليزية
+const layouts = {
+    ar: [
+        ["١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "٠", "-"],
+        ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
+        ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط", "ذ"],
+        ["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "إ", "أ"]
+    ],
+    en: [
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
+        ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]"],
+        ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "\\"],
+        ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "?", "!"]
+    ]
+};
+
+// تتبع الحقل المفتوح حالياً تلقائياً بمجرد نقر الماوس أو التركيز عليه
+document.addEventListener('focusin', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        currentActiveInput = e.target;
+    }
+});
+
+document.addEventListener('click', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        currentActiveInput = e.target;
+    }
+});
+
+// دالة فتح وإغلاق الكيبورد
+function toggleFullKeyboard() {
+    const kbd = document.getElementById('fullKeyboardModal');
+    const trigger = document.querySelector('.keyboard-toggle');
+    const isOpen = kbd.style.display === 'block';
+    if (isOpen) {
+        kbd.style.display = 'none';
+        document.body.classList.remove('keyboard-open');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    } else {
+        kbd.style.display = 'block';
+        document.body.classList.add('keyboard-open');
+        if (trigger) trigger.setAttribute('aria-expanded', 'true');
+        renderKeyboard();
+        const focusedInput = document.activeElement;
+        if (focusedInput instanceof HTMLInputElement || focusedInput instanceof HTMLTextAreaElement) {
+            currentActiveInput = focusedInput;
+        }
+    }
+}
+
+document.querySelector('.keyboard-toggle')?.addEventListener('mousedown', event => event.preventDefault());
+
+document.addEventListener('wheel', function(e) {
+    // إذا كان المستخدم يحاول التمرير أفقياً (يمين أو يسار)
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault();
+    }
+}, { passive: false });
+
+// دالة بناء الكيبورد على الشاشة وحقن الأزرار
+function renderKeyboard() {
+    const container = document.getElementById('kbdContainer');
+    container.innerHTML = '';
+    const currentLayout = isArabic ? layouts.ar : layouts.en;
+
+    currentLayout.forEach((row, rowIndex) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'kbd-row';
+
+        // إضافة زر الـ Shift في السطر الأخير للغة الإنجليزية
+        if (!isArabic && rowIndex === 3) {
+            const shiftKey = document.createElement('button');
+            shiftKey.className = `kbd-key wide ${isShift ? 'active' : ''}`;
+            shiftKey.textContent = 'Shift';
+            shiftKey.onclick = () => { isShift = !isShift; renderKeyboard(); };
+            rowDiv.appendChild(shiftKey);
+        }
+
+        row.forEach(char => {
+            const keyBtn = document.createElement('button');
+            keyBtn.className = 'kbd-key';
+            let finalChar = char;
+            if (!isArabic && isShift) finalChar = char.toUpperCase();
+            
+            keyBtn.textContent = finalChar;
+            keyBtn.onclick = () => handleKeyPress(finalChar);
+            rowDiv.appendChild(keyBtn);
+        });
+
+        // إضافة زر الـ Backspace للحذف في السطر الأول
+        if (rowIndex === 0) {
+            const backspaceKey = document.createElement('button');
+            backspaceKey.className = 'kbd-key backspace';
+            backspaceKey.innerHTML = '⌫';
+            backspaceKey.onclick = () => handleKeyPress('BACKSPACE');
+            rowDiv.appendChild(backspaceKey);
+        }
+
+        container.appendChild(rowDiv);
+    });
+
+    // السطر الأخير للأزرار الكبيرة (مسافة، تغيير لغة، زر الإدخال)
+    const lastRow = document.createElement('div');
+    lastRow.className = 'kbd-row';
+
+    const langBtn = document.createElement('button');
+    langBtn.className = 'kbd-key wide';
+    langBtn.textContent = isArabic ? 'English' : 'العربية';
+    langBtn.onclick = () => { isArabic = !isArabic; renderKeyboard(); };
+
+    const spaceBtn = document.createElement('button');
+    spaceBtn.className = 'kbd-key space';
+    spaceBtn.textContent = 'Space';
+    spaceBtn.onclick = () => handleKeyPress(' ');
+
+    const enterBtn = document.createElement('button');
+    enterBtn.className = 'kbd-key wide';
+    enterBtn.style.background = '#28a745';
+    enterBtn.style.color = 'white';
+    enterBtn.textContent = 'Enter';
+    enterBtn.onclick = () => handleKeyPress('ENTER');
+
+    lastRow.appendChild(langBtn);
+    lastRow.appendChild(spaceBtn);
+    lastRow.appendChild(enterBtn);
+    container.appendChild(lastRow);
+}
+
+// دالة معالجة الضغط على الحروف والكتابة المضمونة داخل الحقل
+function handleKeyPress(char) {
+    if (!currentActiveInput || !document.body.contains(currentActiveInput) || currentActiveInput.disabled) {
+        const focusedInput = document.activeElement;
+        if (focusedInput instanceof HTMLInputElement || focusedInput instanceof HTMLTextAreaElement) {
+            currentActiveInput = focusedInput;
+        }
+    }
+    
+    if (!currentActiveInput) return;
+
+    if (char === 'ENTER') {
+        // إنشاء وإطلاق حدث الضغط على زر Enter الحقيقي للمتصفح لتشغيل عمليات البحث أو التأكيد فوراً
+        const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true });
+        currentActiveInput.dispatchEvent(enterEvent);
+        
+        const changeEvent = new Event('change', { bubbles: true });
+        currentActiveInput.dispatchEvent(changeEvent);
+    } else {
+        const input = currentActiveInput;
+        const value = input.value || '';
+        const supportsSelection = input instanceof HTMLTextAreaElement ||
+            ['text', 'search', 'tel', 'url', 'password'].includes(input.type);
+        const start = supportsSelection && Number.isInteger(input.selectionStart)
+            ? input.selectionStart
+            : value.length;
+        const end = supportsSelection && Number.isInteger(input.selectionEnd)
+            ? input.selectionEnd
+            : start;
+
+        if (supportsSelection) {
+            const deleteStart = char === 'BACKSPACE' && start === end ? Math.max(0, start - 1) : start;
+            input.setRangeText(char === 'BACKSPACE' ? '' : char, deleteStart, end, 'end');
+        } else if (char === 'BACKSPACE') {
+            input.value = value.slice(0, -1);
+        } else {
+            input.value = value + char;
+        }
+    }
+
+    // الأهم لشاشة المبيعات: إطلاق جميع أحداث التحديث الفوري (Input & Change)
+    // لكي يشعر كود نظام الكاشير أن هناك كتابة حقيقية تمت داخل الـ Modal
+    const inputEvent = new Event('input', { bubbles: true });
+    currentActiveInput.dispatchEvent(inputEvent);
+    
+}
+    window.addEventListener('DOMContentLoaded', () => {
+    const savedItemsJson = localStorage.getItem('savedCurrentOrderItems');
+    if (savedItemsJson) {
+        const items = JSON.parse(savedItemsJson);
+        const tableBody = document.querySelector('#invoiceTableBody') || document.querySelector('#cartTableBody');
+        
+        if (tableBody && items.length > 0) {
+            // تفريغ الجدول أولاً لتجنب التكرار
+            tableBody.innerHTML = '';
+            
+            items.forEach(item => {
+                // قم هنا بإعادة إنشاء الصفوف وإضافتها للجدول بالطريقة التي تستخدمها في برمجتك
+                // مثال مبسط:
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.price}</td>
+                    <td><input type="number" class="item-qty" value="${item.quantity}" /></td>
+                    <!-- باقي أعمدة الجدول -->
+                `;
+                tableBody.appendChild(newRow);
+            });
+
+            // تحديث المجاميع بعد استرجاع العناصر
+            if (typeof updateTotals === 'function') {
+                updateTotals();
+            }
+        }
+    }
+});
+        // === Hall Table Order Management ===
+        let currentTableInfo = null;
+
+     function checkTableOrder() {
+            // 🛑 حماية: إذا كنا في وضع تعديل فاتورة حالية، لا تقم بتغيير السياق أو مسح الجدول
+            if (localStorage.getItem('editingInvoiceNumber')) {
+                console.log('⚠️ نحن في وضع تعديل فاتورة، تم تخطي إعادة تعيين الطاولة.');
+                return;
+            }
+
+            const tableData = localStorage.getItem('selected_table');
+
+            if (tableData) {
+                currentTableInfo = JSON.parse(tableData);
+                const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders') || '[]');
+                currentTableInfo.occupied = pendingOrders.some(
+                    order => String(order.tableId) === String(currentTableInfo.tableId)
+                );
+                if (currentTableInfo.type === 'hall') {
+                    localStorage.setItem('selected_table', JSON.stringify(currentTableInfo));
+                }
+
+                setTimeout(() => {
+                    if (currentTableInfo.type === 'hall') {
+                        const locSuffix = currentTableInfo.location ? ` [${currentTableInfo.location}]` : '';
+                        currentSaleType = `صالة - طاولة ${currentTableInfo.tableNumber}${locSuffix}`;
+
+                        if (typeof updateOrderHeader === 'function') {
+                            updateOrderHeader();
+                        }
+                    }
+                }, 100);
+
+                if (currentTableInfo.occupied) {
+                    loadPendingTableOrder();
+                    setTimeout(() => {
+                        if (typeof showPremiumAlert === 'function') {
+                            showPremiumAlert(`تابع طاولة رقم ${currentTableInfo.tableNumber}: تم تحميل الطلب المشغول، ويمكنك إضافة أصناف أو تعديل الكميات ثم السداد.`, 'info');
+                        }
+                    }, 350);
+                }
+            }
+        }
+
+        function loadPendingTableOrder() {
+            if (!currentTableInfo) return;
+
+            if (localStorage.getItem('editingInvoiceNumber')) return;
+
+            const pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders') || '[]');
+            const existingOrder = pendingOrders.find(order => String(order.tableId) === String(currentTableInfo.tableId));
+
+            if (!currentTableInfo.occupied) {
+                window.initialHallOrderItems = [];
+                return;
+            }
+
+            if (existingOrder && Array.isArray(existingOrder.items) && existingOrder.items.length > 0) {
+                clearCurrentOrder(false);
+
+                existingOrder.items.forEach(item => {
+                    if (typeof restoreDraftRow === 'function') {
+                        restoreDraftRow({
+                            itemName: item.label ? `${item.name} (${item.label})` : item.name,
+                            baseName: item.name,
+                            label: item.label || '',
+                            price: parseFloat(item.price) || 0,
+                            quantity: parseFloat(item.quantity || item.qty) || 1,
+                            itemDiscount: parseFloat(item.discount || 0),
+                            note: item.note || ''
+                        });
+                        const rows = document.querySelectorAll('#data-table tbody tr');
+                        const lastRow = rows[rows.length - 1];
+                        if (lastRow) {
+                            lastRow.setAttribute('data-is-pending', 'true');
+                            lastRow.setAttribute('data-base-name', item.name || '');
+                            lastRow.setAttribute('data-item-label', item.label || '');
+                            lastRow.setAttribute('data-note', item.note || '');
+                        }
+                    }
+                });
+
+                selectedQuantity = '';
+                if (typeof updateTotals === 'function') updateTotals();
+                window.initialHallOrderItems = JSON.parse(JSON.stringify(existingOrder.items));
+
+                showPremiumAlert(
+                    `تابع طاولة رقم ${currentTableInfo.tableNumber}: تم تحميل الطلب المشغول، ويمكنك إضافة أصناف أو تعديل الكميات قبل السداد.`,
+                    'info'
+                );
+            } else {
+                window.initialHallOrderItems = [];
+            }
+        }
+
+        // --- نظام تتبع التعديلات (Hall Change Tracking) ---
+        function getHallOrderChanges() {
+            const currentItems = getCurrentOrderData().items;
+            const initialItems = window.initialHallOrderItems || [];
+            const changes = { added: [], removed: [], modified: [], hasChanges: false };
+
+            const normalizeItemKey = item => [
+                String(item.name || item.baseName || '').trim(),
+                String(item.label || '').trim(),
+                String(item.note || '').trim()
+            ].join('|');
+
+            const aggregate = items => {
+                const result = new Map();
+                items.forEach(item => {
+                    const quantity = parseFloat(item.quantity || item.qty) || 0;
+                    if (quantity <= 0) return;
+                    const key = normalizeItemKey(item);
+                    const existing = result.get(key);
+                    if (existing) {
+                        existing.quantity += quantity;
+                    } else {
+                        result.set(key, { ...item, quantity });
+                    }
+                });
+                return result;
+            };
+
+            const initialMap = aggregate(initialItems);
+            const currentMap = aggregate(currentItems);
+
+            currentMap.forEach((currentItem, key) => {
+                const initialItem = initialMap.get(key);
+                const oldQuantity = initialItem ? initialItem.quantity : 0;
+                const newQuantity = currentItem.quantity;
+
+                if (oldQuantity === 0) {
+                    changes.added.push({ ...currentItem, quantity: newQuantity });
+                    changes.hasChanges = true;
+                } else if (newQuantity > oldQuantity) {
+                    changes.modified.push({
+                        ...currentItem,
+                        oldQuantity,
+                        newQuantity,
+                        quantity: newQuantity - oldQuantity,
+                        changeType: 'زيادة'
+                    });
+                    changes.hasChanges = true;
+                } else if (newQuantity < oldQuantity) {
+                    changes.modified.push({
+                        ...currentItem,
+                        oldQuantity,
+                        newQuantity,
+                        quantity: oldQuantity - newQuantity,
+                        changeType: 'إنقاص'
+                    });
+                    changes.hasChanges = true;
+                }
+            });
+
+            initialMap.forEach((initialItem, key) => {
+                const currentItem = currentMap.get(key);
+                if (!currentItem) {
+                    changes.removed.push({
+                        ...initialItem,
+                        quantity: initialItem.quantity,
+                        changeType: 'حذف كلي'
+                    });
+                    changes.hasChanges = true;
+                }
+            });
+
+            return changes;
+        }
+
+        async function handleInvoicePrintAction() {
+            const editingNumber = localStorage.getItem('editingInvoiceNumber');
+            const editBackup = editingNumber
+                ? JSON.parse(localStorage.getItem('tempInvoiceBackup') || 'null')
+                : null;
+            const isStaffOrder = localStorage.getItem('isStaffOrder') === 'true' ||
+                Boolean(editBackup && editBackup.isStaffOrder);
+
+            if (isStaffOrder) {
+                if (editBackup && editBackup.isStaffOrder) {
+                    localStorage.setItem('isStaffOrder', 'true');
+                    localStorage.setItem('staffOrderName', editBackup.staffName || editBackup.clientName || '');
+                }
+
+                const button = document.getElementById('invoicePrintActionButton');
+                if (button) button.disabled = true;
+                try {
+                    const printed = await printInvoice(true, false);
+                    if (printed && button) button.textContent = 'طباعة الفاتورة';
+                } finally {
+                    if (button) button.disabled = false;
+                }
+                return;
+            }
+
+            if (!localStorage.getItem('editingInvoiceNumber')) {
+                openPrintOptionsModal();
+                return;
+            }
+
+            openCheckoutModal(true);
+        }
+
+     function openPrintOptionsModal() {
+            const selectedTable = localStorage.getItem('selected_table');
+            // التحقق الشامل مما إذا كان الطلب صالة
+            if ((currentTableInfo && currentTableInfo.type === 'hall') || (currentSaleType && currentSaleType.includes('صالة')) || selectedTable) {
+                document.getElementById('printOptionsModal').style.display = 'block';
+            } else {
+                // للأنواع الأخرى (تيك أواي / توصيل)، افتح نافذة الدفع مباشرة
+                openCheckoutModal();
+            }
+        }
+        function closePrintOptionsModal() {
+            document.getElementById('printOptionsModal').style.display = 'none';
+        }
+
+        async function handlePayment() {
+            // Close the options modal
+            closePrintOptionsModal();
+
+            // Open the checkout modal (Force Full implicitly)
+            openCheckoutModal(true);
+        }
+
+        // === Checkout Modal Functions ===
+        let checkoutForceFull = false;
+
+        function openCheckoutModal(forceFull = false) {
+            const tableRows = document.querySelectorAll("#data-table tbody tr");
+            if (tableRows.length === 0) {
+                if (typeof showPremiumAlert === 'function') {
+                    showPremiumAlert('لا توجد أصناف في الطلب', 'error');
+                } else {
+                    alert('لا توجد أصناف في الطلب');
+                }
+                return;
+            }
+
+            checkoutForceFull = forceFull;
+            const totalStr = document.getElementById('totalAmountt').textContent;
+            const totalVal = parseFloat(totalStr) || 0;
+            const isEditingInvoice = Boolean(localStorage.getItem('editingInvoiceNumber'));
+            const updateButton = document.getElementById('invoicePrintActionButton');
+            const checkoutButton = document.querySelector('#checkoutModal .enter-btn');
+            if (updateButton && isEditingInvoice) updateButton.textContent = 'تحديث الفاتورة';
+            if (checkoutButton) {
+                checkoutButton.innerHTML = isEditingInvoice
+                    ? '<i class="fas fa-save"></i> تحديث الفاتورة'
+                    : '<i class="fas fa-print"></i> طباعة الفاتورة';
+            }
+
+            document.getElementById('checkoutTotal').textContent = totalVal.toFixed(2);
+
+            const amountInput = document.getElementById('amountPaidInput');
+            const editBackup = isEditingInvoice
+                ? JSON.parse(localStorage.getItem('tempInvoiceBackup') || 'null')
+                : null;
+            if (isEditingInvoice && editBackup) {
+                amountInput.value = String(parseFloat(editBackup.amountPaid ?? editBackup.total) || 0);
+                const paymentValues = { 'كاش': 'cash', 'فيزا': 'visa', 'انستا': 'insta' };
+                const savedMethod = paymentValues[editBackup.paymentMethod] || 'cash';
+                document.querySelector(`input[name="paymentMethod"][value="${savedMethod}"]`).checked = true;
+            } else if (currentSaleType === 'توصيل') {
+                amountInput.value = totalVal;
+            } else {
+                amountInput.value = '';
+            }
+
+            // إظهار حقل اسم العميل للتيك أواي فقط
+            const nameRow = document.getElementById('customerNameRow');
+            if (nameRow) {
+                if (currentSaleType === 'تيك اواي') {
+                    nameRow.style.display = 'flex';
+                    nameRow.style.justifyContent = 'space-between';
+                    nameRow.style.alignItems = 'center';
+                    document.getElementById('customerNameInput').value = '';
+                } else {
+                    nameRow.style.display = 'none';
+                }
+            }
+
+            updateCheckoutChange();
+            if (!isEditingInvoice) {
+                document.querySelector('input[name="paymentMethod"][value="cash"]').checked = true;
+            }
+            document.getElementById('checkoutModal').style.display = 'block';
+
+            // Focus on input for immediate keyboard usage
+            setTimeout(() => {
+                amountInput.focus();
+                amountInput.select();
+            }, 100);
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function appendToCheckoutInput(char) {
+            const input = document.getElementById('amountPaidInput');
+            input.value += char;
+            updateCheckoutChange();
+        }
+
+        function clearCheckoutInput() {
+            document.getElementById('amountPaidInput').value = '';
+            updateCheckoutChange();
+        }
+
+        function deleteLastCheckoutChar() {
+            const input = document.getElementById('amountPaidInput');
+            input.value = input.value.slice(0, -1);
+            updateCheckoutChange();
+        }
+
+        function updateCheckoutChange() {
+            const total = parseFloat(document.getElementById('checkoutTotal').textContent) || 0;
+            const paid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+            const change = paid - total;
+            document.getElementById('changeAmount').textContent = (change > 0 ? change : 0).toFixed(2);
+        }
+
+        async function processFinalPrint() {
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            const amountPaid = document.getElementById('amountPaidInput').value || '0';
+            const change = document.getElementById('changeAmount').textContent;
+            const customerName = document.getElementById('customerNameInput') ? document.getElementById('customerNameInput').value : '';
+            if (!currentTableInfo) {
+                try {
+                    currentTableInfo = JSON.parse(localStorage.getItem('selected_table') || 'null');
+                } catch (error) {
+                    console.error('تعذر قراءة بيانات طاولة الصالة قبل السداد:', error);
+                }
+            }
+            const occupiedValue = currentTableInfo && currentTableInfo.occupied;
+            const isHallOccupied = currentTableInfo?.type === 'hall' &&
+                (occupiedValue === true || occupiedValue === 'true' || occupiedValue === 1 || occupiedValue === '1');
+
+            // Store payment info globally so printInvoice can access it
+            window.currentPaymentInfo = {
+                method: { cash: 'كاش', visa: 'فيزا', insta: 'انستا' }[paymentMethod] || 'كاش',
+                paid: amountPaid,
+                change: change,
+                customerName: customerName
+            };
+
+            // Proceed to print
+            if (typeof printInvoice === 'function') {
+                const success = await printInvoice(checkoutForceFull, isHallOccupied, {
+                    closeAfterSave: true
+                });
+                if (success) {
+                    closeCheckoutModal();
+                    const updateButton = document.getElementById('invoicePrintActionButton');
+                    if (updateButton) updateButton.textContent = 'طباعة الفاتورة';
+                    const checkoutButton = document.querySelector('#checkoutModal .enter-btn');
+                    if (checkoutButton) checkoutButton.innerHTML = '<i class="fas fa-print"></i> طباعة الفاتورة';
+                } else {
+                    // If printing/saving failed, keep the modal open so user can try again
+                    console.error("Print failed, keeping modal open.");
+                    return;
+                }
+            } else {
+                closeCheckoutModal();
+                return;
+            }
+
+            // Mark table as available if it was a hall order
+            if (currentTableInfo) {
+                if (typeof updateTableStatus === 'function') await updateTableStatus(currentTableInfo.tableId, false);
+                if (typeof removePendingOrder === 'function') removePendingOrder(currentTableInfo.tableId);
+                localStorage.removeItem('selected_table');
+                currentTableInfo = null;
+            }
+        }
+
+        let hallPreparationInProgress = false;
+
+        async function handlePreparation() {
+            if (hallPreparationInProgress) return;
+            hallPreparationInProgress = true;
+            const preparationButton = document.querySelector('#printOptionsModal .btn-item-discount');
+            if (preparationButton) {
+                preparationButton.disabled = true;
+                preparationButton.dataset.originalText = preparationButton.innerHTML;
+                preparationButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جاري الإرسال</span>';
+            }
+            try {
+            if (!currentTableInfo) {
+                try {
+                    currentTableInfo = JSON.parse(localStorage.getItem('selected_table') || 'null');
+                } catch (error) {
+                    console.error('تعذر قراءة بيانات طاولة الصالة:', error);
+                }
+            }
+
+            if (!currentTableInfo || currentTableInfo.type !== 'hall' || currentTableInfo.tableId == null) {
+                showPremiumAlert('تعذر تحديد طاولة الصالة. اختر الطاولة مرة أخرى قبل إرسال الطلب للتجهيز.', 'error');
+                return;
+            }
+
+            // Get current order data
+            const orderData = getCurrentOrderData();
+
+            if (!orderData) {
+                showPremiumAlert('تعذر قراءة أصناف الطلب', 'error');
+                return;
+            }
+
+            // Identify Changes instead of just new rows
+            const changes = getHallOrderChanges();
+            const isOccupiedTable = !!(currentTableInfo && currentTableInfo.occupied);
+            const itemsToPrint = isOccupiedTable
+                ? [
+                    ...changes.added.map(item => ({
+                        ...item,
+                        quantity: parseFloat(item.quantity || item.qty) || 0,
+                        kitchenChangeType: 'إضافة'
+                    })),
+                    ...changes.modified
+                        .filter(change => change.changeType === 'زيادة')
+                        .map(change => ({
+                            ...change,
+                            quantity: (parseFloat(change.newQuantity) || 0) - (parseFloat(change.oldQuantity) || 0),
+                            kitchenChangeType: 'زيادة'
+                        }))
+                  ].filter(item => (parseFloat(item.quantity || item.qty) || 0) > 0)
+                : orderData.items;
+
+            if (isOccupiedTable && itemsToPrint.length === 0) {
+                showPremiumAlert('لا توجد إضافات أو زيادات جديدة للطباعة على المطبخ.', 'info');
+                return;
+            }
+
+            if (itemsToPrint.length === 0) {
+                showPremiumAlert('لا توجد أصناف تغيرت للطباعة على المطبخ.', 'info');
+                return;
+            }
+
+            let kitchenPrinted = false;
+            try {
+                if (typeof printKitchenInvoiceAuto !== 'function') {
+                    throw new Error('مسار توزيع أصناف المطبخ على طابعاتها غير متاح.');
+                }
+                const isUpdate = !!(currentTableInfo && currentTableInfo.occupied);
+                kitchenPrinted = await printKitchenInvoiceAuto({
+                    number: orderData.tableNumber || '',
+                    saleType: isOccupiedTable
+                        ? `تابع صالة - طاولة ${orderData.tableNumber || ''}`
+                        : 'صالة',
+                    tableNumber: orderData.tableNumber || '',
+                    location: orderData.location || '',
+                    isNewOrder: !isUpdate,
+                    isUpdate,
+                    items: itemsToPrint.map(item => ({
+                        ...item,
+                        qty: parseFloat(item.quantity || item.qty) || 0
+                    }))
+                }, false, {
+                    file: 'Index1.html',
+                    action: 'requestAction:kitchen'
+                });
+            } catch (error) {
+                console.error('تعذر إرسال فاتورة المطبخ من زر التجهيز:', error);
+                showPremiumAlert(`تعذر إرسال فاتورة المطبخ للطابعة: ${error.message || error}`, 'error');
+                return;
+            }
+            if (!kitchenPrinted) {
+                showPremiumAlert('تعذر إرسال فاتورة المطبخ للطابعة؛ الطلب لم يتم تفريغه. تحقق من الطابعة ثم أعد المحاولة.', 'error');
+                return;
+            }
+
+            // Save and clear the order only after the kitchen printer confirms it.
+            closePrintOptionsModal();
+            savePendingOrder(orderData);
+            window.initialHallOrderItems = JSON.parse(JSON.stringify(orderData.items));
+
+            // Perform Inventory Sync for Hall Orders
+            if (typeof decrementInventoryStock === 'function') {
+                const addedToStock = changes.added.map(item => ({ name: item.name, qty: parseFloat(item.quantity), label: item.label }));
+                const increases = changes.modified.filter(m => m.changeType === 'زيادة').map(m => ({ name: m.name, qty: parseFloat(m.quantity), label: m.label }));
+                decrementInventoryStock([...addedToStock, ...increases]);
+            }
+            if (typeof revertInventoryStock === 'function') {
+                const removedFromStock = changes.removed.map(item => ({ name: item.name, qty: parseFloat(item.quantity), label: item.label }));
+                const decreases = changes.modified.filter(m => m.changeType === 'إنقاص').map(m => ({ name: m.name, qty: parseFloat(m.quantity), label: m.label }));
+                revertInventoryStock([...removedFromStock, ...decreases]);
+            }
+
+            // Mark table as occupied
+            if (currentTableInfo) {
+                void updateTableStatus(currentTableInfo.tableId, true).catch(error =>
+                    console.error('تعذر مزامنة حالة طاولة الصالة:', error)
+                );
+                localStorage.setItem('selected_table', JSON.stringify({
+                    ...currentTableInfo,
+                    occupied: true
+                }));
+            }
+
+            // بعد اكتمال التجهيز أو التعديل، أعد شاشة البيع لوضع تيك أواي.
+            // يبقى الطلب محفوظًا للطاولة المشغولة حتى يتم السداد، فقط تختفي بيانات الصالة من الشاشة الحالية.
+            localStorage.removeItem('selected_table');
+            currentTableInfo = null;
+            window.initialHallOrderItems = [];
+            if (typeof setOrderType === 'function') {
+                setOrderType('بيع مباشر');
+            }
+            clearCurrentOrder(false);
+            } finally {
+                hallPreparationInProgress = false;
+                if (preparationButton) {
+                    preparationButton.disabled = false;
+                    preparationButton.innerHTML = preparationButton.dataset.originalText || '<i class="fas fa-utensils"></i><span>تجهيز</span>';
+                    delete preparationButton.dataset.originalText;
+                }
+            }
+        }
+
+
+
+        function getCurrentOrderData() {
+            // Get all items from the invoice table
+            const table = document.getElementById('data-table');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            const items = [];
+
+            for (let row of rows) {
+                const cells = row.cells;
+                if (cells.length >= 5) {
+                    items.push({
+                        name: row.getAttribute('data-base-name') || cells[4].textContent.replace(' 📝', '').trim(),
+                        label: row.getAttribute('data-item-label') || '',
+                        quantity: cells[3].getAttribute('data-qty') || cells[3].textContent,
+                        price: cells[2].textContent,
+                        total: cells[1].textContent,
+                        note: row.getAttribute('data-note') || '',
+                        discount: row.getAttribute('data-item-discount') || '0'
+                    });
+                }
+            }
+
+            const totalAmount = document.getElementById('totalAmountt').textContent;
+
+            return {
+                tableId: currentTableInfo ? currentTableInfo.tableId : null,
+                tableNumber: currentTableInfo ? currentTableInfo.tableNumber : null,
+                location: currentTableInfo ? currentTableInfo.location : null,
+                items: items,
+                total: totalAmount,
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        async function savePendingOrder(orderData) {
+            let pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+
+            pendingOrders = pendingOrders.filter(order => String(order.tableId) !== String(orderData.tableId));
+            pendingOrders.push(orderData);
+
+            localStorage.setItem('pending_hall_orders', JSON.stringify(pendingOrders));
+            if (window.DB) {
+                try { await DB.push('pending_hall_orders', pendingOrders); } catch (error) { console.error('تعذر مزامنة طلب الطاولة المشغولة:', error); }
+            }
+        }
+
+        async function removePendingOrder(tableId) {
+            let pendingOrders = JSON.parse(localStorage.getItem('pending_hall_orders')) || [];
+            pendingOrders = pendingOrders.filter(order => String(order.tableId) !== String(tableId));
+            localStorage.setItem('pending_hall_orders', JSON.stringify(pendingOrders));
+            if (window.DB) {
+                try { await DB.push('pending_hall_orders', pendingOrders); } catch (error) { console.error('تعذر مزامنة حذف طلب الطاولة:', error); }
+            }
+        }
+
+        async function updateTableStatus(tableId, occupied) {
+            let tables = JSON.parse(localStorage.getItem('all_hall_tables')) || [];
+            const table = tables.find(t => String(t.id) === String(tableId));
+            if (table) {
+                table.occupied = occupied;
+                localStorage.setItem('all_hall_tables', JSON.stringify(tables));
+                if (window.DB) {
+                    await DB.push('all_hall_tables', tables);
+                }
+            }
+        }
+
+        async function printKitchenInvoiceOnly(orderData) {
+            if (!orderData.items || orderData.items.length === 0) return true;
+
+            const isUsablePrinter = printer =>
+                typeof printer === 'string' &&
+                printer.trim() !== '' &&
+                !/^(kitchen|foul1?|cashier)$/i.test(printer.trim()) &&
+                !/fax|pdf/i.test(printer);
+            const isCashLocation = location =>
+                location && (
+                    String(location.invoiceType || '').toLowerCase() === 'cash' ||
+                    /cash|كاش/i.test(`${location.alias || ''} ${location.printer || ''}`)
+                );
+            const isKitchenLocation = location =>
+                location && (
+                    String(location.invoiceType || '').toLowerCase() === 'kitchen' ||
+                    /kitchen|مطبخ/i.test(`${location.alias || ''} ${location.printer || ''}`)
+                );
+            let printerLocations = [];
+            let printerSettings = {};
+            let routingRules = {};
+            try {
+                printerLocations = JSON.parse(localStorage.getItem('printerLocations') || '[]');
+                printerSettings = JSON.parse(localStorage.getItem('printer_settings') || '{}');
+                routingRules = JSON.parse(localStorage.getItem('printRoutingRulesV2') || '{}');
+            } catch (error) {
+                console.error('تعذر قراءة إعدادات طابعة المطبخ:', error);
+            }
+
+            const salesRulesKey = Object.keys(routingRules).find(key =>
+                key.toLowerCase() === 'index1.html' || key.toLowerCase() === 'index.html'
+            );
+            const kitchenRule = salesRulesKey && routingRules[salesRulesKey]['requestAction:kitchen'];
+            const ruleLocation = Array.isArray(kitchenRule)
+                ? printerLocations.find(location =>
+                    location &&
+                    kitchenRule.some(id =>
+                        String(id) === String(location.id) ||
+                        String(id) === String(location.alias) ||
+                        String(id) === String(location.printer)
+                    ) && isUsablePrinter(location.printer) &&
+                    !isCashLocation(location))
+                : null;
+            const kitchenLocation = ruleLocation || printerLocations.find(location =>
+                isUsablePrinter(location && location.printer) &&
+                isKitchenLocation(location) &&
+                !isCashLocation(location)
+            );
+            const storedKitchen = localStorage.getItem('kitchenPrinterName');
+            const settingsKitchen = printerSettings.kitchen_printer;
+            let kitchenPrinterName = kitchenLocation?.printer ||
+                (isUsablePrinter(storedKitchen) ? storedKitchen.trim() : '') ||
+                (isUsablePrinter(settingsKitchen) ? settingsKitchen.trim() : '');
+            if (!kitchenPrinterName && typeof resolvePrinterFromServer === 'function') {
+                kitchenPrinterName = await resolvePrinterFromServer('kitchen');
+            }
+            if (!kitchenPrinterName) {
+                console.error('لم يتم تعيين طابعة مطبخ فعلية في إعدادات الطابعات.');
+                showPremiumAlert('لم يتم العثور على طابعة مطبخ. تأكد من تعريف الطابعة باسم يحتوي على «مطبخ» أو Kitchen.', 'error');
+                return false;
+            }
+            console.log(`[HallPreparation] إرسال تذكرة المطبخ إلى الطابعة المحددة: "${kitchenPrinterName}"`);
+
+            const dateObj = new Date();
+            const date = dateObj.toLocaleDateString('ar-EG');
+            const time = dateObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            const totalSandwiches = orderData.items.reduce((sum, item) => sum + (parseFloat(item.quantity) || 0), 0);
+
+            let rowsHTML = orderData.items.map(item => {
+                const noteText = item.note ? `<span style="font-size: 10px; font-weight: bold;">(${item.note})</span>` : '';
+                const changeLabel = item.label ? `<span style="color: #000; font-weight: 900; background: #eee; padding: 2px; border-radius: 4px; font-size: 10px;">[${item.label}]</span>` : '';
+                return `
+                    <tr>
+                        <td style="text-align: center; padding: 8px; font-weight: bold; font-size: 13px; width:15px;">
+                             ${formatQuantity(item.quantity)}
+                        </td>
+                        <td style="text-align: right; padding: 8px; font-weight: bold; width:80px;">
+                            ${item.name} ${changeLabel}${noteText}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const htmlContent = `
+        <!DOCTYPE html>
+        <html dir="rtl" lang="ar">
+        <head>
+            <meta charset="UTF-8">
+            <title>${kitchenPrinterName}</title>
+            <style>
+                @media print {
+                    @page { size: 80mm auto; margin: 0; }
+                    body { font-family: 'Tahoma', sans-serif; margin: 0; padding: 0; direction: rtl; width: 72mm; }
+                }
+                body { font-family: 'Tahoma', sans-serif; margin: 0; padding: 0; direction: rtl; text-align: center; font-size: 11px; }
+                * { box-sizing: border-box; }
+                .invoice-page { padding: 10mm 4mm 5px 4mm; width: 100%; }
+                .header-black {   font-size: 15px; font-weight: 900; border: 2px solid #000; padding: 3px; margin-bottom: 4px; border-radius: 10px;}
+                .info-box { border: 2px solid #000; border-radius: 8px; padding: 3px; margin-bottom: 3px; font-weight: bold; font-size: 12px; }
+                .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-weight: bold; }
+                th { border-bottom: 2px solid #000; font-weight: bold; padding: 2px; text-align: right; }
+                tr { border-bottom: 1px dashed #ccc; }
+                .footer-line { border-top: 2px solid #000; padding-top: 5px; font-weight: bold; font-size: 15px; }
+            </style>
+        </head>
+        <body>
+            <div class="invoice-page">
+                <div class="header-black">*${orderData.isUpdate ? 'تعديل صالة' : 'صالة'} - ط ${orderData.tableNumber ||  ''}*</div>
+                <div class="header-black"> *${orderData.location + ''}*  </div>
+                <div class="info-box">
+                    <div class="info-row">
+                        <span>فاتورة: </span>
+                        <span>#${orderData.tableNumber || '--'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span>التاريخ:</span>
+                        <span>${date}</span>
+                        <span>الوقت:</span>
+                        <span>${time}</span>
+                    </div>
+                </div>
+                <div style="border-top: 2px solid #000; margin-bottom: 10px;"></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 20%; text-align: center;">الكمية</th>
+                            <th style="width: 80%; text-align: right;">الصنــــــــــــــــــــف</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHTML}</tbody>
+                </table>
+                  ${!orderData.isUpdate ? `<div style="margin-top: 5px; font-size: 14px; font-weight: bold; color: #000; border: 1px solid #000;border-radius: 9px; padding: 2px;">طلب تجهيز - غير مسدد</div>` : `<div style="margin-top: 5px; font-size: 14px; font-weight: bold; color: #000; border: 1px solid #000;border-radius: 9px; padding: 2px;">🚨 تعديل على طلب صالة</div>`}
+            </div>
+        </body>
+        </html>
+    `;
+
+            if (typeof sendToPrintServer !== 'function') {
+                console.error('خدمة طباعة فاتورة المطبخ غير متاحة.');
+                return false;
+            }
+
+            return await sendToPrintServer(kitchenPrinterName, htmlContent, {
+                file: 'Index1.html',
+                action: 'requestAction:kitchen',
+                targetPrinter: kitchenPrinterName,
+                bypassRouter: true
+            });
+        }
+
+        function clearCurrentOrder(shouldRevertInventroy = true) {
+            // Revert inventory if there was a pending hall order and we are NOT just shifting context (like after send-to-kitchen)
+            if (shouldRevertInventroy && window.initialHallOrderItems && window.initialHallOrderItems.length > 0) {
+                if (typeof revertInventoryStock === 'function') {
+                    const itemsToRevert = window.initialHallOrderItems.map(item => ({
+                        name: item.name,
+                        qty: parseFloat(item.quantity) || parseFloat(item.qty) || 0,
+                        label: item.label || ''
+                    }));
+                    revertInventoryStock(itemsToRevert);
+                }
+            }
+            // Always clear initial items after clearing order
+            window.initialHallOrderItems = [];
+
+            // Clear the invoice table
+            const table = document.getElementById('data-table');
+            const tbody = table.getElementsByTagName('tbody')[0];
+            if (tbody) tbody.innerHTML = '';
+
+            // Reset totals
+            const totalS = document.getElementById('totalSandwiches');
+            if (totalS) totalS.textContent = '0';
+            const totalA = document.getElementById('totalAmountt');
+            if (totalA) totalA.textContent = '00.00';
+            const deliveryF = document.getElementById('deliveryFee');
+            if (deliveryF) deliveryF.textContent = '0';
+            const discountA = document.getElementById('discountAmount');
+            if (discountA) discountA.textContent = '0.00';
+
+            if (typeof updateTotals === 'function') updateTotals();
+        }
+
+
+        // Note: The main database pull is handled in script.js in a non-blocking way.
+
+        window.addEventListener('db-updated', () => {
+            console.log("♻️ Auto-refreshing sales screen data...");
+            // Use the actual function names defined in script.js
+            if (typeof renderProductsFromStorage === 'function') renderProductsFromStorage();
+            if (typeof renderIndexCategories === 'function') renderIndexCategories();
+        });
+
+
+
+
+
+     (function() {
+    function initResizer() {
+        const resizer = document.getElementById('resizer');
+        const rightPanel = document.querySelector('.btn-right');
+        if (!resizer || !rightPanel) return;
+
+        const storageKey = 'pos_right_panel_width';
+        const minWidth = 320;
+        const maxWidth = 700;
+        let isResizing = false;
+        let activePointerId = null;
+        let startX = 0;
+        let startWidth = 0;
+        const previousBodyStyles = {};
+
+        function getWidthBounds() {
+            const containerWidth = document.querySelector('.btn-oll')?.getBoundingClientRect().width || window.innerWidth;
+            const availableWidth = Math.max(minWidth, containerWidth - 202);
+            return { min: Math.min(minWidth, availableWidth), max: Math.min(maxWidth, availableWidth) };
+        }
+
+        function applyWidth(width, persist = false) {
+            const bounds = getWidthBounds();
+            const clampedWidth = Math.max(bounds.min, Math.min(width, bounds.max));
+            rightPanel.style.setProperty('width', `${clampedWidth}px`, 'important');
+            if (persist) localStorage.setItem(storageKey, String(clampedWidth));
+        }
+
+        const savedWidth = Number(localStorage.getItem(storageKey));
+        if (Number.isFinite(savedWidth) && savedWidth > 0) {
+            applyWidth(savedWidth);
+        } else {
+            applyWidth(400);
+        }
+
+        function startDrag(event) {
+            if (event.button !== undefined && event.button !== 0) return;
+            event.preventDefault();
+            isResizing = true;
+            activePointerId = event.pointerId;
+            startX = event.clientX;
+            startWidth = rightPanel.getBoundingClientRect().width;
+            previousBodyStyles.cursor = document.body.style.cursor;
+            previousBodyStyles.userSelect = document.body.style.userSelect;
+            resizer.classList.add('resizing');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            resizer.setPointerCapture(event.pointerId);
+        }
+
+        function moveDrag(event) {
+            if (!isResizing || event.pointerId !== activePointerId) return;
+            event.preventDefault();
+            applyWidth(startWidth + startX - event.clientX, true);
+        }
+
+        function stopDrag(event) {
+            if (!isResizing || (event && event.pointerId !== activePointerId)) return;
+            isResizing = false;
+            activePointerId = null;
+            resizer.classList.remove('resizing');
+            document.body.style.cursor = previousBodyStyles.cursor;
+            document.body.style.userSelect = previousBodyStyles.userSelect;
+        }
+
+        resizer.addEventListener('pointerdown', startDrag);
+        window.addEventListener('pointermove', moveDrag, { capture: true, passive: false });
+        window.addEventListener('pointerup', stopDrag, true);
+        window.addEventListener('pointercancel', stopDrag, true);
+        resizer.addEventListener('lostpointercapture', stopDrag);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initResizer);
+     } else {
+        initResizer();
+    }
+})();
+
+ document.addEventListener('DOMContentLoaded', () => {
+     // Update User Name in Footer
+     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                const userNameDisplay = document.getElementById('displayUserName');
+                if (userNameDisplay && currentUser.username) {
+                    userNameDisplay.textContent += currentUser.username;
+                }
+            });
+            document.addEventListener('keydown', function (event) {
+    if (event.ctrlKey && (event.key === '+' || event.key === '-' || event.key === '=' || event.key === '_' || event.key === '0')) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener('wheel', function (event) {
+    if (event.ctrlKey) {
+        event.preventDefault();
+    }
+}, { passive: false });
+
+document.addEventListener('touchstart', function (event) {
+    if (event.touches.length > 1) {
+        event.preventDefault();
+    }
+}, { passive: false });
+
+if (document.body) {
+    document.body.style.zoom = "100%";
+}
+    </script>
+
+</body>
+
+</html>

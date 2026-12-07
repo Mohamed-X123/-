@@ -289,6 +289,9 @@ private:
 
         if (req.method == "OPTIONS") {
             res.status = 204;
+            if (req.get_header_value("Access-Control-Request-Private-Network") == "true") {
+                res.set_header("Access-Control-Allow-Private-Network", "true");
+            }
         } else if (pre_routing_handler_ && !pre_routing_handler_(req, res)) {
             // The pre-routing handler has set the response for this request.
         } else {

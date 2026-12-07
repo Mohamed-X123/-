@@ -270,10 +270,10 @@
         // أولوية 1: إذا كان هناك طابعة مستهدفة محددة صراحة للصنف (مثل طباعة تذاكر المطبخ المخصصة لكل صنف)
         if (options.targetPrinter) {
             const explicitName = options.targetPrinter;
-            const loc = locations.find(l => (l.alias === explicitName || l.printer === explicitName || l.id === explicitName) && !l.printer.toLowerCase().includes('fax') && !l.printer.toLowerCase().includes('pdf'));
+            const loc = locations.find(l => (l.alias === explicitName || l.printer === explicitName || l.id === explicitName) && !l.printer.toLowerCase().includes('fax'));
             if (loc) {
                 targetPrinters = [loc];
-            } else if (!explicitName.toLowerCase().includes('fax') && !explicitName.toLowerCase().includes('pdf') && explicitName !== 'foul' && explicitName !== 'cashier') {
+            } else if (!explicitName.toLowerCase().includes('fax') && explicitName !== 'foul' && explicitName !== 'cashier') {
                 targetPrinters = [{
                     printer: explicitName,
                     alias: explicitName,
@@ -334,7 +334,7 @@
                 const ruleSet = new Set(selectedRules.map(item => String(item)));
                 targetPrinters = locations.filter(loc =>
                     (ruleSet.has(String(loc.id)) || ruleSet.has(String(loc.alias)) || ruleSet.has(String(loc.printer))) &&
-                    !loc.printer.toLowerCase().includes('fax') && !loc.printer.toLowerCase().includes('pdf')
+                    !loc.printer.toLowerCase().includes('fax')
                 );
             }
         }
@@ -349,10 +349,10 @@
         // أولوية 3: إذا لم توجد طابعة مستهدفة صالحة، استخدم fallbackPrinter الممرر
         if (targetPrinters.length === 0 && options.fallbackPrinter) {
             const fallbackName = options.fallbackPrinter;
-            const loc = locations.find(l => (l.alias === fallbackName || l.printer === fallbackName || l.id === fallbackName) && !l.printer.toLowerCase().includes('fax') && !l.printer.toLowerCase().includes('pdf'));
+            const loc = locations.find(l => (l.alias === fallbackName || l.printer === fallbackName || l.id === fallbackName) && !l.printer.toLowerCase().includes('fax'));
             if (loc) {
                 targetPrinters = [loc];
-            } else if (!fallbackName.toLowerCase().includes('fax') && !fallbackName.toLowerCase().includes('pdf') && fallbackName !== 'foul' && fallbackName !== 'cashier') {
+            } else if (!fallbackName.toLowerCase().includes('fax') && fallbackName !== 'foul' && fallbackName !== 'cashier') {
                 targetPrinters = [{
                     printer: fallbackName,
                     alias: fallbackName,
@@ -371,23 +371,23 @@
             
             if (isCashierReq) {
                 // الأولوية القصوى: موقع نوعه كاش
-                const cashLoc = locations.find(l => l.invoiceType === 'cash' && l.printer && !l.printer.toLowerCase().includes('fax') && !l.printer.toLowerCase().includes('pdf'));
+                const cashLoc = locations.find(l => l.invoiceType === 'cash' && l.printer && !l.printer.toLowerCase().includes('fax'));
                 if (cashLoc) {
                     targetPrinters = [cashLoc];
                 } else {
                     const storedCash = localStorage.getItem('cashierPrinterName');
-                    if (storedCash && !storedCash.toLowerCase().includes('fax') && !storedCash.toLowerCase().includes('pdf') && storedCash !== 'foul') {
+                    if (storedCash && !storedCash.toLowerCase().includes('fax') && storedCash !== 'foul') {
                         targetPrinters = [{ printer: storedCash, alias: 'كاشير', invoiceType: 'cash' }];
                     }
                 }
             }
 
             if (targetPrinters.length === 0) {
-                const loc = locations.find(l => (l.alias === fallbackPrinter || l.printer === fallbackPrinter || l.id === fallbackPrinter) && !l.printer.toLowerCase().includes('fax') && !l.printer.toLowerCase().includes('pdf'));
+                const loc = locations.find(l => (l.alias === fallbackPrinter || l.printer === fallbackPrinter || l.id === fallbackPrinter) && !l.printer.toLowerCase().includes('fax'));
                 if (loc) {
                     targetPrinters = [loc];
                 } else if (locations.length > 0) {
-                    const physicalLocations = locations.filter(l => !(l.printer || '').toLowerCase().includes('fax') && !(l.printer || '').toLowerCase().includes('pdf'));
+                    const physicalLocations = locations.filter(l => !(l.printer || '').toLowerCase().includes('fax'));
                     const preferredLoc = physicalLocations.find(l => l.invoiceType === 'cash')
                         || physicalLocations.find(l => (l.alias || '').includes('كاشير') || (l.alias || '').includes('كاش') || (l.printer || '').includes('cashier'))
                         || physicalLocations[0];
@@ -401,7 +401,7 @@
                 } else {
                     targetDevice = localStorage.getItem('cashierPrinterName') || '';
                 }
-                if (targetDevice.toLowerCase().includes('fax') || targetDevice.toLowerCase().includes('pdf') || targetDevice === 'foul') targetDevice = '';
+                if (targetDevice.toLowerCase().includes('fax') || targetDevice === 'foul') targetDevice = '';
                 if (targetDevice) {
                     targetPrinters = [{
                         printer: targetDevice,
@@ -416,7 +416,7 @@
         const seenPrinters = new Set();
         targetPrinters = targetPrinters.filter(loc => {
             const dev = (loc.printer || loc.alias || '').trim().toLowerCase();
-            if (!dev || seenPrinters.has(dev)) return false;
+            if (!dev || dev.includes('pdf') || seenPrinters.has(dev)) return false;
             seenPrinters.add(dev);
             return true;
         });
@@ -1923,11 +1923,6 @@ if (typeof window.showPremiumAlert !== 'function') {
         checkIncomingOrders();
         setInterval(checkIncomingOrders, 3000);
     }
-
-    document.addEventListener('pointerdown', () => {
-        if (!('Notification' in window) || Notification.permission !== 'default') return;
-        Notification.requestPermission().catch(() => {});
-    }, { once: true });
 
     window.addEventListener('storage', event => {
         if (event.key === 'offline_online_order_ping') checkIncomingOrders();

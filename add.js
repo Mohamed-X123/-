@@ -1,6 +1,20 @@
 (function () {
   // helpers
   function qs(id) { return document.getElementById(id); }
+  function escapeAttributeValue(value) { return String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function normalizeBarcode(value) { return String(value || '').trim(); }
+  function isInventoryControlEnabled() { return localStorage.getItem('inventoryControlEnabled') !== 'false'; }
+  function getExpiryWarningDays() { const savedValue = localStorage.getItem('expiryWarningDays'); if (savedValue === null || savedValue.trim() === '') return 90; const value = Number(savedValue); return Number.isFinite(value) && value >= 0 ? value : 90; }
+  function getExpiryStatus(expiryDate) {
+    if (!expiryDate) return { state: 'missing', days: null };
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const expiry = new Date(`${expiryDate}T00:00:00`);
+    if (Number.isNaN(expiry.getTime())) return { state: 'invalid', days: null };
+    const days = Math.ceil((expiry.getTime() - today.getTime()) / 86400000);
+    if (days < 0) return { state: 'expired', days };
+    if (days <= getExpiryWarningDays()) return { state: 'warning', days };
+    return { state: 'valid', days };
+  }
   function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
   function loadJSON(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
 
@@ -392,7 +406,13 @@
         recipe: p.recipe || [],
         printerLocations: Array.isArray(p.printerLocations) ? p.printerLocations : [],
         image: p.image || null,
-        barcode: p.barcode || ''
+        barcode: p.barcode || '',
+        activeIngredient: p.activeIngredient || '',
+        strength: p.strength || '',
+        dosageForm: p.dosageForm || '',
+        unit: p.unit || '',
+        requiresPrescription: p.requiresPrescription === true || p.requiresPrescription === 1,
+        batches: Array.isArray(p.batches) ? p.batches : undefined
       };
     });
 
@@ -673,6 +693,9 @@
 
     const filtered = window._ap_products.filter(product => [
       product.name,
+      product.barcode,
+      product.activeIngredient,
+      product.strength,
       product.category,
       product.subcategory,
       product.subSubcategory
@@ -950,6 +973,15 @@
           <input id="editProdName" value="${p.name}" style="background:rgba(0,0,0,0.3); border-radius:14px; font-size:1.1rem; font-weight:900;">
         </div>
 
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
+          <div class="form-group"><label>الباركود</label><input id="editProdBarcode" value="${escapeAttributeValue(p.barcode)}"></div>
+          <div class="form-group"><label>المادة الفعالة</label><input id="editProdActiveIngredient" value="${escapeAttributeValue(p.activeIngredient)}"></div>
+          <div class="form-group"><label>التركيز</label><input id="editProdStrength" value="${escapeAttributeValue(p.strength)}"></div>
+          <div class="form-group"><label>الشكل الدوائي</label><input id="editProdDosageForm" value="${escapeAttributeValue(p.dosageForm)}"></div>
+          <div class="form-group"><label>وحدة البيع</label><input id="editProdUnit" value="${escapeAttributeValue(p.unit)}"></div>
+          <label style="display:flex; align-items:center; gap:8px;"><input id="editProdRequiresPrescription" type="checkbox" ${p.requiresPrescription ? 'checked' : ''}> يتطلب وصفة طبية</label>
+        </div>
+
         <div class="form-group">
           <label style="color:var(--accent);"><i class="fas fa-coins"></i> الأسعار والخيارات</label>
           <div id="editPriceContainer" style="display:flex; flex-direction:column; gap:10px; background:rgba(255,255,255,0.02); padding:15px; border-radius:18px; border:1px solid var(--border-glass);"></div>
@@ -967,6 +999,11 @@
                   <input id="editProdColor" type="color" value="${p.color}">
             </div>
           </div>
+        </div>
+
+        <div class="form-group" style="padding:14px; border:1px solid var(--border-glass); border-radius:12px;">
+          <label style="display:block; margin-bottom:10px;"><i class="fas fa-calendar-xmark"></i> التشغيلات وتواريخ الصلاحية</label>
+          <div id="editProductBatchExpiryRows" style="display:grid; gap:10px;"></div>
         </div>
 
         <div style="display: flex; gap: 15px; align-items: center; background: rgba(16, 185, 129, 0.05); padding: 15px; border-radius: 18px; border: 1px solid rgba(16, 185, 129, 0.1); margin-bottom: 15px;">
@@ -991,8 +1028,8 @@
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-          <button id="saveEditProd" class="btn btn-primary" style="height:55px;"><i class="fas fa-save"></i> حفظ التعديلات</button>
-          <button id="cancelEditProd" class="btn btn-secondary" style="height:55px;">إلغاء</button>
+          <button type="button" id="saveEditProd" class="btn btn-primary" style="height:55px;"><i class="fas fa-rotate"></i> تحديث الصنف</button>
+          <button type="button" id="cancelEditProd" class="btn btn-secondary" style="height:55px;">إلغاء</button>
         </div>
       </div>
     `;
@@ -1001,6 +1038,38 @@
 
     const editPriceContainer = qs('editPriceContainer');
     p.prices.forEach(pr => addPriceRow(editPriceContainer, pr.price, pr.label, pr.stockQuantity));
+
+    const batchExpiryRows = [];
+    const addBatchExpiryRow = (batch, scope, label, batchIndex, priceLabel = '') => {
+      batchExpiryRows.push(`
+        <div class="edit-product-batch-row" data-batch-scope="${scope}" data-batch-index="${batchIndex}" data-price-label="${escapeAttributeValue(priceLabel)}" data-batch-quantity="${Number(batch.quantity) || 0}" style="display:grid; grid-template-columns:minmax(120px, 1fr) minmax(150px, 1fr); gap:8px; align-items:end;">
+          <label style="font-size:0.82rem;">${escapeAttributeValue(label)}<input class="edit-batch-number" value="${escapeAttributeValue(batch.batchNumber || '')}" placeholder="رقم التشغيلة" autocomplete="off"></label>
+          <label style="font-size:0.82rem;">الصلاحية<input class="edit-batch-expiry" type="date" value="${escapeAttributeValue(batch.expiryDate || '')}"></label>
+        </div>
+      `);
+    };
+    const hasSplitPrices = p.prices.some(price => price.label);
+    const hasVariantBatches = p.prices.some(price => Array.isArray(price.batches));
+    if (Array.isArray(p.batches)) {
+      p.batches.forEach((batch, batchIndex) => {
+        addBatchExpiryRow(batch, 'product', `الكمية ${Number(batch.quantity) || 0}`, batchIndex);
+      });
+    } else if (!hasSplitPrices && !hasVariantBatches && Number(p.stockQuantity) > 0) {
+      addBatchExpiryRow({ batchNumber: '', expiryDate: '', quantity: p.stockQuantity }, 'legacy-product', `الرصيد الحالي ${Number(p.stockQuantity) || 0}`, -1);
+    }
+    p.prices.forEach((price, priceIndex) => {
+      if (Array.isArray(price.batches)) {
+        price.batches.forEach((batch, batchIndex) => {
+          addBatchExpiryRow(batch, 'variant', `${price.label || 'العبوة'} - الكمية ${Number(batch.quantity) || 0}`, batchIndex, price.label || '');
+        });
+      } else if (hasSplitPrices && Number(price.stockQuantity) > 0) {
+        addBatchExpiryRow({ batchNumber: '', expiryDate: '', quantity: price.stockQuantity }, 'legacy-variant', `${price.label || 'العبوة'} - الرصيد ${Number(price.stockQuantity) || 0}`, -1, price.label || '');
+      }
+    });
+    const batchExpiryContainer = qs('editProductBatchExpiryRows');
+    batchExpiryContainer.innerHTML = batchExpiryRows.length
+      ? batchExpiryRows.join('')
+      : '<div style="color:var(--text-muted); font-size:0.85rem;">لا توجد دفعات مسجلة لهذا الصنف.</div>';
 
     qs('addPriceEdit').onclick = () => addPriceRow(editPriceContainer);
 
@@ -1059,11 +1128,57 @@
     })();
 
     qs('saveEditProd').onclick = async () => {
+      const originalName = p.name;
       const name = qs('editProdName').value.trim();
+      const barcode = normalizeBarcode(qs('editProdBarcode').value);
       const newPrices = collectPricesFromContainer(editPriceContainer);
+      const batchExpiryUpdates = Array.from(modal.querySelectorAll('.edit-product-batch-row')).map(row => ({
+        scope: row.dataset.batchScope,
+        batchIndex: Number(row.dataset.batchIndex),
+        priceLabel: row.dataset.priceLabel || '',
+        batchNumber: row.querySelector('.edit-batch-number').value.trim(),
+        expiryDate: row.querySelector('.edit-batch-expiry').value,
+        quantity: Number(row.dataset.batchQuantity) || 0
+      }));
+
+      if (isInventoryControlEnabled()) {
+        for (const batch of batchExpiryUpdates) {
+          if (batch.quantity > 0 && (!batch.batchNumber || !batch.expiryDate)) {
+            return showPremiumAlert('أدخل رقم التشغيلة وتاريخ صلاحية مستقبلي للدفعة.', 'error');
+          }
+          if (batch.expiryDate) {
+            const expiryStatus = getExpiryStatus(batch.expiryDate);
+            if (expiryStatus.state === 'expired' || expiryStatus.state === 'invalid') {
+              return showPremiumAlert('تعذر حفظ المنتج: هناك دفعة بتاريخ صلاحية منتهي أو غير صحيح.', 'error');
+            }
+            if (expiryStatus.state === 'warning') {
+              showPremiumAlert(`تنبيه صلاحية: يبقى على انتهاء الدفعة ${expiryStatus.days} يومًا.`, 'warning');
+            }
+          }
+        }
+      }
+
+      if (batchExpiryUpdates.some(batch =>
+        (batch.scope === 'legacy-product' || batch.scope === 'legacy-variant') &&
+        Boolean(batch.batchNumber) !== Boolean(batch.expiryDate)
+      )) {
+        return showPremiumAlert('أدخل رقم التشغيلة وتاريخ الصلاحية معًا لتحويل الرصيد السابق إلى دفعة.', 'error');
+      }
 
       const editInitialStock = Number(qs('editProdStock').value) || 0;
       const totalEditQty = newPrices.reduce((sum, pr) => sum + (Number(pr.stockQuantity) || 0), 0);
+      const hasTrackedVariantBatches = Array.isArray(p.prices) && p.prices.some(price => Array.isArray(price.batches));
+      const trackedBatchQty = Array.isArray(p.batches)
+        ? p.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0)
+        : (hasTrackedVariantBatches
+          ? p.prices.reduce((sum, price) => sum + (Array.isArray(price.batches)
+            ? price.batches.reduce((batchSum, batch) => batchSum + (Number(batch.quantity) || 0), 0)
+            : 0), 0)
+          : null);
+
+      if (trackedBatchQty !== null && Math.abs(trackedBatchQty - editInitialStock) > 0.001) {
+        return showPremiumAlert('يتم تعديل رصيد هذا الدواء من شاشة الدفعات حتى تبقى الكميات والصلاحية متطابقة.', 'error');
+      }
 
       // Only validate sub-types total if sub-types actually have quantities assigned
       if (editInitialStock > 0 && totalEditQty > 0 && totalEditQty !== editInitialStock) {
@@ -1071,6 +1186,10 @@
       }
 
       if (!name || newPrices.length === 0) return showPremiumAlert('يرجى إدخال اسم المنتج وسعر واحد على الأقل', 'error');
+      const currentBarcode = normalizeBarcode(p.barcode);
+      if (barcode && barcode !== currentBarcode && window._ap_products.some(product => product !== p && normalizeBarcode(product.barcode) === barcode)) {
+        return showPremiumAlert('هذا الباركود مسجل بالفعل لصنف آخر.', 'error');
+      }
 
       // جلب البرنترات المحددة في modal التعديل
       let selectedEditPrinters = Array.from(modal.querySelectorAll('.edit-printer-checkbox:checked')).map(cb => cb.value);
@@ -1079,19 +1198,100 @@
         selectedEditPrinters = (Array.isArray(p.printerLocations) && p.printerLocations.length > 0) ? p.printerLocations : ['المطبخ'];
       }
 
-      await trackAction(async () => {
-        p.name = name;
-        p.category = qs('editProdCat').value;
-        p.subcategory = qs('editProdSub').value;
-        p.subSubcategory = qs('editProdSubSub').value;
-        p.prices = newPrices;
-        p.stockQuantity = Number(qs('editProdStock').value) || 0;
-        p.color = qs('editProdColor').value;
-        p.isRaw = qs('editProdIsRaw').checked;
-        p.recipe = tempEditRecipe;
-        p.printerLocations = selectedEditPrinters;
-        await persistProducts();
-      });
+      let syncError = null;
+      try {
+        await trackAction(async () => {
+          p.name = name;
+          p.category = qs('editProdCat').value;
+          p.subcategory = qs('editProdSub').value;
+          p.subSubcategory = qs('editProdSubSub').value;
+          const existingPrices = Array.isArray(p.prices) ? p.prices : [];
+          p.prices = newPrices.map(price => {
+            const existingPrice = existingPrices.find(item => (item.label || '') === (price.label || ''));
+            return existingPrice && Array.isArray(existingPrice.batches)
+              ? {
+                ...price,
+                batches: existingPrice.batches,
+                stockQuantity: existingPrice.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0)
+              }
+              : price;
+          });
+          batchExpiryUpdates.forEach(batchUpdate => {
+            if (batchUpdate.scope === 'legacy-product') {
+              if (batchUpdate.batchNumber && batchUpdate.expiryDate) {
+                p.batches = [{
+                  batchNumber: batchUpdate.batchNumber,
+                  expiryDate: batchUpdate.expiryDate,
+                  quantity: batchUpdate.quantity,
+                  purchasePrice: 0,
+                  receivedAt: new Date().toISOString()
+                }];
+              }
+              return;
+            }
+
+            const target = batchUpdate.scope === 'product'
+              ? p
+              : p.prices.find(price => (price.label || '') === batchUpdate.priceLabel);
+            if (!target || !Array.isArray(target.batches) || !target.batches[batchUpdate.batchIndex]) return;
+            target.batches[batchUpdate.batchIndex].batchNumber = batchUpdate.batchNumber;
+            target.batches[batchUpdate.batchIndex].expiryDate = batchUpdate.expiryDate;
+          });
+          batchExpiryUpdates.filter(batch => batch.scope === 'legacy-variant' && batch.batchNumber && batch.expiryDate)
+            .forEach(batchUpdate => {
+              const target = p.prices.find(price => (price.label || '') === batchUpdate.priceLabel);
+              if (!target) return;
+              target.batches = [{
+                batchNumber: batchUpdate.batchNumber,
+                expiryDate: batchUpdate.expiryDate,
+                quantity: batchUpdate.quantity,
+                purchasePrice: 0,
+                receivedAt: new Date().toISOString()
+              }];
+              target.stockQuantity = batchUpdate.quantity;
+            });
+          p.barcode = barcode;
+          p.activeIngredient = qs('editProdActiveIngredient').value.trim();
+          p.strength = qs('editProdStrength').value.trim();
+          p.dosageForm = qs('editProdDosageForm').value.trim();
+          p.unit = qs('editProdUnit').value.trim();
+          p.requiresPrescription = qs('editProdRequiresPrescription').checked;
+          p.stockQuantity = trackedBatchQty !== null ? trackedBatchQty : (Number(qs('editProdStock').value) || 0);
+          p.color = qs('editProdColor').value;
+          p.isRaw = qs('editProdIsRaw').checked;
+          p.recipe = tempEditRecipe;
+          p.printerLocations = selectedEditPrinters;
+          await persistProducts();
+        });
+      } catch (error) {
+        console.error('تعذر مزامنة تعديل المنتج:', error);
+        syncError = error;
+
+        let localProduct = null;
+        try {
+          const savedProducts = JSON.parse(localStorage.getItem('products') || '[]');
+          localProduct = savedProducts.find(product =>
+            p.id !== undefined && p.id !== null
+              ? product.id === p.id
+              : product.name === p.name || product.name === originalName
+          );
+        } catch (readError) {
+          console.error('تعذر التحقق من الحفظ المحلي للمنتج:', readError);
+        }
+
+        const wasSavedLocally = localProduct &&
+          localProduct.name === p.name &&
+          localProduct.barcode === p.barcode &&
+          localProduct.activeIngredient === p.activeIngredient &&
+          localProduct.strength === p.strength &&
+          localProduct.dosageForm === p.dosageForm &&
+          localProduct.unit === p.unit &&
+          localProduct.requiresPrescription === p.requiresPrescription &&
+          JSON.stringify(localProduct.prices || []) === JSON.stringify(p.prices || []);
+        if (!wasSavedLocally) {
+          return showPremiumAlert(`تعذر حفظ تعديل المنتج: ${error.message || 'خطأ غير معروف'}`, 'error');
+        }
+      }
 
       // Re-render product list with search or current filters
       const q = qs('searchInput').value.toLowerCase().trim();
@@ -1109,7 +1309,11 @@
       }
 
       modal.remove();
-      showPremiumAlert('تم تحديث المنتج بنجاح', 'success');
+      if (syncError) {
+        showPremiumAlert(`تم حفظ التعديل على هذا الجهاز، لكن تعذرت مزامنته مع الخادم: ${syncError.message || 'تحقق من اتصال النظام'}`, 'warning');
+      } else {
+        showPremiumAlert('تم تحديث المنتج بنجاح', 'success');
+      }
     };
     qs('cancelEditProd').onclick = () => modal.remove();
 
@@ -1261,25 +1465,44 @@
     showPremiumAlert('تم إضافة الفرع بنجاح', 'success');
   }
 
-  async function addProduct(category, subcategory, subSubcategory, name, prices, color, initialStock, lowStockThreshold, recipe = [], isRaw = false) {
+  async function addProduct(category, subcategory, subSubcategory, name, prices, color, initialStock, lowStockThreshold, recipe = [], isRaw = false, medicineDetails = {}) {
     if (!category || !name) return showPremiumAlert('يرجى إكمال جميع بيانات المنتج الأساسية', 'error');
 
     let addedProduct = null;
     await trackAction(async () => {
+      const hasSplitPrices = prices.some(price => price.label);
+      const initialBatch = quantity => ({
+        batchNumber: medicineDetails.batchNumber || '',
+        expiryDate: medicineDetails.expiryDate || '',
+        quantity: Number(quantity) || 0,
+        purchasePrice: 0,
+        receivedAt: new Date().toISOString()
+      });
+      const storedPrices = hasSplitPrices
+        ? prices.map(price => ({ ...price, batches: (Number(price.stockQuantity) || 0) > 0 ? [initialBatch(price.stockQuantity)] : [] }))
+        : prices;
       const p = {
         id: `p-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         category,
         subcategory: subcategory || '',
         subSubcategory: subSubcategory || '',
         name,
-        prices: prices,
+        prices: storedPrices,
         color: color || '#764ba2',
         stockQuantity: Number(initialStock) || 0,
         lowStockThreshold: Number(lowStockThreshold) || 5,
         isRaw: !!isRaw,
         recipe: recipe || [],
         image: null,
-        barcode: ''
+        barcode: normalizeBarcode(medicineDetails.barcode),
+        activeIngredient: medicineDetails.activeIngredient || '',
+        strength: medicineDetails.strength || '',
+        dosageForm: medicineDetails.dosageForm || '',
+        unit: medicineDetails.unit || '',
+        requiresPrescription: medicineDetails.requiresPrescription === true,
+        batches: hasSplitPrices
+          ? undefined
+          : (Number(initialStock) > 0 ? [initialBatch(initialStock)] : [])
       };
       addedProduct = p;
       window._ap_products.push(p);
@@ -1436,6 +1659,16 @@
         const sub = qs('ap_productSubcategorySelect').value;
         const subsub = qs('ap_productSubSubcategorySelect').value;
         const name = qs('ap_newProductName').value.trim();
+        const medicineDetails = {
+          barcode: normalizeBarcode(qs('ap_productBarcode').value),
+          activeIngredient: qs('ap_activeIngredient').value.trim(),
+          strength: qs('ap_strength').value.trim(),
+          dosageForm: qs('ap_dosageForm').value.trim(),
+          unit: qs('ap_productUnit').value.trim(),
+          requiresPrescription: qs('ap_requiresPrescription').checked,
+          batchNumber: qs('ap_initialBatchNumber').value.trim(),
+          expiryDate: qs('ap_initialExpiryDate').value
+        };
         const color = qs('ap_newProductColor').value;
         const initialStockRaw = qs('ap_initialStock').value;
         const initialStock = Number(initialStockRaw) || 0;
@@ -1444,6 +1677,15 @@
 
         if (isInventoryEnabled && initialStockRaw === '') {
           return showPremiumAlert('⚠️ النظام متصل بالمخازن، يجب إدخال كمية المخزون الأولية.', 'error');
+        }
+        if (isInventoryControlEnabled() && initialStock > 0) {
+          if (!medicineDetails.batchNumber || !medicineDetails.expiryDate) {
+            return showPremiumAlert('أدخل رقم التشغيلة وتاريخ صلاحية مستقبلي للرصيد الافتتاحي.', 'error');
+          }
+          const expiryStatus = getExpiryStatus(medicineDetails.expiryDate);
+          if (expiryStatus.state === 'expired' || expiryStatus.state === 'invalid') {
+            return showPremiumAlert('تعذر إضافة المنتج: تاريخ صلاحية الرصيد الافتتاحي منتهي أو غير صحيح.', 'error');
+          }
         }
 
         let prices = collectPricesFromContainer(qs('ap_priceContainer'));
@@ -1456,6 +1698,9 @@
         }
 
         if (!cat || !name || prices.length === 0) return showPremiumAlert('اكمل بيانات المنتج (الاسم والفرع والسعر)', 'error');
+        if (medicineDetails.barcode && window._ap_products.some(product => normalizeBarcode(product.barcode) === medicineDetails.barcode)) {
+          return showPremiumAlert('هذا الباركود مسجل بالفعل لصنف آخر.', 'error');
+        }
 
         const totalPartsQty = prices.reduce((sum, p) => sum + (p.stockQuantity || 0), 0);
         if (initialStock > 0 && totalPartsQty !== initialStock) {
@@ -1470,10 +1715,24 @@
           recipe.push({ name: quickRawName, factor: quickRawFactor });
         }
 
-        const addedProduct = await addProduct(cat, sub, subsub, name, prices, color, initialStock, threshold, recipe, isRaw);
+        const addedProduct = await addProduct(cat, sub, subsub, name, prices, color, initialStock, threshold, recipe, isRaw, medicineDetails);
         if (!addedProduct) return;
+        if (isInventoryControlEnabled() && medicineDetails.expiryDate) {
+          const expiryStatus = getExpiryStatus(medicineDetails.expiryDate);
+          if (expiryStatus.state === 'warning') {
+            showPremiumAlert(`تنبيه صلاحية: يبقى على انتهاء الصنف ${expiryStatus.days} يومًا.`, 'warning');
+          }
+        }
 
         qs('ap_newProductName').value = '';
+        qs('ap_productBarcode').value = '';
+        qs('ap_activeIngredient').value = '';
+        qs('ap_strength').value = '';
+        qs('ap_dosageForm').value = '';
+        qs('ap_productUnit').value = '';
+        qs('ap_initialBatchNumber').value = '';
+        qs('ap_initialExpiryDate').value = '';
+        qs('ap_requiresPrescription').checked = false;
         qs('ap_isRawMaterial').checked = false;
         if (qs('ap_newProductPrice')) qs('ap_newProductPrice').value = '';
         qs('ap_initialStock').value = '';

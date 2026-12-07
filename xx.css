@@ -1192,6 +1192,26 @@
      border-collapse: collapse;
      box-sizing: border-box;
  }
+
+/* تحديد الصف بالكامل بدل عرض مربع تحديد منفصل */
+#log > table:first-of-type th:first-child,
+#data-table tbody td:first-child {
+    display: none !important;
+}
+
+#data-table tbody tr {
+    cursor: pointer;
+}
+
+body.pos-row-drag-selecting #data-table {
+    user-select: none;
+    cursor: crosshair;
+}
+
+#data-table tbody tr.pos-selected-row > td {
+    background-color: #2563eb !important;
+    color: #fff !important;
+}
  
 
 
@@ -1510,14 +1530,27 @@
       
      overflow-y: auto;
      /* شريط تمرير عمودي عندما تكون الصفوف كثيرة */
-  }
+     
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: auto !important;
+    gap: 5px;
+    align-content: start;
+  
+    overflow-x: hidden;
+    overflow-y: auto;
+    container-type: inline-size;
+}
+   
 
  /* زر القسم */
  #indexCategories .cat-btn {
       
      /* عرض ثابت للمحافظة على تخطيط جيد */
-     width: 145px;
-     height: 65px;
+     
+     height: 65px !important;
      padding: 4px 6px;
      font-size: 21px;
      border-radius: 12px;
@@ -1626,6 +1659,12 @@
     filter: brightness(1.05);
 }
 
+#indexProductsGrid .index-prod-btn.pos-free-dragging {
+    transform: none !important;
+    transition: none !important;
+    cursor: grabbing !important;
+}
+
 
  /* إخفاء عنوان الأصناف كما طلبت */
  #indexProductsTitle {
@@ -1659,7 +1698,6 @@
      /* تعتيم الخلفية */
      backdrop-filter: blur(5px);
      /* تأثير ضبابي عصري */
-     animation: fadeIn 0.3s ease-out;
  }
 
  @keyframes fadeIn {
@@ -1684,7 +1722,6 @@
      text-align: center;
      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
      position: relative;
-     animation: slideUp 0.4s ease-out;
      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
  }
 
@@ -2043,12 +2080,7 @@
 
  
 
- input {
-
-     width: 35px;
-     height: 41px;
  
- }
 
  /* Utilities to hide/stack long inline styles left behind */
  [style*="width: 860px"],

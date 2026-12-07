@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تقارير عهدة السائقين</title>
+    <title>تقارير توصيل الصيدلية</title>
 
     <link rel="stylesheet" href="icons.css">
     <script src="api.js"></script>
@@ -127,6 +127,29 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+        }
+
+        .transfer-controls {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) auto;
+            gap: 12px;
+            align-items: flex-end;
+            padding-top: 16px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .transfer-selection-count {
+            grid-column: 1 / -1;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .invoice-select-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
         }
 
         .input-group label {
@@ -382,22 +405,26 @@
                 padding: 30px;
                 grid-template-columns: 1fr;
             }
+
+            .transfer-controls {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
     <div class="container">
         <div class="header">
-            <h1><i class="fa-solid fa-truck-fast"></i> تقارير السائقين</h1>
+            <h1><i class="fa-solid fa-truck-fast"></i> تقارير المندوبين</h1>
         </div>
 
         <div class="controls-panel">
             <div class="input-group">
                 <label>اختر السائق</label>
-                <select id="driverSelect" onchange="displayDriverReport()">
+                <select id="driverSelect" onchange="onReportDriverChanged()">
                     <option value="">-- اختر سائق --</option>
                 </select>
             </div>
@@ -414,6 +441,18 @@
                 <button class="btn btn-primary" onclick="printDriverReportAction()" data-print-route="printDriverReportAction" id="printBtn" disabled>
                     <i class="fa-solid fa-print"></i> طباعة التقرير
                 </button>
+            </div>
+            <div class="transfer-controls">
+                <div class="input-group">
+                    <label for="transferDriverSelect">نقل الطلبات المحددة إلى سائق آخر</label>
+                    <select id="transferDriverSelect" onchange="updateTransferControls()">
+                        <option value="">-- اختر السائق الجديد --</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="transferOrdersBtn" onclick="transferSelectedOrders()" data-permission-actions="edit,print" disabled>
+                    <i class="fa-solid fa-truck-fast"></i> تحويل وطباعة المحدد
+                </button>
+                <span class="transfer-selection-count" id="transferSelectionCount">لم يتم تحديد طلبات</span>
             </div>
         </div>
 
@@ -441,16 +480,97 @@
 
     <script src="script.js"></script>
     <script>
+        const selectedReportInvoiceKeys = new Set();
+
+        function escapeReportHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        function getReportInvoiceKey(invoice, index) {
+            if (invoice.id != null && invoice.id !== '') return `id:${invoice.id}`;
+            if (invoice.timestamp != null && invoice.timestamp !== '') return `timestamp:${invoice.timestamp}`;
+            const number = invoice.invoiceNumber ?? invoice.number;
+            if (number != null && number !== '') {
+                const phone = invoice.client?.phone || invoice.clientPhone || '';
+                return `invoice:${number}|${invoice.date || ''}|${phone}|${invoice.total || ''}`;
+            }
+            return `index:${index}`;
+        }
+
+        function onReportDriverChanged() {
+            selectedReportInvoiceKeys.clear();
+            displayDriverReport();
+        }
+
+        function updateTransferControls() {
+            const driverName = document.getElementById('driverSelect').value;
+            const transferDriverName = document.getElementById('transferDriverSelect').value;
+            const transferButton = document.getElementById('transferOrdersBtn');
+            const selectionCount = document.getElementById('transferSelectionCount');
+            const checkboxes = Array.from(document.querySelectorAll('.driver-invoice-checkbox'));
+            const selectedCount = checkboxes.filter(checkbox => checkbox.checked).length;
+            const selectAll = document.getElementById('selectAllDriverInvoices');
+
+            if (selectAll) {
+                selectAll.checked = checkboxes.length > 0 && selectedCount === checkboxes.length;
+                selectAll.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+            }
+            if (selectionCount) {
+                selectionCount.textContent = selectedCount
+                    ? `تم تحديد ${selectedCount} طلب`
+                    : 'لم يتم تحديد طلبات';
+            }
+            if (transferButton) {
+                transferButton.disabled = !driverName || !transferDriverName ||
+                    transferDriverName === driverName || selectedCount === 0;
+            }
+        }
+
+        function toggleReportInvoiceSelection(checkbox) {
+            const row = checkbox.closest('tr');
+            const invoiceKey = row?.dataset.invoiceKey;
+            if (!invoiceKey) return;
+
+            if (checkbox.checked) selectedReportInvoiceKeys.add(invoiceKey);
+            else selectedReportInvoiceKeys.delete(invoiceKey);
+            updateTransferControls();
+        }
+
+        function toggleAllReportInvoices(checkbox) {
+            document.querySelectorAll('.driver-invoice-checkbox').forEach(invoiceCheckbox => {
+                invoiceCheckbox.checked = checkbox.checked;
+                toggleReportInvoiceSelection(invoiceCheckbox);
+            });
+        }
+
         function loadDriversList() {
             const drivers = JSON.parse(localStorage.getItem('drivers')) || [];
             const select = document.getElementById('driverSelect');
+            const transferSelect = document.getElementById('transferDriverSelect');
+            const currentDriver = select.value;
+            const currentTransferDriver = transferSelect.value;
             select.innerHTML = '<option value="">-- اختر سائق --</option>';
+            transferSelect.innerHTML = '<option value="">-- اختر السائق الجديد --</option>';
             drivers.forEach(driver => {
                 const option = document.createElement('option');
                 option.value = driver.name;
                 option.textContent = driver.name;
                 select.appendChild(option);
+
+                const transferOption = document.createElement('option');
+                transferOption.value = driver.name;
+                transferOption.textContent = driver.name;
+                transferSelect.appendChild(transferOption);
             });
+            if (drivers.some(driver => driver.name === currentDriver)) select.value = currentDriver;
+            if (drivers.some(driver => driver.name === currentTransferDriver)) transferSelect.value = currentTransferDriver;
+            updateTransferControls();
         }
 
         function displayDriverReport() {
@@ -463,22 +583,30 @@
                 document.getElementById('totalCount').textContent = '0';
                 document.getElementById('totalValue').textContent = '0.00 ج.م';
                 printBtn.disabled = true;
+                updateTransferControls();
                 return;
             }
 
             const allInvoices = JSON.parse(localStorage.getItem('invoices')) || [];
             const clients = JSON.parse(localStorage.getItem('clients')) || [];
-            const driverInvoices = allInvoices.filter(inv => inv.driver === driverName && inv.status !== 'deleted');
+            const driverInvoices = allInvoices
+                .map((invoice, index) => ({ invoice, index, key: getReportInvoiceKey(invoice, index) }))
+                .filter(({ invoice }) => invoice.driver === driverName && invoice.status !== 'deleted');
+            const visibleKeys = new Set(driverInvoices.map(({ key }) => key));
+            selectedReportInvoiceKeys.forEach(key => {
+                if (!visibleKeys.has(key)) selectedReportInvoiceKeys.delete(key);
+            });
 
             if (driverInvoices.length === 0) {
                 invoicesArea.innerHTML = `<div class="empty-view"><i class="fa-solid fa-circle-check" style="color:#10b981; opacity:1;"></i><h3>العهدة فارغة</h3><p>السائق <strong>${driverName}</strong> لا توجد لديه فواتير حالية</p></div>`;
                 document.getElementById('totalCount').textContent = '0';
                 document.getElementById('totalValue').textContent = '0.00 ج.م';
                 printBtn.disabled = true;
+                updateTransferControls();
                 return;
             }
 
-            const totalValue = driverInvoices.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0);
+            const totalValue = driverInvoices.reduce((sum, { invoice }) => sum + (Number(invoice.total) || 0), 0);
             document.getElementById('totalCount').textContent = driverInvoices.length;
             document.getElementById('totalValue').textContent = totalValue.toFixed(2) + ' ج.م';
             printBtn.disabled = false;
@@ -488,7 +616,7 @@
                     <table>
                         <thead>
                             <tr>
-                               
+                                <th><input type="checkbox" class="invoice-select-checkbox" id="selectAllDriverInvoices" onchange="toggleAllReportInvoices(this)" aria-label="تحديد كل الطلبات"></th>
                                 <th>رقم الأوردر</th>
                                 <th>رقم العميل</th>
                                 <th>العميل</th>
@@ -500,7 +628,7 @@
                         </thead>
                         <tbody>`;
 
-            driverInvoices.forEach((inv, index) => {
+            driverInvoices.forEach(({ invoice: inv, key }) => {
                 const phoneKey = inv.client?.phone || inv.clientPhone || '';
                 const currentClient = clients.find(c => c.phone && phoneKey && c.phone.toString() === phoneKey.toString());
 
@@ -510,18 +638,21 @@
                 const invoiceDate = inv.date || '---';
                 const invoiceTotal = (Number(inv.total) || 0).toFixed(2);
                 const invoiceNum = inv.invoiceNumber || inv.number || '---';
+                const escapedKey = escapeReportHtml(key);
+                const escapedInvoiceNum = escapeReportHtml(invoiceNum);
+                const escapedTimestamp = escapeReportHtml(inv.timestamp || '');
 
                 html += `
-                    <tr>
-                      
-                        <td style="font-weight:900; color:var(--accent-primary);">#${invoiceNum}</td>
-                        <td>${clientPhone}</td>
-                        <td>${clientName}</td>
-                        <td style="font-size:0.9rem; color:var(--text-muted);">${clientAddress}</td>
-                        <td style="font-size:0.8rem;">${invoiceDate}</td>
+                    <tr data-invoice-key="${escapedKey}">
+                        <td><input type="checkbox" class="invoice-select-checkbox driver-invoice-checkbox" ${selectedReportInvoiceKeys.has(key) ? 'checked' : ''} onchange="toggleReportInvoiceSelection(this)" aria-label="تحديد الطلب ${escapedInvoiceNum}"></td>
+                        <td style="font-weight:900; color:var(--accent-primary);">#${escapeReportHtml(invoiceNum)}</td>
+                        <td>${escapeReportHtml(clientPhone)}</td>
+                        <td>${escapeReportHtml(clientName)}</td>
+                        <td style="font-size:0.9rem; color:var(--text-muted);">${escapeReportHtml(clientAddress)}</td>
+                        <td style="font-size:0.8rem;">${escapeReportHtml(invoiceDate)}</td>
                         <td style="font-weight:900; color:#10b981;">${invoiceTotal}</td>
                         <td>
-                            <button class="btn btn-primary" onclick="printSpecificInvoiceFromReport('${invoiceNum}', '${inv.timestamp || ''}')" data-print-route="printSpecificInvoiceFromReport" style="padding: 8px 15px; font-size: 0.9rem; height: auto; min-width: auto; width: auto;">
+                            <button class="btn btn-primary print-driver-invoice-btn" data-invoice-number="${escapedInvoiceNum}" data-invoice-timestamp="${escapedTimestamp}" data-print-route="printSpecificInvoiceFromReport" style="padding: 8px 15px; font-size: 0.9rem; height: auto; min-width: auto; width: auto;">
                                 <i class="fa-solid fa-print"></i> كاش
                             </button>
                         </td>
@@ -530,6 +661,136 @@
 
             html += '</tbody></table></div>';
             invoicesArea.innerHTML = html;
+            invoicesArea.querySelectorAll('.print-driver-invoice-btn').forEach(button => {
+                button.addEventListener('click', () =>
+                    printSpecificInvoiceFromReport(button.dataset.invoiceNumber, button.dataset.invoiceTimestamp)
+                );
+            });
+            updateTransferControls();
+        }
+
+        async function transferSelectedOrders() {
+            const sourceDriver = document.getElementById('driverSelect').value;
+            const targetDriver = document.getElementById('transferDriverSelect').value;
+            const transferButton = document.getElementById('transferOrdersBtn');
+            if (!sourceDriver || !targetDriver || sourceDriver === targetDriver) {
+                showPremiumAlert('يرجى اختيار سائق حالي وسائق جديد مختلف عنه', 'warning');
+                return;
+            }
+
+            const selectedKeys = new Set(
+                Array.from(document.querySelectorAll('.driver-invoice-checkbox:checked'))
+                    .map(checkbox => checkbox.closest('tr')?.dataset.invoiceKey)
+                    .filter(Boolean)
+            );
+            if (selectedKeys.size === 0) {
+                showPremiumAlert('يرجى تحديد طلب واحد على الأقل لنقله', 'warning');
+                return;
+            }
+            const escapedTargetDriver = escapeReportHtml(targetDriver);
+            if (!await showPremiumConfirm(`سيتم نقل وطباعة ${selectedKeys.size} طلب على السائق ${escapedTargetDriver}. هل تريد المتابعة؟`)) {
+                return;
+            }
+
+            const originalButtonHtml = transferButton.innerHTML;
+            transferButton.disabled = true;
+            transferButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحويل والطباعة...';
+            const syncWarnings = [];
+            const failedInvoices = [];
+
+            try {
+                if (window.DB && typeof DB.pull === 'function') {
+                    try {
+                        await DB.pull('invoices', true);
+                    } catch (syncError) {
+                        console.error('تعذر تحديث الفواتير قبل تحويل الطلبات:', syncError);
+                        syncWarnings.push('تعذر تحديث الفواتير من الخادم');
+                    }
+                }
+
+                const allInvoices = JSON.parse(localStorage.getItem('invoices')) || [];
+                const selectedInvoices = allInvoices
+                    .map((invoice, index) => ({ invoice, key: getReportInvoiceKey(invoice, index) }))
+                    .filter(({ invoice, key }) =>
+                        selectedKeys.has(key) && invoice.driver === sourceDriver && invoice.status !== 'deleted'
+                    );
+                const previousAssignments = new Map();
+                const successfullyPrinted = [];
+
+                for (const { invoice } of selectedInvoices) {
+                    const invoiceNumber = invoice.invoiceNumber || invoice.number || invoice.id || 'غير معروف';
+                    previousAssignments.set(invoice, {
+                        driver: invoice.driver,
+                        hasDriver: Object.prototype.hasOwnProperty.call(invoice, 'driver'),
+                        driverName: invoice.driverName,
+                        hasDriverName: Object.prototype.hasOwnProperty.call(invoice, 'driverName'),
+                        assignmentTime: invoice.assignmentTime,
+                        hasAssignmentTime: Object.prototype.hasOwnProperty.call(invoice, 'assignmentTime')
+                    });
+                    invoice.driver = targetDriver;
+                    invoice.driverName = targetDriver;
+                    invoice.assignmentTime = new Date().toLocaleString('ar-EG');
+
+                    try {
+                        if (typeof printInvoiceContent !== 'function') {
+                            throw new Error('خدمة طباعة الفواتير غير متاحة');
+                        }
+                        const printed = await printInvoiceContent(invoice, {
+                            file: 'driver_report.html',
+                            action: 'transferOrdersToDriver',
+                            bypassRouter: true
+                        });
+                        if (printed) successfullyPrinted.push(invoice);
+                        else throw new Error('لم يؤكد النظام طباعة الفاتورة');
+                    } catch (printError) {
+                        const previous = previousAssignments.get(invoice);
+                        if (previous.hasDriver) invoice.driver = previous.driver;
+                        else delete invoice.driver;
+                        if (previous.hasDriverName) invoice.driverName = previous.driverName;
+                        else delete invoice.driverName;
+                        if (previous.hasAssignmentTime) invoice.assignmentTime = previous.assignmentTime;
+                        else delete invoice.assignmentTime;
+                        failedInvoices.push(String(invoiceNumber));
+                        console.error(`تعذرت طباعة الطلب ${invoiceNumber} بعد تحويله:`, printError);
+                    }
+                }
+
+                localStorage.setItem('invoices', JSON.stringify(allInvoices));
+                if (successfullyPrinted.length > 0 && window.DB && typeof DB.push === 'function') {
+                    try {
+                        await DB.push('invoices', allInvoices);
+                    } catch (syncError) {
+                        console.error('تعذرت مزامنة نقل الطلبات للسائق:', syncError);
+                        syncWarnings.push('تعذرت مزامنة التغييرات مع الخادم');
+                    }
+                }
+
+                const missingCount = selectedKeys.size - selectedInvoices.length;
+                const details = [...syncWarnings];
+                if (failedInvoices.length > 0) details.push(`تعذرت طباعة الطلبات: ${failedInvoices.join('، ')}`);
+                if (missingCount > 0) details.push(`لم تعد ${missingCount} من الطلبات المحددة ضمن عهدة السائق الحالي`);
+
+                if (details.length > 0) {
+                    showPremiumAlert(
+                        `تم نقل وطباعة ${successfullyPrinted.length} من ${selectedInvoices.length} طلب إلى ${escapedTargetDriver}. ${details.join('. ')}`,
+                        'warning'
+                    );
+                } else if (successfullyPrinted.length > 0) {
+                    showPremiumAlert(`تم نقل وطباعة ${successfullyPrinted.length} طلب على السائق ${escapedTargetDriver}`, 'success');
+                } else {
+                    showPremiumAlert('لم يتم نقل أي طلب. راجع اتصال الطابعة وحاول مرة أخرى.', 'error');
+                }
+
+                selectedReportInvoiceKeys.clear();
+                loadDriversList();
+                displayDriverReport();
+            } catch (error) {
+                console.error('حدث خطأ أثناء نقل الطلبات:', error);
+                showPremiumAlert(`حدث خطأ أثناء نقل الطلبات: ${error.message}`, 'error');
+            } finally {
+                transferButton.innerHTML = originalButtonHtml;
+                updateTransferControls();
+            }
         }
 
         async function printDriverReportAction() {
@@ -578,7 +839,7 @@
                 </head>
                 <body>
                     <div class="header">
-                        <h2>🧾 تقرير عهدة سائق</h2>
+                        <h2>🧾 تقرير عهدة مندوب توصيل</h2>
                         <h3>${driverName}</h3>
                         <div>${dateStr}</div>
                     </div>

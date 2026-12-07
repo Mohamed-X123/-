@@ -266,7 +266,7 @@
         }
 
         .modal-content {
-            background: #1e293b;
+            background: #0d1624;
             width: 100%;
             max-width: 500px;
             border-radius: 24px;
@@ -301,7 +301,7 @@
         .form-group label {
             display: block;
             margin-bottom: 8px;
-            color: var(--text-muted);
+            color: #fff;
             font-size: 0.9rem;
         }
 
@@ -374,7 +374,7 @@
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -406,11 +406,11 @@
                 </div>
                 <div class="form-group">
                     <label>نسبة الخدمة (%)</label>
-                    <input type="number" id="hallService" step="0.01" value="0" required>
+                    <input type="number" id="hallService" step="0.01" value="" required>
                 </div>
                 <div class="form-group">
                     <label>نسبة الضريبة (%)</label>
-                    <input type="number" id="hallTax" step="0.01" value="0" required>
+                    <input type="number" id="hallTax" step="0.01" value="" required>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn-submit">حفظ البيانات</button>
@@ -517,7 +517,11 @@
             const form = document.getElementById('hallForm');
 
             if (hallId) {
-                const hall = halls.find(h => h.id === hallId);
+                const hall = halls.find(h => String(h.id) === String(hallId));
+                if (!hall) {
+                    showPremiumAlert('تعذر العثور على الصالة المطلوبة.', 'error');
+                    return;
+                }
                 title.textContent = 'تعديل بيانات الصالة';
                 document.getElementById('hallName').value = hall.name;
                 document.getElementById('hallService').value = hall.service;
@@ -565,7 +569,11 @@
             }
 
             if (editingId) {
-                const index = halls.findIndex(h => h.id === editingId);
+                const index = halls.findIndex(h => String(h.id) === String(editingId));
+                if (index === -1) {
+                    showPremiumAlert('تعذر العثور على الصالة المطلوبة لحفظ التعديلات.', 'error');
+                    return;
+                }
                 halls[index] = hallData;
             } else {
                 halls.push(hallData);
@@ -585,7 +593,7 @@
         }
 
         async function deleteHall(id) {
-            const hall = halls.find(h => h.id === id);
+            const hall = halls.find(h => String(h.id) === String(id));
             if (!hall) return;
 
             // Check if there are any active orders in this hall
@@ -606,7 +614,7 @@
             // If no active orders, show normal confirmation
             const confirmed = await showPremiumConfirm('حذف الصالة', 'هل أنت متأكد من حذف هذه الصالة؟');
             if (confirmed) {
-                halls = halls.filter(h => h.id !== id);
+                halls = halls.filter(h => String(h.id) !== String(id));
                 localStorage.setItem('restaurant_halls', JSON.stringify(halls));
                 if (window.DB) {
                     await DB.push('restaurant_halls', halls);

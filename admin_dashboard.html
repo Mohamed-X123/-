@@ -1200,7 +1200,7 @@
         }
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
-    <script src="nav-drawer.js"></script>
+    <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
 </head>
 
 <body>
@@ -1213,13 +1213,6 @@
         <div class="grid">
            
 
-            <a href="qr_generator.html" class="card module-card" data-module-id="qr_generator">
-                <div class="icon"><i class="fa-solid fa-qrcode"></i></div>
-                <div class="title">باركود منيو العملاء (QR)</div>
-            </a>
-            
-           
-            
              <div class="card module-card" data-module-id="close_day">
             <button class="nav-btn" onclick="location.href='close_day.html'">
                 <i class="fas fa-lock"></i> اغلاق اليوم
@@ -1232,7 +1225,7 @@
         </div>
          <div class="card module-card" data-module-id="purchase">
             <button class="nav-btn" onclick="location.href='purchase_orders.html'">
-                <i class="fas fa-truck-loading"></i> المشتريات والتوريدات
+                <i class="fas fa-truck-loading"></i> المشتريات والموردون
             </button>
         </div>
          <div class="card module-card" data-module-id="shift_handover">
@@ -1268,30 +1261,37 @@
 
             <a href="add producr.html" class="card module-card" data-module-id="add_product">
                 <div class="icon"><i class="fa-solid fa-cart-plus"></i></div>
-                <div class="title">إضافة المنتجات</div>
+                <div class="title">إدارة الأدوية والأصناف</div>
             </a>
 
             <a href="deals_manager.html" class="card module-card" data-module-id="deals_manager">
                 <div class="icon"><i class="fa-solid fa-tags"></i></div>
-                <div class="title">إدارة العروض</div>
+                <div class="title">العروض والخصومات</div>
             </a>
-            <a href="cashier_orders.html" class="card module-card" data-module-id="deals_manager">
-                <div class="icon"><i class="fa-solid fa-tags"></i></div>
-                <div class="title">الطلبات الواردة </div>
-            </a>
-
             <a href="inventory_management.html" class="card module-card" data-module-id="inventory">
                 <div class="icon"><i class="fa-solid fa-warehouse"></i></div>
-                <div class="title">إدارة المخازن والجرد</div>
+                <div class="title">المخزون والصلاحية والجرد</div>
+            </a>
+            <a href="expiry_alerts.html" class="card module-card" data-module-id="inventory">
+                <div class="icon"><i class="fa-solid fa-bell"></i></div>
+                <div class="title">شاشة التنبيهات</div>
             </a>
 
+            <a href="delevary.html" class="card module-card" data-module-id="delivery_monitor">
+                <div class="icon"><i class="fa-solid fa-truck-fast"></i></div>
+                <div class="title">متابعة توصيل الأدوية</div>
+            </a>
             <a href="driver_register.html" class="card module-card" data-module-id="drivers">
                 <div class="icon"><i class="fa-solid fa-id-card"></i></div>
-                <div class="title">إضافة سائق جديد</div>
+                <div class="title">إدارة مندوبي التوصيل</div>
             </a>
-            <a href="customer_menu.html" class="card module-card" data-module-id="drivers">
-                <div class="icon"><i class="fa-solid fa-id-card"></i></div>
-                <div class="title">إضافة سائق جديد</div>
+            <a href="driver_report.html" class="card module-card" data-module-id="driver_reports">
+                <div class="icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div class="title">تقارير المندوبين</div>
+            </a>
+            <a href="area_pricing.html" class="card module-card" data-module-id="area_pricing">
+                <div class="icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                <div class="title">مناطق ورسوم التوصيل</div>
             </a>
 
             <a href="printer_settings.html" class="card admin-only-card module-card" data-module-id="printer"
@@ -1299,12 +1299,6 @@
                 <div class="icon"><i class="fa-solid fa-print"></i></div>
                 <div class="title">الإعدادات </div>
             </a>
-            <a href="customer_page_settings.html" class="card admin-only-card module-card" data-module-id="printer"
-                style="display: none;">
-                <div class="icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
-                <div class="title">تصميم شاشة العميل📱</div>
-            </a>
-
             <a href="print_routing.html" class="card admin-only-card module-card" data-module-id="printer"
                 style="display: none;">
                 <div class="icon"><i class="fa-solid fa-route"></i></div>
@@ -1345,16 +1339,6 @@
             <a href="customers_analytics.html" class="card module-card" data-module-id="customers_analytics">
                 <div class="icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
                 <div class="title">تحليل بيانات العملاء</div>
-            </a>
-
-            <a href="area_pricing.html" class="card module-card" data-module-id="area_pricing">
-                <div class="icon"><i class="fa-solid fa-map-location-dot"></i></div>
-                <div class="title">تسعير المناطق</div>
-            </a>
-
-            <a href="manage_halls.html" class="card module-card" data-module-id="halls">
-                <div class="icon"><i class="fa-solid fa-hotel"></i></div>
-                <div class="title">إدارة الصالات/الأماكن</div>
             </a>
 
             <a href="clear_data.html" class="card admin-only-card module-card" data-module-id="clear_data"

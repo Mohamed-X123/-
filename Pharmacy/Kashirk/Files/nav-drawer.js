@@ -2,6 +2,7 @@
  * ========================================================
  * نظام القائمة الجانبية السريعة للتنقل (Navigation Drawer)
  * عرض 150 بكسل بطول الشاشة - مع شريط علوي 50 بكسل وزر تسجيل خروج
+ * التحكم في عناصر النافذة دون التأثير على الزر العائم في الشاشات
  * ========================================================
  */
 
@@ -12,16 +13,39 @@
     // استخراج اسم الصفحة الحالية
     const currentPath = window.location.pathname.toLowerCase();
     const isIndex1 = currentPath.endsWith('index1.html') || currentPath.includes('index1.');
+    const isMobileNavigationViewport = () =>
+        window.matchMedia('(max-width: 768px), (max-width: 900px) and (orientation: landscape)').matches;
 
-    // قراءة الشاشات المخفية من localStorage بأمان
+    /**
+     * تحكم مباشر: أضف هنا أي id لأزرار تريد إخفاءها من النافذة الجانبية فقط
+     * مثال: ['purchase', 'driver_reports']
+     */
+    const DRAWER_HIDDEN_IDS = [];
+
+    /**
+     * إخفاء زر الخروج العلوي داخل النافذة فقط (اجعلها true لإخفائه)
+     */
+    const HIDE_DRAWER_LOGOUT = false;
+
+    // قراءة عناصر القائمة المخفية من إعداد مستقل عن أزرار الصفحات.
     function getHiddenModules() {
         try {
-            const raw = localStorage.getItem('hidden_modules');
+            const raw = localStorage.getItem('drawer_hidden_modules');
             const parsed = raw ? JSON.parse(raw) : [];
             return Array.isArray(parsed) ? parsed : [];
         } catch (e) {
+            console.error('تعذر قراءة إعدادات القائمة الجانبية:', e);
             return [];
         }
+    }
+
+    // التحقق هل الزر يجب إخفاؤه داخل النافذة الجانبية أم لا
+    function isItemHiddenInDrawer(item, hiddenModules) {
+        if (!item) return false;
+        if (item.hiddenInDrawer === true) return true;
+        if (DRAWER_HIDDEN_IDS.includes(item.id)) return true;
+
+        return hiddenModules.includes(item.id);
     }
 
     // تحميل ملف التنسيقات nav-drawer.css وأيقونات FontAwesome تلقائياً
@@ -43,24 +67,19 @@
     }
 
     // أزرار شاشات السيستم المأخوذة من شاشة index
+    // يمكنك إضافة (hiddenInDrawer: true) لأي عنصر لإخفائه من النافذة الجانبية
     const NAV_ITEMS = [
-        {
-            id: 'home',
-            name: 'الرئيسية',
-            icon: 'fa-solid fa-house',
-            url: 'index.html',
-            match: ['index.html']
-        },
+      
         {
             id: 'takeaway',
-            name: 'تيك اواي',
-            icon: 'fa-solid fa-utensils',
+            name: 'نقطة البيع',
+            icon: 'fa-solid fa-capsules',
             url: 'Index1.html',
             match: ['index1.html'],
             action: function () {
                 if (isIndex1) {
                     if (typeof setOrderType === 'function') {
-                        setOrderType('تيك اواي');
+                        setOrderType('بيع مباشر');
                     }
                     toggleNavDrawer(false);
                 } else {
@@ -79,46 +98,47 @@
             name: 'طلبات الصالة',
             icon: 'fa-solid fa-chair',
             url: 'hall_tables.html',
-            match: ['hall_tables.html']
+            match: ['hall_tables.html'],
+            hiddenInDrawer: true
         },
         {
             id: 'staff_order',
             name: 'طلب موظفين',
             icon: 'fa-solid fa-users-cog',
             url: 'staff_selection.html',
-            match: ['staff_selection.html']
+            match: ['staff_selection.html'],
+            hiddenInDrawer: true
         },
         {
             id: 'delivery',
-            name: 'توصيل',
-            icon: 'fa-solid fa-phone',
+            name: 'طلبات التوصيل',
+            icon: 'fa-solid fa-truck-fast',
             url: 'delevary.html',
             match: [],
             action: function () {
-                if (isIndex1 && typeof openDeliveryWindow === 'function') {
-                    toggleNavDrawer(false);
-                    openDeliveryWindow();
-                } else if (isIndex1 && typeof openDeliveryModal === 'function') {
-                    toggleNavDrawer(false);
-                    openDeliveryModal();
-                } else if (typeof openDeliveryWindow === 'function') {
-                    toggleNavDrawer(false);
-                    openDeliveryWindow();
-                } else {
-                    window.location.href = 'delevary.html';
+                const deliveryModal = document.getElementById('deliveryModal');
+                if (deliveryModal && typeof window.openDeliveryWindow === 'function') {
+                    window.openDeliveryWindow();
+                    return;
                 }
+
+                toggleNavDrawer(false);
+                localStorage.removeItem('selected_table');
+                localStorage.setItem('openDeliveryAfterNavigation', 'true');
+                window.location.href = 'Index1.html';
             }
         },
         {
             id: 'online_orders',
-            name: 'الطلبات الواردة',
+            name: 'طلبات الصيدلية الواردة',
             icon: 'fa-solid fa-bell-concierge',
             url: 'cashier_orders.html',
-            match: ['cashier_orders.html']
+            match: ['cashier_orders.html'],
+            hiddenInDrawer: true
         },
         {
             id: 'delivery_monitor',
-            name: 'متابعة التوصيل',
+            name: 'متابعة توصيل الأدوية',
             icon: 'fa-solid fa-truck',
             url: 'delevary.html',
             match: ['delevary.html']
@@ -153,7 +173,7 @@
         },
         {
             id: 'driver_reports',
-            name: 'تقارير السائقين',
+            name: 'تقارير المندوبين',
             icon: 'fa-solid fa-clipboard-list',
             url: 'driver_report.html',
             match: ['driver_report.html']
@@ -180,6 +200,27 @@
             match: ['sales_stats.html']
         },
         {
+            id: 'products',
+            name: 'الأدوية والأصناف',
+            icon: 'fa-solid fa-capsules',
+            url: 'add producr.html',
+            match: ['add producr.html']
+        },
+        {
+            id: 'inventory',
+            name: 'المخزون والصلاحية',
+            icon: 'fa-solid fa-boxes-stacked',
+            url: 'inventory_management.html',
+            match: ['inventory_management.html']
+        },
+        {
+            id: 'expiry_alerts',
+            name: 'شاشة التنبيهات',
+            icon: 'fa-solid fa-bell',
+            url: 'expiry_alerts.html',
+            match: ['expiry_alerts.html']
+        },
+        {
             id: 'items_status',
             name: 'تفعيل/توقف',
             icon: 'fa-solid fa-toggle-on',
@@ -196,6 +237,64 @@
             action: function () {
                 window.location.href = 'admin_dashboard.html';
             }
+        },
+         {
+            id: 'logout',
+            name: 'تسجيل خروج',
+            icon: 'fa-solid fa-right-from-bracket',
+            url: 'login.html',
+            match: ['login.html'],
+            isMoree: true,
+            action: function () {
+                // إزالة أي مودال سابق قديم إن وجد لعدم تكرار العناصر
+                const existingModal = document.getElementById('customLogoutModal');
+                if (existingModal) existingModal.remove();
+
+                // إنشاء هيكل النافذة المنبثقة ديناميكياً
+                const modalOverlay = document.createElement('div');
+                modalOverlay.id = 'customLogoutModal';
+                modalOverlay.className = 'custom-modal-overlay';
+                
+                modalOverlay.innerHTML = `
+                    <div class="custom-modal-box">
+                        <div class="modal-icon">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </div>
+                        <h3>تأكيد تسجيل الخروج</h3>
+                        <p>هل أنت متأكد من رغبتك في تسجيل الخروج؟</p>
+                        <div class="modal-buttons">
+                            <button type="button" id="confirmLogoutBtn" class="btn-confirm">تسجيل الخروج</button>
+                            <button type="button" id="cancelLogoutBtn" class="btn-cancel">إلغاء</button>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(modalOverlay);
+
+                // إظهار النافذة بتأثير الحركة (Transition)
+                setTimeout(() => {
+                    modalOverlay.classList.add('active');
+                }, 10);
+
+                // زر تأكيد الخروج
+                document.getElementById('confirmLogoutBtn').onclick = function () {
+                    window.location.href = 'login.html';
+                };
+
+                // زر الإلغاء لإخفاء وحذف النافذة
+                document.getElementById('cancelLogoutBtn').onclick = function () {
+                    modalOverlay.classList.remove('active');
+                    setTimeout(() => modalOverlay.remove(), 300);
+                };
+
+                // إغلاق النافذة عند الضغط في المساحة المظلمة خارج الصندوق
+                modalOverlay.onclick = function (e) {
+                    if (e.target === modalOverlay) {
+                        modalOverlay.classList.remove('active');
+                        setTimeout(() => modalOverlay.remove(), 300);
+                    }
+                };
+            }
         }
     ];
 
@@ -209,37 +308,35 @@
         const backdrop = document.createElement('div');
         backdrop.id = 'navDrawerBackdrop';
         backdrop.className = 'nav-drawer-backdrop';
+        const isMobile = isMobileNavigationViewport();
+        if (isMobile) {
+            backdrop.addEventListener('click', function () {
+                toggleNavDrawer(false);
+            });
+        }
         document.body.appendChild(backdrop);
 
         // 2. حاوية الكارت (Drawer Container)
         document.body.classList.add('has-nav-drawer-open');
         const drawer = document.createElement('aside');
         drawer.id = 'navDrawerContainer';
-        drawer.className = 'nav-drawer-container nav-drawer-right open';
+        drawer.className = 'nav-drawer-container nav-drawer-right' + (isMobile ? '' : ' open');
+        if (isMobile) drawer.setAttribute('aria-hidden', 'true');
 
         // الترويسة (شريط علوي بارتفاع 50 بكسل وزر تسجيل خروج)
         const header = document.createElement('div');
-        header.className = 'nav-drawer-header';
-        if (!hiddenModules.includes('logout')) {
-            header.innerHTML = `
-                <button type="button" class="nav-drawer-logout-btn" title="تسجيل خروج" onclick="window.location.href='login.html'">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>خروج</span>
-                </button>
-            `;
-        }
+        
+
         drawer.appendChild(header);
 
-        // أزرار التنقل
+        // أزرار التنقل داخل النافذة الجانبية
         const body = document.createElement('div');
         body.className = 'nav-drawer-body';
 
         NAV_ITEMS.forEach(item => {
-            const isHidden =
-                hiddenModules.includes(item.id) ||
-                (item.id === 'admin_dashboard' && hiddenModules.includes('admin_tools'));
-
-            if (isHidden) return;
+            if (isItemHiddenInDrawer(item, hiddenModules)) {
+                return;
+            }
 
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -273,13 +370,16 @@
         drawer.appendChild(body);
         document.body.appendChild(drawer);
 
-        // 3. زر الـ 3 شرط العائم على اليمين (في غير شاشة Index1)
-        if (!isIndex1 && !document.getElementById('navDrawerFloatingBtn')) {
+        // على شاشة البيع، أظهر زر القائمة فقط على الموبايل.
+        if (!document.getElementById('navDrawerFloatingBtn')) {
             const floatBtn = document.createElement('button');
             floatBtn.id = 'navDrawerFloatingBtn';
             floatBtn.type = 'button';
             floatBtn.className = 'nav-drawer-floating-btn';
             floatBtn.title = 'قائمة التنقل السريع';
+            floatBtn.setAttribute('aria-label', 'قائمة التنقل السريع');
+            floatBtn.setAttribute('aria-expanded', 'false');
+            floatBtn.setAttribute('aria-controls', 'navDrawerContainer');
             floatBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
             const savedTop = localStorage.getItem('nav_drawer_btn_top');
@@ -339,6 +439,14 @@
         }
     }
 
+    window.rebuildDrawer = function () {
+        const drawer = document.getElementById('navDrawerContainer');
+        const backdrop = document.getElementById('navDrawerBackdrop');
+        if (drawer) drawer.remove();
+        if (backdrop) backdrop.remove();
+        buildDrawerDOM();
+    };
+
     // دالة الفتح والإغلاق
     window.toggleNavDrawer = function (forceState) {
         const drawer = document.getElementById('navDrawerContainer');
@@ -355,6 +463,19 @@
             drawer.classList.remove('open');
             backdrop.classList.remove('active');
         }
+
+        if (isMobileNavigationViewport()) {
+            const toggleButton = document.getElementById('navDrawerFloatingBtn');
+            if (toggleButton) {
+                toggleButton.setAttribute('aria-expanded', String(shouldOpen));
+                toggleButton.innerHTML = shouldOpen
+                    ? '<i class="fa-solid fa-xmark"></i>'
+                    : '<i class="fa-solid fa-bars"></i>';
+            }
+
+            drawer.setAttribute('aria-hidden', String(!shouldOpen));
+            document.body.classList.toggle('has-nav-drawer-open', shouldOpen);
+        }
     };
 
     document.addEventListener('keydown', function (e) {
@@ -363,9 +484,32 @@
         }
     });
 
+    document.addEventListener('DOMContentLoaded', function () {
+        if (localStorage.getItem('openDeliveryAfterNavigation') !== 'true') return;
+        const deliveryModal = document.getElementById('deliveryModal');
+        if (!deliveryModal) return;
+
+        if (typeof window.openDeliveryWindow === 'function') {
+            localStorage.removeItem('openDeliveryAfterNavigation');
+            window.openDeliveryWindow();
+            return;
+        }
+
+        if (!isIndex1) return;
+        localStorage.removeItem('openDeliveryAfterNavigation');
+        console.error('تعذر فتح نافذة التوصيل: دالة البحث عن العميل غير متاحة.');
+        window.alert('تعذر فتح نافذة التوصيل. أعد تحميل شاشة البيع وحاول مرة أخرى.');
+    });
+
     function init() {
         injectStylesheets();
         buildDrawerDOM();
+        if (!document.querySelector('script[data-touch-keyboard]')) {
+            const keyboardScript = document.createElement('script');
+            keyboardScript.src = 'touch-keyboard.js?v=focus-trigger-20261206';
+            keyboardScript.dataset.touchKeyboard = 'true';
+            document.head.appendChild(keyboardScript);
+        }
     }
 
     if (document.readyState === 'loading') {

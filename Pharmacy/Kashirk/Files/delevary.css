@@ -1,0 +1,171 @@
+/* ملف styles.css المُعدَّل */
+
+/* 1. التنسيق العام والاتجاه */
+body {
+    font-family: 'Droid Arabic Kufi', 'Arial', sans-serif; /* استخدام خط عربي شائع أو خط عام */
+    margin: 0;
+    padding: 0;
+    background-color: #00838f; /* لون خلفية أزرق/سماوي داكن لتقليد خلفية النظام */
+    color: #fff; /* لون الخط الأبيض الافتراضي */
+    direction: rtl; 
+    text-align: right;
+    overflow: hidden; /* إخفاء شريط التمرير إذا لم يكن ضرورياً */
+}
+
+/* 2. الحاوية الرئيسية */
+.container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    box-shadow: none; /* إزالة الظل للحصول على مظهر التطبيق الكامل */
+    border-radius: 0;
+    background-color: transparent;
+}
+
+/* 3. القسم الأيسر: قائمة الدليفري (Delivery List) */
+.delivery-list {
+    flex: 0 0 180px; /* عرض أقل قليلاً كما في الصورة */
+    background-color: #006064; /* لون أزرق داكن */
+    color: #fff;
+    padding: 10px 0; /* تقليل الحشو الرأسي */
+    border-left: 2px solid #00838f;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.delivery-list h2 {
+    /* تم إزالة العنوان الكبير واستبداله بـ "حالة الطلبات" أو "خروج سائق" في HTML */
+    display: none; /* إخفاء H2 واستخدام عناوين الأعمدة في HTML */
+}
+
+.delivery-person {
+    padding: 10px 15px;
+    margin-bottom: 2px;
+    background-color: #006064; /* الخلفية نفس لون اللوحة للحصول على مظهر متصل */
+    border-bottom: 1px solid #00acc1; /* خط فاصل أزرق فاتح */
+    cursor: pointer;
+    transition: background-color 0.1s;
+    font-weight: normal;
+    font-size: 1em;
+}
+
+.delivery-person:hover,
+.delivery-person.active {
+    background-color: #00acc1; /* تمييز بلون سماوي فاتح */
+    color: #fff;
+    font-weight: bold;
+}
+
+/* 4. القسم الأيمن: لوحة الأوردرات (Orders Panel) */
+.orders-panel {
+    flex-grow: 1; 
+    background-color: #00bcd4; /* خلفية سماوية فاتحة للوحة العمل الرئيسية */
+    color: #000; /* تغيير لون النص إلى الأسود للتباين */
+    padding: 10px 0 0 0; /* إزالة الحشو الأيمن والأيسر */
+}
+
+.orders-panel h2 {
+    display: none; /* إخفاء العنوان الكبير */
+}
+
+/* صفوف رؤوس الأعمدة (لتقليد الهيكل الجدولى) */
+.orders-header {
+    display: flex;
+    background-color: #00838f; /* لون غامق لرأس الجدول */
+    color: #fff;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-bottom: 2px solid #00acc1;
+    font-size: 0.9em;
+}
+.orders-header > div {
+    flex: 1; /* توزيع متساوٍ للأعمدة */
+    text-align: center;
+}
+.orders-header .order-col, .orders-header .value-col {
+    flex: 0 0 80px; /* تحديد عرض ثابت للأعمدة الصغيرة */
+}
+
+
+/* بطاقة الأوردر (صف البيانات) */
+.order-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #e0f7fa; /* لون فاتح جداً لبطاقات الأوردر للتباين */
+    color: #333;
+    border-bottom: 1px solid #00bcd4;
+    padding: 5px 10px;
+    margin-bottom: 0; /* إزالة المسافة بين البطاقات */
+    transition: background-color 0.1s;
+    font-size: 0.9em;
+    min-height: 40px; /* ارتفاع ثابت للصف */
+}
+
+.order-card:nth-child(even) {
+     background-color: #b2ebf2; /* صف بلون مختلف قليلاً (شريطية) */
+}
+
+.order-card:hover {
+    background-color: #80deea; /* تمييز عند مرور الماوس */
+}
+
+.order-details, .order-actions {
+    display: contents; /* لجعل العناصر تتصرف كخلايا في سطر flex */
+}
+
+.order-details p {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    padding: 0 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.order-details .order-num, .order-details .order-value {
+    flex: 0 0 80px;
+}
+
+/* إخفاء زر التحديد واستبداله بالنقر على الصف نفسه (أقرب لمظهر النظام) */
+.select-btn {
+    display: none; 
+}
+
+/* تنسيق الصف المحدد */
+.order-card.selected {
+    background-color: #ffc107; /* لون أصفر لتمييز الصف المحدد */
+    color: #000;
+    font-weight: bold;
+}
+
+/* 5. قسم الأزرار السفلية */
+.assign-section {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px;
+    background-color: #006064; /* نفس لون قائمة الدليفري */
+    border-top: 2px solid #00acc1;
+    display: flex;
+    justify-content: space-around;
+}
+
+.assign-btn {
+    background-color: #e91e63; /* لون مختلف لتمييز الأزرار */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.assign-btn:hover {
+    background-color: #c2185b;
+}

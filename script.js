@@ -76,8 +76,9 @@ window.addRow = function(itemName, price) {
 // ==========================================
 // 1. Global Variables & Constants
 // ==========================================
-let currentSaleType = 'تيك اواي';
+let currentSaleType = 'بيع مباشر';
 let currentClientData = null;
+let currentPrescriptionNumber = '';
 let selectedQuantity = ''; // For keypad input
 let selectedInvoicesForDriver = [];
 let currentDriverReport = null;
@@ -105,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Setup Event Listeners
     setupEventListeners();
+    installMobileSalesSwipeGuard();
 
     // 2. Auto-Scale UI to fit screen exactly (Fix for low-res monitors)
     applyUIAutoScaling();
@@ -143,6 +145,59 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+function installMobileSalesSwipeGuard() {
+    let activePointer = null;
+    let suppressNextButtonClick = false;
+    let resetTimer;
+
+    document.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch' && !window.matchMedia('(max-width: 768px)').matches) return;
+        clearTimeout(resetTimer);
+        suppressNextButtonClick = false;
+        activePointer = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            moved: false
+        };
+    }, true);
+
+    document.addEventListener('pointermove', event => {
+        if (!activePointer || event.pointerId !== activePointer.id) return;
+        if (Math.hypot(event.clientX - activePointer.x, event.clientY - activePointer.y) > 10) {
+            activePointer.moved = true;
+        }
+    }, true);
+
+    const finishPointer = event => {
+        if (!activePointer || event.pointerId !== activePointer.id) return;
+        suppressNextButtonClick = activePointer.moved;
+        activePointer = null;
+
+        if (suppressNextButtonClick) {
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+                suppressNextButtonClick = false;
+            }, 800);
+        }
+    };
+
+    document.addEventListener('pointerup', finishPointer, true);
+    document.addEventListener('pointercancel', finishPointer, true);
+
+    document.addEventListener('click', event => {
+        if (!suppressNextButtonClick || event.detail === 0 || !(event.target instanceof Element)) return;
+
+        const clickedButton = event.target.closest('#indexProductsGrid .index-prod-btn, #indexCategories .cat-btn');
+        if (clickedButton) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+        suppressNextButtonClick = false;
+        clearTimeout(resetTimer);
+    }, true);
+}
+
 // Auto re-render when DB updates local cache
 window.addEventListener('db-updated', function () {
     console.log("🔄 db-updated received in script.js: Refreshing categories and products...");
@@ -153,6 +208,67 @@ window.addEventListener('db-updated', function () {
 });
 
 function setupEventListeners() {
+    const barcodeInput = document.getElementById('pharmacyBarcodeInput');
+    const activeIngredientSearch = document.getElementById('pharmacyActiveIngredientSearch');
+    if (activeIngredientSearch) {
+        activeIngredientSearch.addEventListener('input', () => {
+            const query = activeIngredientSearch.value.trim().toLocaleLowerCase();
+            if (!query) {
+                const emptyMessage = document.getElementById('indexProductsEmpty');
+                if (emptyMessage) emptyMessage.textContent = '';
+                renderIndexCategories();
+                return;
+            }
+
+            const grid = document.getElementById('indexProductsGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const matches = getStoredProducts().filter(product =>
+                String(product.activeIngredient || '').toLocaleLowerCase().includes(query)
+            );
+            matches.forEach(product => appendProductButtonToGrid(
+                grid,
+                product,
+                () => activeIngredientSearch.dispatchEvent(new Event('input'))
+            ));
+
+            const emptyMessage = document.getElementById('indexProductsEmpty');
+            if (emptyMessage) {
+                emptyMessage.textContent = matches.length
+                    ? ''
+                    : `لا توجد أدوية مسجلة للمادة الفعالة "${activeIngredientSearch.value.trim()}".`;
+            }
+        });
+    }
+
+    if (barcodeInput) {
+        barcodeInput.addEventListener('keydown', event => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const barcode = barcodeInput.value.trim();
+            if (!barcode) return;
+
+            const product = getStoredProducts().find(item => String(item.barcode || '').trim() === barcode);
+            if (!product) {
+                showPremiumAlert(`لا يوجد صنف مسجل بالباركود ${barcode}.`, 'error');
+                barcodeInput.select();
+                return;
+            }
+
+            const priceOption = Array.isArray(product.prices)
+                ? (product.prices.find(option => !option.label) || product.prices[0])
+                : null;
+            const price = Number(priceOption?.price ?? product.price);
+            if (!Number.isFinite(price)) {
+                showPremiumAlert('لا يوجد سعر صالح لهذا الصنف.', 'error');
+                return;
+            }
+
+            addRow(product.name, price, priceOption?.label || '');
+            barcodeInput.value = '';
+        });
+    }
+
     // Delivery Fee Input Change
     const deliveryFeeInput = document.getElementById("deliveryFee");
     if (deliveryFeeInput) {
@@ -189,9 +305,74 @@ function setupEventListeners() {
     const closeNoteBtn = document.querySelector("#notesModal .close");
     if (closeNoteBtn) closeNoteBtn.addEventListener("click", closeNotesModal);
 
-    // Enable/Disable Note button based on selection
+    // Click a row to toggle it, or drag across rows to apply the same selection.
+    let activeRowSelection = null;
+    const setInvoiceRowSelected = (row, selected) => {
+        const checkbox = row?.querySelector('input.select-item[type="checkbox"]');
+        if (!checkbox || checkbox.checked === selected) return;
+        checkbox.checked = selected;
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const getInvoiceRowAtPoint = (x, y) => {
+        const tableBody = document.querySelector('#data-table tbody');
+        if (!tableBody) return null;
+        const bodyRect = tableBody.getBoundingClientRect();
+        if (x < bodyRect.left || x > bodyRect.right || y < bodyRect.top || y > bodyRect.bottom) return null;
+        return Array.from(tableBody.rows).find(row => {
+            const rect = row.getBoundingClientRect();
+            return y >= rect.top && y <= rect.bottom;
+        }) || null;
+    };
+
+    document.addEventListener('pointerdown', event => {
+        if (event.button !== undefined && event.button !== 0) return;
+        if (!(event.target instanceof Element)) return;
+        const tableBody = document.querySelector('#data-table tbody');
+        if (!tableBody || event.target.closest('button, a, input, select, textarea, [contenteditable="true"]')) return;
+        const row = event.target.closest('#data-table tbody tr') || getInvoiceRowAtPoint(event.clientX, event.clientY);
+        const checkbox = row?.querySelector('input.select-item[type="checkbox"]');
+        if (!row || !checkbox) return;
+
+        activeRowSelection = {
+            pointerId: event.pointerId,
+            selected: !checkbox.checked
+        };
+        document.body.classList.add('pos-row-drag-selecting');
+        setInvoiceRowSelected(row, activeRowSelection.selected);
+    });
+
+    document.addEventListener('pointermove', event => {
+        if (!activeRowSelection || event.pointerId !== activeRowSelection.pointerId) return;
+        const target = document.elementFromPoint(event.clientX, event.clientY);
+        const row = (target instanceof Element ? target.closest('#data-table tbody tr') : null) ||
+            getInvoiceRowAtPoint(event.clientX, event.clientY);
+        if (row) setInvoiceRowSelected(row, activeRowSelection.selected);
+    });
+
+    const stopRowSelection = event => {
+        if (!activeRowSelection || (event && event.pointerId !== activeRowSelection.pointerId)) return;
+        activeRowSelection = null;
+        document.body.classList.remove('pos-row-drag-selecting');
+    };
+    document.addEventListener('pointerup', stopRowSelection);
+    document.addEventListener('pointercancel', stopRowSelection);
+
+    // Keep keyboard and assistive-technology activation working.
+    document.addEventListener('click', function (event) {
+        if (event.detail !== 0 || !(event.target instanceof Element)) return;
+        const row = event.target.closest('#data-table tbody tr');
+        const checkbox = row?.querySelector('input.select-item[type="checkbox"]');
+        if (checkbox) setInvoiceRowSelected(row, !checkbox.checked);
+    });
+
+    // Enable/Disable Note button and keep the selected-row highlight in sync.
     document.addEventListener('change', function (e) {
         if (e.target && e.target.classList.contains('select-item')) {
+            const row = e.target.closest('#data-table tbody tr');
+            if (row) {
+                row.classList.toggle('pos-selected-row', e.target.checked);
+                row.setAttribute('aria-selected', String(e.target.checked));
+            }
             updateNoteButtonState();
         }
     });
@@ -214,7 +395,14 @@ function updateNoteButtonState() {
 
 function uncheckAllRows() {
     const checkedBoxes = document.querySelectorAll('#data-table tbody input[type="checkbox"]:checked');
-    checkedBoxes.forEach(cb => cb.checked = false);
+    checkedBoxes.forEach(cb => {
+        cb.checked = false;
+        const row = cb.closest('tr');
+        if (row) {
+            row.classList.remove('pos-selected-row');
+            row.setAttribute('aria-selected', 'false');
+        }
+    });
     updateNoteButtonState();
 }
 
@@ -462,6 +650,7 @@ function initializeOrderType() {
             }
 
             currentDiscountPercentage = parseFloat(invoice.discountPercentage) || 0;
+            currentPrescriptionNumber = invoice.prescriptionNumber || '';
             currentClientData = invoice.client || (
                 invoice.clientName || invoice.clientPhone || invoice.clientAddress
                     ? {
@@ -509,30 +698,19 @@ function initializeOrderType() {
     // Load the draft only for a new order; editing must restore the selected invoice.
     loadOrderDraft();
 
-    if (localStorage.getItem('isStaffOrder') === 'true') {
-        // إذا كان طلب موظفين، لا نغير نوع الطلب ولكن نحدث الهيدر والمجاميع
-        updateOrderHeader();
-        updateTotals();
-    } else if (clientDataString) {
+    localStorage.removeItem('selected_table');
+    localStorage.removeItem('isStaffOrder');
+    localStorage.removeItem('staffOrderName');
+    currentPrescriptionNumber = '';
+    setOrderType('بيع مباشر');
+
+    if (clientDataString) {
         try {
             const clientData = JSON.parse(decodeURIComponent(clientDataString));
             applyClientData(clientData);
         } catch (e) {
             console.error("Error parsing client data:", e);
-            setOrderType('تيك اواي');
         }
-    } else if (selectedTable) {
-        try {
-            const tableObj = JSON.parse(selectedTable);
-            setOrderType(`صالة طاولة رقم ${tableObj.tableNumber}`);
-            if (typeof checkTableOrder === 'function') {
-                checkTableOrder();
-            }
-        } catch (e) {
-            setOrderType('تيك اواي');
-        }
-    } else {
-        setOrderType('تيك اواي');
     }
 }
 
@@ -647,7 +825,7 @@ function applyClientData(clientData) {
 
 function setOrderType(type) {
     currentSaleType = type;
-    if (type === 'تيك اواي' || type === 'توصيل') {
+    if (type === 'بيع مباشر' || type === 'تيك اواي' || type === 'توصيل') {
         currentClientData = null;
         // مسح بيانات الطاولة تماماً لمنع تداخلها مع التيك اواي أو التوصيل
         localStorage.removeItem('selected_table');
@@ -683,37 +861,29 @@ function updateOrderHeader() {
                 header.innerHTML = `نوع الطلب: 🪑 ${currentSaleType}`;
                 header.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)';
             } else {
-                header.innerHTML = `نوع الطلب: 🛒 تيك آواي`;
+                header.innerHTML = `نوع البيع: 💊 بيع مباشر`;
                 header.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)';
             }
         }
     }
 }
 
-function openOrderTypeModal() {
+window.openOrderTypeModal = function openOrderTypeModal() {
     const content = `
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; padding: 10px; perspective: 1000px;">
-            <div class="glass-choice-card" onclick="handleOrderTypeChoice('takeaway')">
-                <div class="choice-icon takeaway-icon">
-                    <i class="fa-solid fa-utensils"></i>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; padding: 10px; perspective: 1000px;">
+            <div class="glass-choice-card" onclick="handleOrderTypeChoice('direct')">
+                <div class="choice-icon" style="background: linear-gradient(135deg, #1e3c72, #2a5298);">
+                    <i class="fa-solid fa-capsules"></i>
                 </div>
-                <span class="choice-label">تيك اواي</span>
+                <span class="choice-label">بيع مباشر</span>
                 <div class="shine"></div>
             </div>
-            
+
             <div class="glass-choice-card" onclick="handleOrderTypeChoice('delivery')">
                 <div class="choice-icon delivery-icon">
                     <i class="fa-solid fa-motorcycle"></i>
                 </div>
                 <span class="choice-label">توصيل</span>
-                <div class="shine"></div>
-            </div>
-
-            <div class="glass-choice-card" onclick="handleOrderTypeChoice('hall')">
-                <div class="choice-icon hall-icon">
-                    <i class="fa-solid fa-chair"></i>
-                </div>
-                <span class="choice-label">صالة</span>
                 <div class="shine"></div>
             </div>
         </div>
@@ -786,37 +956,36 @@ function openOrderTypeModal() {
     const modal = createModal('📋 اختيار نظام الطلب', content, true);
     document.body.appendChild(modal);
 }
+
+
  window.handleOrderTypeChoice = function (type) {
       const modal = document.getElementById('premiumModalOverlay');
       if (modal) modal.remove();
 
-      if (type === 'hall') {
-          saveOrderDraft(); 
-         sessionStorage.setItem('isNavigatingInternal', 'true');
-         const editingNumber = localStorage.getItem('editingInvoiceNumber');
-         if (editingNumber) {
-             sessionStorage.setItem('invoiceEditHallSelection', editingNumber);
-         }
-         window.location.href = 'hall_tables.html';
-         return;
-    }
+      if (type === 'direct') {
+          setOrderType('بيع مباشر');
+          closeDeliveryModal();
+          return;
+      }
 
-    sessionStorage.removeItem('invoiceEditSelectedTableFor');
-
-    // بمجرد اختيار تيك اواي أو توصيل، نقوم فوراً بإلغاء أي طاولة مختارة مسبقاً
-    localStorage.removeItem('selected_table');
-    if (typeof currentTableInfo !== 'undefined') {
-        currentTableInfo = null;
-    }
-
-    if (type === 'تيك اواي' || type === 'takeaway') {
-        setOrderType('تيك اواي');
-    } else {
-        openDeliveryWindow();
-    }
+      if (type === 'delivery') {
+          localStorage.removeItem('selected_table');
+          if (typeof currentTableInfo !== 'undefined') currentTableInfo = null;
+          openDeliveryWindow();
+      }
 };
 
 function addRow(itemName, price, label = '') {
+    const product = getStoredProducts().find(item => item.name === itemName);
+    if (product && product.requiresPrescription && !currentPrescriptionNumber) {
+        const prescriptionNumber = window.prompt(`أدخل رقم الروشتة لصرف ${product.name}:`);
+        if (!prescriptionNumber || !prescriptionNumber.trim()) {
+            showPremiumAlert(`يلزم إدخال رقم الروشتة قبل صرف ${product.name}.`, 'error');
+            return;
+        }
+        currentPrescriptionNumber = prescriptionNumber.trim();
+    }
+
     // التحقق من المخزون قبل الإضافة
     const quantityToAdd = selectedQuantity ? parseFloat(selectedQuantity) : 1;
     if (!checkStockAvailability(itemName, quantityToAdd, label)) {
@@ -1014,8 +1183,9 @@ function resetOrderToTakeAway() {
     if (tableBody) tableBody.innerHTML = '';
 
     // 2. Reset Client Data
-    currentSaleType = 'تيك اواي';
+    currentSaleType = 'بيع مباشر';
     currentClientData = null;
+    currentPrescriptionNumber = '';
 
     // 3. Reset Discount
     currentDiscountPercentage = 0;
@@ -1276,6 +1446,7 @@ async function saveInvoice() {
         clientName: isStaffOrder ? staffName : (currentClientData ? currentClientData.name : ''),
         clientPhone: currentClientData ? currentClientData.phone : '',
         clientAddress: currentClientData ? currentClientData.address : '',
+        prescriptionNumber: currentPrescriptionNumber,
         items: items,
         subtotal: isStaffOrder ? 0 : subTotal,
         discountPercentage: isStaffOrder ? 0 : currentDiscountPercentage,
@@ -1541,6 +1712,7 @@ async function printInvoice(forceFull = false, excludeKitchen = false, options =
             clientName: isStaffOrder ? staffName : (currentClientData ? currentClientData.name : ''),
             clientPhone: currentClientData ? currentClientData.phone : '',
             clientAddress: currentClientData ? currentClientData.address : '',
+            prescriptionNumber: currentPrescriptionNumber,
             items: items,
             subtotal: isStaffOrder ? 0 : subTotal,
             discountPercentage: isStaffOrder ? 0 : currentDiscountPercentage,
@@ -2355,13 +2527,13 @@ function buildUnifiedInvoiceHtml(invoice, options = {}) {
         }
     }
     // Sale type badge in Header Box
-    let saleTypeBadge = saleTypeStr || 'تيك اواي';
+    let saleTypeBadge = saleTypeStr || 'بيع مباشر';
     if (isHall) {
         saleTypeBadge = `صالة${invoice.tableNumber ? ' (طاولة ' + invoice.tableNumber + (invoice.location ? ' [' + invoice.location + ']' : '') + ')' : ''}`;
     } else if (isDelivery) {
         saleTypeBadge = 'توصيل';
     } else if (!saleTypeBadge || saleTypeBadge === 'takeaway') {
-        saleTypeBadge = 'تيك اواي';
+        saleTypeBadge = 'بيع مباشر';
     }
 
     // Client / Delivery details
@@ -2396,6 +2568,18 @@ function buildUnifiedInvoiceHtml(invoice, options = {}) {
             <div style="border-top: 1px dashed #000; margin: 4px 0;"></div>
         `;
     }
+
+    const prescriptionNumber = String(invoice.prescriptionNumber || '').trim();
+    const escapedPrescriptionNumber = prescriptionNumber.replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+    const prescriptionInfoHtml = prescriptionNumber
+        ? `<div class="black-box" style="font-size:${fs('infoRow')}; font-weight:${fw('infoRow')};">رقم الروشتة: ${escapedPrescriptionNumber}</div>`
+        : '';
 
     // Items table
     const itemsHtml = (invoice.items || []).map(item => {
@@ -2585,6 +2769,7 @@ function buildUnifiedInvoiceHtml(invoice, options = {}) {
             </div>
 
             ${clientInfoHtml}
+            ${prescriptionInfoHtml}
 
             <table>
                 <thead>
@@ -4227,8 +4412,8 @@ function updateClientInfoDisplay(client) {
         headerDisplay.style.color = '#00e5ff'; // اللون الافتراضي
         headerDisplay.style.boxShadow = '0 4px 15px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.2)';
 
-        const typeIcon = currentSaleType === 'توصيل' ? '🛵' : '🛒';
-        const typeText = currentSaleType === 'توصيل' ? 'توصيل' : 'تيك آواي';
+        const typeIcon = currentSaleType === 'توصيل' ? '🛵' : (currentSaleType === 'بيع مباشر' ? '💊' : '🛒');
+        const typeText = currentSaleType === 'توصيل' ? 'توصيل' : (currentSaleType === 'بيع مباشر' ? 'بيع مباشر' : 'تيك آواي');
 
         headerDisplay.innerHTML = `<div style="padding: 8px 15px;">🎫 فاتورة رقم: <strong style="color:#fff;">#${nextInvNum}</strong> | ${typeIcon} ${typeText}${client && client.name ? ` | العميل: <strong style="color:#fff;">${client.name}</strong>` : ''}</div>`;
         updateDeliveryFeeElements(0, false);
@@ -4245,6 +4430,7 @@ function editClientData() {
         showErrorMessage("لا توجد بيانات عميل للتعديل");
         return;
     }
+    const originalClientPhone = String(currentClientData.phone || '').trim();
 
     // جلب قائمة المناطق وأسعارها
     const areaPricing = JSON.parse(localStorage.getItem('area_pricing') || localStorage.getItem('areaPricing') || '[]');
@@ -4263,7 +4449,7 @@ function editClientData() {
             <style>
                 .premium-edit-grid {
                     display: grid;
-                    gap: 15px;
+                    gap: 5px;
                 }
                 .premium-edit-container .form-group {
                     margin-bottom: 5px;
@@ -4277,7 +4463,7 @@ function editClientData() {
                 }
                 .premium-edit-container input, .premium-edit-container select, .premium-edit-container textarea {
                     width: 100%;
-                    padding: 12px 15px;
+                    
                     border: 2px solid var(--input-border, #e0e0e0);
                     border-radius: 12px;
                     font-size: 16px;
@@ -4286,7 +4472,7 @@ function editClientData() {
                     box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
                     transition: all 0.3s ease;
                     height: auto !important;
-                    line-height: normal !important;
+                     font-weight: 800;
                     box-sizing: border-box;
                 }
                 .premium-edit-container input:focus, .premium-edit-container select:focus, .premium-edit-container textarea:focus {
@@ -4337,7 +4523,7 @@ function editClientData() {
                 }
                 .btn-cancel {
                     background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
-                }
+                } 
                 .full-width { grid-column: span 2; }
                 .readonly-field {
                     background-color: rgba(0, 0, 0, 0.06) !important;
@@ -4396,14 +4582,26 @@ function editClientData() {
                 </div>
                 
                 <div class="premium-actions">
-                    <button id="saveClientEditBtn" class="premium-btn btn-save">✅ حفظ التعديلات</button>
-                    <button id="cancelClientEditBtn" class="premium-btn btn-cancel">❌ إلغاء</button>
+                    <button type="button" id="saveClientEditBtn" class="premium-btn btn-save">✅ حفظ التعديلات</button>
+                    <button type="button" id="cancelClientEditBtn" class="premium-btn btn-cancel">❌ إلغاء</button>
                 </div>
             </div>
         </div>
     `;
 
     const modal = createModal('✏️ تعديل بيانات العميل', modalContent, true);
+    const modalCard = modal.querySelector('.premium-modal-card');
+    const modalBody = modalCard?.children[1];
+    if (modalCard) {
+        modalCard.style.width = '920px';
+        
+        modalCard.style.maxWidth = '95%';
+        modalCard.style.maxHeight = '100vw';
+    }
+    if (modalBody) {
+        modalBody.style.padding = '10px';
+       
+    }
     document.body.appendChild(modal);
 
     // ربط تغيير المنطقة بتحديث سعر الخدمة تلقائياً وعدم السماح بتغييرها يدوياً
@@ -4420,7 +4618,7 @@ function editClientData() {
 
     document.getElementById('cancelClientEditBtn').onclick = () => modal.remove();
 
-    document.getElementById('saveClientEditBtn').onclick = () => {
+    document.getElementById('saveClientEditBtn').onclick = async () => {
         const newName = document.getElementById('editClientName').value.trim();
         const newPhone = document.getElementById('editClientPhone').value.trim();
         const newAddress = document.getElementById('editClientAddress').value.trim();
@@ -4438,42 +4636,97 @@ function editClientData() {
             return;
         }
 
-        // Update currentClientData
-        currentClientData.name = newName;
-        currentClientData.phone = newPhone;
-        currentClientData.address = newAddress;
-        currentClientData.building = newBuilding;
-        currentClientData.floor = newFloor;
-        currentClientData.apartment = newApartment;
-        currentClientData.area = newArea;
-        currentClientData.deliveryFee = newDeliveryFee;
-        currentClientData.notes = newNotes;
-        currentClientData.note = newNotes;
+        const updatedClient = {
+            ...currentClientData,
+            name: newName,
+            phone: newPhone,
+            address: newAddress,
+            building: newBuilding,
+            floor: newFloor,
+            apartment: newApartment,
+            area: newArea,
+            deliveryFee: newDeliveryFee,
+            notes: newNotes,
+            note: newNotes
+        };
 
-        // تحديث حقل الملاحظات في واجهة الكاشير إذا وجد
-        const mainNoteText = document.getElementById('noteText');
-        if (mainNoteText) {
-            mainNoteText.value = newNotes;
+        let clients;
+        try {
+            clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            if (!Array.isArray(clients)) throw new Error('قائمة العملاء ليست بصيغة صحيحة');
+        } catch (error) {
+            console.error('تعذر قراءة قائمة العملاء قبل حفظ التعديلات:', error);
+            showErrorMessage('تعذر حفظ بيانات العميل: قائمة العملاء غير صالحة.');
+            return;
         }
 
-        // Update UI
-        updateClientInfoDisplay(currentClientData);
-        updateDeliveryFeeElements(newDeliveryFee, true);
-        updateTotals(); // To update delivery fee and final total if changed
+        const originalPhoneDigits = normalizeDeliveryPhone(originalClientPhone);
+        const newPhoneDigits = normalizeDeliveryPhone(newPhone);
+        const duplicatePhoneClient = clients.find(client =>
+            normalizeDeliveryPhone(client.phone) === newPhoneDigits &&
+            normalizeDeliveryPhone(client.phone) !== originalPhoneDigits
+        );
+        if (duplicatePhoneClient) {
+            showErrorMessage("رقم الهاتف الجديد مسجل لعميل آخر.");
+            return;
+        }
+        const existingClientIndex = clients.findIndex(client =>
+            normalizeDeliveryPhone(client.phone) === originalPhoneDigits
+        );
+        const matchingNewPhoneIndex = existingClientIndex < 0 ? clients.findIndex(client => {
+            const phoneDigits = normalizeDeliveryPhone(client.phone);
+            return phoneDigits === newPhoneDigits;
+        }) : -1;
+        if (existingClientIndex >= 0) clients[existingClientIndex] = { ...clients[existingClientIndex], ...updatedClient };
+        else if (matchingNewPhoneIndex >= 0) clients[matchingNewPhoneIndex] = { ...clients[matchingNewPhoneIndex], ...updatedClient };
+        else clients.push(updatedClient);
 
-        // Store updated client in list
-        try {
-            const clients = JSON.parse(localStorage.getItem('clients')) || [];
-            const idx = clients.findIndex(c => c.phone === newPhone);
-            if (idx !== -1) {
-                clients[idx] = { ...clients[idx], ...currentClientData };
-                localStorage.setItem('clients', JSON.stringify(clients));
+        let deliveryClients = null;
+        const savedDeliveryClients = localStorage.getItem('delivery_clients');
+        if (savedDeliveryClients) {
+            try {
+                deliveryClients = JSON.parse(savedDeliveryClients);
+                if (!Array.isArray(deliveryClients)) throw new Error('قائمة عملاء التوصيل ليست بصيغة صحيحة');
+                const deliveryClientIndex = deliveryClients.findIndex(client =>
+                    normalizeDeliveryPhone(client.phone) === originalPhoneDigits
+                );
+                if (deliveryClientIndex >= 0) {
+                    deliveryClients[deliveryClientIndex] = { ...deliveryClients[deliveryClientIndex], ...updatedClient };
+                }
+            } catch (error) {
+                console.error('تعذر قراءة قائمة عملاء التوصيل قبل حفظ التعديلات:', error);
+                showErrorMessage('تعذر حفظ بيانات العميل: قائمة عملاء التوصيل غير صالحة.');
+                return;
             }
-        } catch (e) { }
+        }
 
-        // إغلاق النافذة
-        modal.remove();
-        showSuccessMessage("تم تحديث بيانات العميل بنجاح");
+        const saveButton = document.getElementById('saveClientEditBtn');
+        saveButton.disabled = true;
+        const originalButtonText = saveButton.textContent;
+        saveButton.textContent = 'جاري الحفظ...';
+        try {
+            localStorage.setItem('clients', JSON.stringify(clients));
+            if (deliveryClients) localStorage.setItem('delivery_clients', JSON.stringify(deliveryClients));
+            currentClientData = updatedClient;
+            const mainNoteText = document.getElementById('noteText');
+            if (mainNoteText) mainNoteText.value = newNotes;
+            updateClientInfoDisplay(currentClientData);
+            updateDeliveryFeeElements(newDeliveryFee, true);
+            updateTotals();
+            window.dispatchEvent(new Event('storage'));
+            modal.remove();
+
+            if (window.DB && typeof DB.push === 'function') {
+                const saved = await DB.push('clients', clients);
+                if (!saved) throw new Error('الخادم لم يؤكد حفظ بيانات العملاء');
+            }
+
+            showSuccessMessage("تم حفظ تعديلات العميل بنجاح");
+        } catch (error) {
+            console.error('تعذر حفظ تعديلات العميل:', error);
+            if (modal.isConnected) modal.remove();
+            showErrorMessage(`تم حفظ التعديلات على هذا الجهاز، لكن تعذرت مزامنتها مع قاعدة البيانات: ${error.message}`);
+        }
     };
 }
 
@@ -4585,9 +4838,9 @@ function formatQuantity(q) {
 function updateQuantityDisplay() {
     const el = document.getElementById("quantity");
     if (el) {
-        const val = parseFloat(selectedQuantity);
-        if (isNaN(val)) el.textContent = '1';
-        else el.textContent = formatQuantity(val);
+        const quantity = String(selectedQuantity || '').trim();
+        const val = parseFloat(quantity);
+        el.textContent = quantity && !isNaN(val) ? formatQuantity(val) : 'الكمية';
     }
 }
 
@@ -4946,7 +5199,7 @@ document.addEventListener('click', (e) => {
 let globalActiveDrag = null;
 
 // ==========================================
-// نظام التحكم بالضغط المطول (ثانيتين للتحرك، 4 ثوانٍ للتخصيص والحجم)
+// نظام التحكم بالضغط المطول (نصف ثانية للتحريك، 4 ثوانٍ للتخصيص والحجم)
 // ==========================================
 
 function attachLongPressItemHandler(btn, itemType, itemData, container, refreshCallback) {
@@ -4954,13 +5207,13 @@ function attachLongPressItemHandler(btn, itemType, itemData, container, refreshC
     let colorTimer = null;
     let isReorderActive = false;
     let isDragging = false;
+    let activePointerId = null;
     let startX = 0;
     let startY = 0;
-    let pointerX = 0;
-    let pointerY = 0;
     let grabOffsetX = 0;
     let grabOffsetY = 0;
-    let placeholder = null;
+    let originalChildNodes = null;
+    let dragVisual = null;
 
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
     btn.style.userSelect = 'none';
@@ -4973,18 +5226,21 @@ function attachLongPressItemHandler(btn, itemType, itemData, container, refreshC
 
     btn.addEventListener('pointerdown', (e) => {
         if (e.button !== undefined && e.button !== 0) return;
+        if (activePointerId !== null) return;
+        activePointerId = e.pointerId;
+        btn.setPointerCapture(e.pointerId);
         startX = e.clientX;
         startY = e.clientY;
-        pointerX = e.clientX;
-        pointerY = e.clientY;
         isReorderActive = false;
         isDragging = false;
         clearTimers();
-        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
 
         btn.classList.add('pos-pressing-feedback');
+        window.addEventListener('pointermove', handlePointerMove, { capture: true, passive: false });
+        window.addEventListener('pointerup', handlePointerUp, true);
+        window.addEventListener('pointercancel', handlePointerCancel, true);
 
-        // [بعد ثانيتين]: تفعيل وضع التحرك والسحب
+        // Start reorder mode after a short hold so dragging feels responsive.
         pressTimer = setTimeout(() => {
             isReorderActive = true;
             isDragging = true;
@@ -4993,23 +5249,25 @@ function attachLongPressItemHandler(btn, itemType, itemData, container, refreshC
 
             if (navigator.vibrate) navigator.vibrate(50);
 
-            placeholder = document.createElement('div');
             const rect = btn.getBoundingClientRect();
-            placeholder.style.cssText = `width: ${rect.width}px; height: ${rect.height}px; border: 2px dashed #3b82f6; border-radius: 8px; background: rgba(59, 130, 246, 0.15); margin: ${window.getComputedStyle(btn).margin}; flex-shrink: 0;`;
-            container.insertBefore(placeholder, btn);
+            originalChildNodes = Array.from(container.childNodes);
+            grabOffsetX = rect.width / 2;
+            grabOffsetY = rect.height / 2;
+            dragVisual = btn.cloneNode(true);
+            dragVisual.classList.add('pos-free-dragging');
+            dragVisual.setAttribute('aria-hidden', 'true');
+            dragVisual.style.position = 'fixed';
+            dragVisual.style.zIndex = '9999999';
+            dragVisual.style.pointerEvents = 'none';
+            dragVisual.style.margin = '0';
+            dragVisual.style.width = `${rect.width}px`;
+            dragVisual.style.height = `${rect.height}px`;
+            dragVisual.style.left = (startX - grabOffsetX) + 'px';
+            dragVisual.style.top = (startY - grabOffsetY) + 'px';
+            document.body.appendChild(dragVisual);
+            btn.style.visibility = 'hidden';
+        }, 500);
 
-            grabOffsetX = startX - rect.left;
-            grabOffsetY = startY - rect.top;
-            btn.style.position = 'fixed';
-            btn.style.zIndex = '9999999';
-            btn.style.pointerEvents = 'none';
-            btn.style.width = `${rect.width}px`;
-            btn.style.height = `${rect.height}px`;
-            btn.style.left = (pointerX - grabOffsetX) + 'px';
-            btn.style.top = (pointerY - grabOffsetY) + 'px';
-        }, 2000); // 2000 ملي ثانية = سنتان (ثانيتان)
-
-        // [بعد 4 ثوانٍ]: فتح نافذة تغيير اللون وحجم الخط
         colorTimer = setTimeout(() => {
             clearTimers();
             if (isDragging) endFreeDrag(false);
@@ -5017,58 +5275,78 @@ function attachLongPressItemHandler(btn, itemType, itemData, container, refreshC
         }, 4000); // 4000 ملي ثانية = 4 ثوانٍ
     });
 
-    btn.addEventListener('pointermove', (e) => {
-        pointerX = e.clientX;
-        pointerY = e.clientY;
-        if (!isReorderActive) {
-            if (Math.abs(e.clientX - startX) > 25 || Math.abs(e.clientY - startY) > 25) clearTimers();
+    const handlePointerMove = e => {
+        if (e.pointerId !== activePointerId) return;
+        if (!isDragging) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) clearTimers();
             return;
         }
         if (colorTimer) { clearTimeout(colorTimer); colorTimer = null; }
+        e.preventDefault();
+        dragVisual.style.left = (e.clientX - grabOffsetX) + 'px';
+        dragVisual.style.top = (e.clientY - grabOffsetY) + 'px';
+        const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
+        const targetBtn = elementBelow instanceof Element
+            ? elementBelow.closest(`[data-item-type="${itemType}"]`)
+            : null;
+        if (!targetBtn || targetBtn === btn || targetBtn.parentNode !== container) return;
 
-        if (isDragging && placeholder) {
-            btn.style.left = (pointerX - grabOffsetX) + 'px';
-            btn.style.top = (pointerY - grabOffsetY) + 'px';
-
-            const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
-            if (!elemBelow) return;
-            const targetBtn = elemBelow.closest(`[data-item-type="${itemType}"]`);
-            if (targetBtn && targetBtn !== btn && targetBtn.parentNode === container) {
-                const targetRect = targetBtn.getBoundingClientRect();
-                if (e.clientX > targetRect.left + targetRect.width / 2) {
-                    container.insertBefore(placeholder, targetBtn.nextSibling);
-                } else {
-                    container.insertBefore(placeholder, targetBtn);
-                }
-            }
+        const targetRect = targetBtn.getBoundingClientRect();
+        const containerStyle = window.getComputedStyle(container);
+        const columns = containerStyle.gridTemplateColumns.split(' ').length;
+        const horizontalLayout = containerStyle.display.includes('grid')
+            ? columns > 1
+            : containerStyle.flexDirection.startsWith('row');
+        const sameGridRow = Math.abs((targetRect.top + targetRect.height / 2) - e.clientY) < targetRect.height;
+        const insertAfter = horizontalLayout && sameGridRow
+            ? (containerStyle.direction === 'rtl'
+                ? e.clientX < targetRect.left + targetRect.width / 2
+                : e.clientX > targetRect.left + targetRect.width / 2)
+            : e.clientY > targetRect.top + targetRect.height / 2;
+        const referenceNode = insertAfter ? targetBtn.nextSibling : targetBtn;
+        if (referenceNode !== btn && referenceNode !== btn.nextSibling) {
+            container.insertBefore(btn, referenceNode);
         }
-    });
+    };
 
     function endFreeDrag(saveChanges) {
         clearTimers();
         if (isDragging) {
             isDragging = false;
             btn.classList.remove('pos-free-dragging');
-            if (placeholder && placeholder.parentNode) {
-                if (saveChanges) container.insertBefore(btn, placeholder);
-                placeholder.remove();
-                placeholder = null;
+            if (!saveChanges && originalChildNodes) {
+                container.append(...originalChildNodes);
             }
-            btn.style.position = '';
-            btn.style.zIndex = '';
-            btn.style.pointerEvents = '';
-            btn.style.left = '';
-            btn.style.top = '';
-            btn.style.width = '';
-            btn.style.height = '';
+            btn.style.visibility = '';
+            dragVisual?.remove();
+            dragVisual = null;
+            originalChildNodes = null;
             if (saveChanges) saveContainerOrder(container, itemType);
         }
     }
 
-    btn.addEventListener('pointerup', (e) => {
+    const finishPointer = (e, saveChanges) => {
+        if (e.pointerId !== activePointerId) return;
         clearTimers();
-        if (isDragging) { endFreeDrag(true); e.stopPropagation(); return false; }
-    });
+        const dragged = isDragging;
+        if (dragged) {
+            endFreeDrag(saveChanges);
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        isReorderActive = dragged && saveChanges;
+        activePointerId = null;
+        window.removeEventListener('pointermove', handlePointerMove, true);
+        window.removeEventListener('pointerup', handlePointerUp, true);
+        window.removeEventListener('pointercancel', handlePointerCancel, true);
+    };
+
+    const handlePointerUp = e => finishPointer(e, true);
+    const handlePointerCancel = e => {
+        finishPointer(e, false);
+        clearTimers();
+        btn.classList.remove('pos-free-dragging');
+    };
 
     const originalClick = btn.onclick;
     btn.onclick = function(e) {
@@ -5550,6 +5828,7 @@ function renderIndexCategories() {
     const wrap = document.getElementById('indexCategories');
     if (!wrap) return;
 
+    const selectedCategoryName = wrap.querySelector('.cat-btn.btn-active')?.dataset.itemName;
     const fragment = document.createDocumentFragment();
     const cats = getStoredCategories();
 
@@ -5582,6 +5861,16 @@ function renderIndexCategories() {
 
     wrap.innerHTML = '';
     wrap.appendChild(fragment);
+
+    const selectedCategory = cats.find(category => category.name === selectedCategoryName) || cats[0];
+    if (selectedCategory) {
+        const selectedButton = Array.from(wrap.querySelectorAll('.cat-btn'))
+            .find(button => button.dataset.itemName === selectedCategory.name);
+        if (selectedButton) {
+            selectedButton.classList.add('btn-active');
+            renderCategoryContent(selectedCategory.name);
+        }
+    }
 }
 
 function renderCategoryContent(categoryName) {
@@ -5795,25 +6084,79 @@ function appendProductButtonToGrid(grid, p, refreshFn) {
 
 // --- وظائف نظام إدارة المخازن والجرد ---
 
+function getSellableBatchQuantity(target) {
+    if (!target || !Array.isArray(target.batches)) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    return target.batches.reduce((total, batch) => {
+        const expiryDate = String(batch.expiryDate || '');
+        const isSellableDate = Boolean(expiryDate) && expiryDate >= today;
+        return isSellableDate ? total + Math.max(0, Number(batch.quantity) || 0) : total;
+    }, 0);
+}
+
+function consumeTrackedBatches(target, quantity) {
+    const available = getSellableBatchQuantity(target);
+    if (available === null || available + 0.0001 < quantity) return false;
+    const today = new Date().toISOString().slice(0, 10);
+    const batches = target.batches
+        .filter(batch => Number(batch.quantity) > 0 && batch.expiryDate && batch.expiryDate >= today)
+        .sort((a, b) => {
+            if (!a.expiryDate) return b.expiryDate ? 1 : 0;
+            if (!b.expiryDate) return -1;
+            return a.expiryDate.localeCompare(b.expiryDate);
+        });
+    let remaining = quantity;
+    for (const batch of batches) {
+        const deduction = Math.min(Number(batch.quantity) || 0, remaining);
+        batch.quantity = Number(((Number(batch.quantity) || 0) - deduction).toFixed(3));
+        remaining = Number((remaining - deduction).toFixed(3));
+        if (remaining <= 0.0001) break;
+    }
+    return remaining <= 0.0001;
+}
+
+function restoreTrackedBatchQuantity(target, quantity) {
+    if (!target || !Array.isArray(target.batches)) return false;
+    const today = new Date().toISOString().slice(0, 10);
+    const batch = target.batches
+        .filter(item => item.expiryDate && item.expiryDate >= today)
+        .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))[0] || target.batches[0];
+    if (!batch) return false;
+    batch.quantity = Number(((Number(batch.quantity) || 0) + quantity).toFixed(3));
+    return true;
+}
+
 function checkStockAvailability(itemName, requestedQty, itemLabel = '') {
-    // التحقق من حالة الربط
-    const isEnabled = localStorage.getItem('inventoryControlEnabled') !== 'false'; // القيمة الافتراضية true
-    if (!isEnabled) return true;
-
-    // اظهرلي الخطأ في حالة التوصيل والتيك أواي - لكن في الصالة ميظهرش
-    if (currentSaleType.includes('صالة')) return true;
-
+    const isEnabled = localStorage.getItem('inventoryControlEnabled') !== 'false';
     const products = JSON.parse(localStorage.getItem('products')) || [];
     const product = products.find(p => p.name === itemName);
     if (!product) return true; // غير خاضع للرقابة
+
+    const selectedVariation = itemLabel && Array.isArray(product.prices)
+        ? product.prices.find(price => price.label === itemLabel)
+        : null;
+    const hasTrackedBatches = Array.isArray(selectedVariation?.batches) || Array.isArray(product.batches);
+    const selectedStock = Number(selectedVariation?.stockQuantity ?? product.stockQuantity) || 0;
+    if (isEnabled && selectedStock > 0 && !hasTrackedBatches) {
+        showPremiumAlert(`سجّل رقم التشغيلة وتاريخ الصلاحية لصنف ${product.name} قبل بيعه.`, 'error');
+        return false;
+    }
+    if (!isEnabled && !hasTrackedBatches) return true;
+    if (currentSaleType.includes('صالة') && !hasTrackedBatches) return true;
 
     // دالة داخلية للتحقق من صنف معين (سواء كان المنتج نفسه أو مكوناته)
     function getAvailable(pName, pLabel) {
         const p = products.find(x => x.name === pName);
         if (!p) return 999999; // إذا لم يوجد سجل للمكون، نفترض توفره
 
+        const variation = pLabel && Array.isArray(p.prices)
+            ? p.prices.find(pr => pr.label === pLabel)
+            : null;
+        const batchTarget = Array.isArray(variation?.batches) ? variation : p;
+        const batchQuantity = getSellableBatchQuantity(batchTarget);
+        if (batchQuantity !== null) return batchQuantity;
+
         if (pLabel && p.prices) {
-            const variation = p.prices.find(pr => pr.label === pLabel);
             if (variation && (variation.stockQuantity !== undefined)) return variation.stockQuantity || 0;
         }
         return p.stockQuantity || 0;
@@ -5893,11 +6236,26 @@ function decrementInventoryStock(items) {
         if (itemLabel && product.prices) {
             const variation = product.prices.find(pr => pr.label === itemLabel);
             if (variation && variation.stockQuantity !== undefined) {
-                variation.stockQuantity = parseFloat(((Number(variation.stockQuantity) || 0) - qty).toFixed(3));
+                if (Array.isArray(variation.batches)) {
+                    if (!consumeTrackedBatches(variation, qty)) return;
+                    variation.stockQuantity = variation.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                } else {
+                    variation.stockQuantity = parseFloat(((Number(variation.stockQuantity) || 0) - qty).toFixed(3));
+                }
                 // مزامنة المخزون الكلي
                 product.stockQuantity = parseFloat((product.prices.reduce((sum, pr) => sum + (Number(pr.stockQuantity) || 0), 0)).toFixed(3));
                 variationFound = true;
             }
+        }
+
+        if (!variationFound && Array.isArray(product.batches)) {
+            if (!consumeTrackedBatches(product, qty)) return;
+            product.stockQuantity = product.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+            if (Array.isArray(product.prices) && product.prices.length > 0) {
+                const baseVariation = product.prices.find(pr => !pr.label) || product.prices[0];
+                if (baseVariation) baseVariation.stockQuantity = product.stockQuantity;
+            }
+            variationFound = true;
         }
 
         // إذا لم يتم العثور على نوع محدد، نخصم من المخزون العام
@@ -5961,11 +6319,26 @@ function decrementInventoryStock(items) {
         if (itemLabel && product.prices) {
             const variation = product.prices.find(pr => pr.label === itemLabel);
             if (variation && variation.stockQuantity !== undefined) {
-                variation.stockQuantity = parseFloat(((Number(variation.stockQuantity) || 0) + qty).toFixed(3));
+                if (Array.isArray(variation.batches)) {
+                    restoreTrackedBatchQuantity(variation, qty);
+                    variation.stockQuantity = variation.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+                } else {
+                    variation.stockQuantity = parseFloat(((Number(variation.stockQuantity) || 0) + qty).toFixed(3));
+                }
                 // مزامنة المخزون الكلي
                 product.stockQuantity = parseFloat((product.prices.reduce((sum, pr) => sum + (Number(pr.stockQuantity) || 0), 0)).toFixed(3));
                 variationFound = true;
             }
+        }
+
+        if (!variationFound && Array.isArray(product.batches)) {
+            restoreTrackedBatchQuantity(product, qty);
+            product.stockQuantity = product.batches.reduce((sum, batch) => sum + (Number(batch.quantity) || 0), 0);
+            if (Array.isArray(product.prices) && product.prices.length > 0) {
+                const baseVariation = product.prices.find(pr => !pr.label) || product.prices[0];
+                if (baseVariation) baseVariation.stockQuantity = product.stockQuantity;
+            }
+            variationFound = true;
         }
 
         if (!variationFound) {
@@ -6583,7 +6956,7 @@ function createModal(title, content, allowOutsideClick = true, showCloseButton =
     }
 
     div.innerHTML = `
-        <div class="premium-modal-card" style="position: relative; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.15); border-radius: 40px; width: 620px; max-width: 95%; text-align: center; box-shadow: 0 40px 120px rgba(0,0,0,0.7); overflow: hidden; animation: modalEntryEffect 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d;">
+        <div class="premium-modal-card" style="position: relative; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.15); border-radius: 40px; width: 620px; max-width: 95%; text-align: center; box-shadow: 0 40px 120px rgba(0,0,0,0.7); overflow: hidden; transform-style: preserve-3d;">
             ${showCloseButton ? `<button onclick="this.closest('#premiumModalOverlay').remove()" style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.1); border: none; width: 40px; height: 40px; border-radius: 50%; color: white; cursor: pointer; z-index: 101; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: 0.3s; pointer-events: auto;">✕</button>` : ''}
             <div style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); padding: 30px; color: white; border-bottom: 1px solid rgba(255,255,255,0.1);">
                 <h2 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">${title}</h2>
@@ -6592,18 +6965,6 @@ function createModal(title, content, allowOutsideClick = true, showCloseButton =
                 ${content}
             </div>
         </div>
-        <style>
-            @keyframes modalEntryEffect {
-                from { 
-                    transform: translateY(60px) rotateX(-15deg) scale(0.9); 
-                    opacity: 0; 
-                }
-                to { 
-                    transform: translateY(0) rotateX(0deg) scale(1); 
-                    opacity: 1; 
-                }
-            }
-        </style>
     `;
     return div;
 }
@@ -7058,10 +7419,13 @@ function openDeliveryWindow() {
     const modal = document.getElementById('deliveryModal');
     const input = document.getElementById('clientInput');
     if (modal) {
-        modal.style.display = 'block';
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
         if (input) {
             input.value = '';
-            updateClientDisplay(null);
+            window.currentFoundClient = null;
+            currentFoundClientData = null;
+            updateClientDisplay(null, 'incomplete');
             setTimeout(() => input.focus(), 100);
         }
     }
@@ -7070,8 +7434,17 @@ function openDeliveryWindow() {
 function closeDeliveryModal() {
     const modal = document.getElementById('deliveryModal');
     if (modal) modal.style.display = 'none';
+    document.body.style.overflow = '';
+    window.currentFoundClient = null;
+    window.currentFoundClientData = null;
     currentFoundClientData = null;
 }
+
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const deliveryModal = document.getElementById('deliveryModal');
+    if (deliveryModal && deliveryModal.style.display === 'flex') closeDeliveryModal();
+});
 
 function appendToInput(char) {
     const input = document.getElementById('clientInput');
@@ -7085,7 +7458,7 @@ function clearInput() {
     const input = document.getElementById('clientInput');
     if (input) {
         input.value = '';
-        updateClientDisplay(null);
+        searchClient();
     }
 }
 
@@ -7097,91 +7470,120 @@ function deleteLastChar() {
     }
 }
 
-function searchClient() {
-    const inputElement = document.getElementById('clientInput');
-    if (!inputElement) return;
-
-    const input = inputElement.value.trim();
-    currentFoundClientData = null;
-
-    if (input.length < 2) {
-        updateClientDisplay(null);
-        const searchMsg = document.getElementById('searchMessage');
-        if (searchMsg) {
-            searchMsg.textContent = 'يرجى إدخال 2 أرقام أو أحرف على الأقل للبحث.';
-            searchMsg.style.color = '#ff9800';
-        }
-        return;
-    }
-
-    const clientsList = JSON.parse(localStorage.getItem('clients')) || [];
-    const found = clientsList.find(client =>
-        (client.phone && client.phone.includes(input)) ||
-        (client.name && client.name.includes(input))
-    );
-
-    if (found) {
-        currentFoundClientData = found;
-    }
-
-    updateClientDisplay(currentFoundClientData);
+function normalizeDeliveryPhone(value) {
+    return String(value || '')
+        .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+        .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+        .replace(/\D/g, '');
 }
 
- // 1. تعريف دالة عرض وتحديث بيانات العميل في الواجهة
-function updateClientDisplay(client) {
+function getDeliverySearchClients() {
+    const clients = [];
+    for (const key of ['clients', 'delivery_clients']) {
+        const stored = localStorage.getItem(key);
+        if (!stored) continue;
+
+        const parsed = JSON.parse(stored);
+        if (!Array.isArray(parsed)) {
+            throw new Error(`قائمة العملاء "${key}" ليست بصيغة صحيحة`);
+        }
+        clients.push(...parsed.filter(client => client && typeof client === 'object'));
+    }
+
+    const seenPhones = new Set();
+    return clients.filter(client => {
+        const phone = normalizeDeliveryPhone(client.phone);
+        if (!phone) return true;
+        if (seenPhones.has(phone)) return false;
+        seenPhones.add(phone);
+        return true;
+    });
+}
+
+function updateClientDisplay(client, searchState = client ? 'found' : 'incomplete') {
     const searchMsg = document.getElementById('searchMessage');
+    const enterButton = document.getElementById('searchEnterBtn');
+    const addButton = document.getElementById('addClientFromSearchBtn');
+    const displayValue = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    };
+
+    window.currentFoundClient = client || null;
+    window.currentFoundClientData = client || null;
+    currentFoundClientData = client || null;
+
     if (client) {
-        document.getElementById('display-name').textContent = client.name || '---';
-        document.getElementById('display-phone').textContent = client.phone || '---';
-        document.getElementById('display-address').textContent = client.address || '---';
-        document.getElementById('display-building').textContent = client.building || '---';
-        document.getElementById('display-delivery-fee').textContent = (Number(client.deliveryFee) || 0).toFixed(2) + ' ج.م';
-        document.getElementById('display-note').textContent = client.note || 'لا توجد ملاحظات';
-        
-        if (searchMsg) {
-            searchMsg.textContent = "تم العثور على العميل بنجاح. اضغط دخول للمتابعة.";
-            searchMsg.style.color = "#28a745";
-        }
+        displayValue('display-name', client.name || '---');
+        displayValue('display-phone', client.phone || '---');
+        displayValue('display-address', client.address || '---');
+        displayValue('display-building', client.building || '---');
+        displayValue('display-delivery-fee', (Number(client.deliveryFee) || 0).toFixed(2) + ' ج.م');
+        displayValue('display-note', client.note || 'لا توجد ملاحظات');
     } else {
-        document.getElementById('display-name').textContent = '---';
-        document.getElementById('display-phone').textContent = '---';
-        document.getElementById('display-address').textContent = '---';
-        document.getElementById('display-building').textContent = '---';
-        document.getElementById('display-delivery-fee').textContent = '---';
-        document.getElementById('display-note').textContent = '---';
-        
-        if (searchMsg) {
-            searchMsg.textContent = "لم يتم العثور على عميل مطابق. اضغط دخول لإضافة عميل جديد.";
-            searchMsg.style.color = "#dc3545";
-        }
+        displayValue('display-name', '---');
+        displayValue('display-phone', '---');
+        displayValue('display-address', '---');
+        displayValue('display-building', '---');
+        displayValue('display-delivery-fee', '---');
+        displayValue('display-note', '---');
     }
+
+    if (searchMsg) {
+        const states = {
+            found: ['تم العثور على العميل بنجاح. اضغط دخول للمتابعة.', '#28a745'],
+            incomplete: ['اكتب رقمين على الأقل من رقم الهاتف للبحث.', '#ff9800'],
+            'not-found-phone': ['لا توجد أرقام مسجلة بهذا الرقم. اضغط «إضافة عميل جديد» لتسجيله.', '#dc3545'],
+            'not-found-name': ['لا يوجد عميل بهذا الاسم.', '#dc3545'],
+            error: ['تعذر تحميل بيانات العملاء. راجع الاتصال أو أعد تحميل الصفحة.', '#dc3545']
+        };
+        const [message, color] = states[searchState] || states.incomplete;
+        searchMsg.textContent = message;
+        searchMsg.style.color = color;
+    }
+
+    if (enterButton) enterButton.style.display = client ? '' : 'none';
+    if (addButton) addButton.style.display = searchState === 'not-found-phone' ? '' : 'none';
 }
 
-// 2. تحديث دالة البحث الفوري لتشمل كافة مصادر البيانات
 function searchClient() {
     const inputElem = document.getElementById('clientInput');
-    if (!inputElem) return;
+    if (!inputElem) return null;
     const query = inputElem.value.trim();
-    currentFoundClient = null;
+    const isPhoneQuery = /^[\d٠-٩۰-۹\s()+-]+$/.test(query);
+    const phoneQuery = normalizeDeliveryPhone(query);
 
-    if (query.length < 1) {
-        updateClientDisplay(null);
-        return;
+    if ((isPhoneQuery && phoneQuery.length < 2) || (!isPhoneQuery && query.length < 2)) {
+        updateClientDisplay(null, 'incomplete');
+        return null;
     }
 
-    // دعم البحث من كلا المفتاحين لضمان عدم ضياع البيانات
-    let clients = JSON.parse(localStorage.getItem('clients')) || JSON.parse(localStorage.getItem('delivery_clients')) || [];
-
-    const found = clients.find(client =>
-        (client.phone && client.phone.includes(query)) ||
-        (client.name && client.name.toLowerCase().includes(query.toLowerCase()))
-    );
-
-    if (found) {
-        currentFoundClient = found;
+    let clients;
+    try {
+        clients = getDeliverySearchClients();
+    } catch (error) {
+        console.error('تعذر قراءة قائمة العملاء للبحث:', error);
+        updateClientDisplay(null, 'error');
+        return null;
     }
 
-    updateClientDisplay(currentFoundClient);
+    let foundClient = null;
+    if (isPhoneQuery) {
+        const phoneMatches = clients.filter(client =>
+            normalizeDeliveryPhone(client.phone).includes(phoneQuery)
+        );
+        foundClient = phoneMatches.find(client =>
+            normalizeDeliveryPhone(client.phone).startsWith(phoneQuery)
+        ) || phoneMatches[0] || null;
+    } else {
+        const normalizedQuery = query.toLocaleLowerCase();
+        foundClient = clients.find(client =>
+            String(client.name || '').toLocaleLowerCase().includes(normalizedQuery)
+        ) || null;
+    }
+
+    updateClientDisplay(foundClient, foundClient ? 'found' : (isPhoneQuery ? 'not-found-phone' : 'not-found-name'));
+    return foundClient;
 }
 
  
@@ -7202,6 +7604,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function sendToPrintServer(printerName, htmlContent, options = {}) {
+    if (printerName && printerName.toLowerCase().includes('pdf')) {
+        console.warn(`[PrintServer] PDF printers are not supported: "${printerName}"`);
+        return false;
+    }
+
     // 0. التوجيه الذكي حسب شاشة توجيه الطابعات والقواعد المحددة
     const file = (options.file || (window.PrintRouter && window.PrintRouter.currentFile ? window.PrintRouter.currentFile() : 'Index1.html')).toLowerCase();
     const isSales = file.includes('index1') || file === 'index.html';
@@ -7749,7 +8156,15 @@ function selectDiscountType(type) {
 }
 
 function uncheckAllRows() {
-    document.querySelectorAll('#data-table tbody input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.querySelectorAll('#data-table tbody input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        const row = cb.closest('tr');
+        if (row) {
+            row.classList.remove('pos-selected-row');
+            row.setAttribute('aria-selected', 'false');
+        }
+    });
+    updateNoteButtonState();
 }
 
 
