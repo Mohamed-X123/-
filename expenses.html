@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl">
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
     <title>💰 إدارة المصاريف</title>
     <script src="api.js"></script>
     <script src="activation.js"></script>
@@ -664,6 +665,8 @@
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
     <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+    
+    <link rel="stylesheet" href="mobile-fixes.css?v=20261207-mobile7">
 </head>
 
 <body>
@@ -938,7 +941,8 @@
                     printContent += 'th, td { padding: 0px; border-bottom: 1px dashed #000; text-align: center; }';
                     printContent += 'th { font-weight: bold; font-size: 17px; border-radius:10px;  border: 2px solid #000; background-color: #f0f0f0; }';
                     printContent += '.total { font-size: 17px; font-weight: bold; text-align: center; margin-top: 10px; border-top: 2px solid #000; padding-top: 5px; }';
-                    printContent += '</style></head><body>';
+                    printContent += '</style>    
+</head><body>';
 
                     const categoryText = category === 'all' ? '' : ` (${categoryNames[category]})`;
                     printContent += `<h2>تقرير المصاريف${categoryText}</h2>`;

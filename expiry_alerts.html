@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>شاشة التنبيهات</title>
     <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="nav-drawer.css">
@@ -137,15 +138,18 @@
         .empty, .error { padding: 38px 16px; text-align: center; color: var(--muted); }
         .error { color: var(--danger); }
         @media (max-width: 700px) {
-            body { padding: 12px calc(var(--nav-drawer-width, 130px) + 12px) 12px 10px; }
+            body { padding: 12px 10px; }
             .page-header { padding: 12px; }
-            .stats { grid-template-columns: 1fr; gap: 9px; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .stat-card:first-child { grid-column: 1 / -1; }
             .stat-card { padding: 10px 14px; }
             .stat-value { font-size: 1.4rem; }
             .toolbar { align-items: stretch; }
             .filter-group { width: 100%; }
         }
     </style>
+
+    <link rel="stylesheet" href="mobile-fixes.css?v=20261207-mobile7">
 </head>
 <body>
     <main>

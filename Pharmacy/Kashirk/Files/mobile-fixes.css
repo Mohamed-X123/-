@@ -1,0 +1,250 @@
+@media screen and (max-width: 768px), screen and (max-width: 900px) and (orientation: landscape) {
+    html {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box !important;
+    }
+
+    body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        overflow-x: hidden !important;
+    }
+
+    body * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    main,
+    .container,
+    .page-container,
+    .main-container,
+    .main-content,
+    .content-wrapper,
+    .dashboard-container,
+    .page-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    main,
+    .container,
+    .page-container,
+    .main-container,
+    .main-content,
+    .content-wrapper,
+    .dashboard-container,
+    .page-wrapper {
+        padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+        padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    }
+
+    [style*="display:flex"],
+    [style*="display: flex"] {
+        flex-wrap: wrap !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .controls-row > div {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .tab-group {
+        width: auto !important;
+        max-width: 100% !important;
+        flex-wrap: wrap !important;
+    }
+    img,
+    video,
+    canvas,
+    iframe,
+    svg {
+        max-width: 100%;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        max-width: 100%;
+    }
+
+    .page-header,
+    .header-actions,
+    .toolbar,
+    .controls-row,
+    .filter-group,
+    .filter-row,
+    .filters,
+    .search-row,
+    .search-actions,
+    .action-buttons,
+    .button-group,
+    .form-actions,
+    .top-bar,
+    .status-bar,
+    .tab-group {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        flex-wrap: wrap !important;
+    }
+
+    .stats-grid,
+    .stats-cards,
+    .summary-cards,
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .form-grid,
+    .modal-form-grid,
+    .form-layout,
+    .settings-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .table-glass-wrap,
+    .table-wrap,
+    .table-responsive,
+    .table-container,
+    .table-scroll,
+    .data-table-wrap,
+    .table-wrapper {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        max-width: 100%;
+    }
+
+    .modal-content,
+    .modal-box,
+    .custom-modal-box,
+    .modal-dialog,
+    .dialog-content {
+        width: min(96vw, 720px) !important;
+        max-width: 96vw !important;
+        max-height: calc(100dvh - 20px) !important;
+        overflow: auto !important;
+    }
+
+    .modal,
+    .modal-overlay,
+    .overlay {
+        padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+        padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    }
+}
+
+@media screen and (max-width: 768px), screen and (max-width: 900px) and (orientation: landscape) {
+    body > .container > header {
+        flex-wrap: wrap;
+        padding: 14px !important;
+    }
+
+    .logo-area {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .logo-area h1 {
+        font-size: clamp(1.25rem, 5vw, 1.6rem);
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .header-actions {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .search-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .report-bar {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+
+    .report-controls {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .report-controls > * {
+        flex: 1 1 140px;
+        min-width: 0;
+    }
+
+    h1,
+    h2 {
+        overflow-wrap: anywhere;
+    }
+    .grid-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+    }
+
+    .sidebar,
+    .products-panel {
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 14px !important;
+    }
+
+    .sidebar {
+        max-height: 220px;
+        overflow: auto;
+    }
+
+    .products-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .category-item {
+        min-width: 0 !important;
+        padding: 9px 10px !important;
+    }
+}
+@media screen and (max-width: 420px) {
+    body {
+        font-size: 14px;
+    }
+
+    .stats-grid,
+    .stats-cards,
+    .summary-cards,
+    .dashboard-stats {
+        gap: 8px !important;
+    }
+
+    .page-header,
+    .toolbar,
+    .controls-row {
+        gap: 8px !important;
+    }
+}

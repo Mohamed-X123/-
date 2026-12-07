@@ -2,8 +2,9 @@
 <html lang="en">
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <script src="auth-check.js"></script>
     <link rel="stylesheet" href="xx.css">
     <link rel="stylesheet" href="icons.css">
@@ -1847,6 +1848,8 @@ body.theme-classic .kbd-key {
             }
         }
     </style>
+    
+    <link rel="stylesheet" href="mobile-fixes.css?v=20261207-mobile7">
 </head>
 
 <body class="is-sales-screen">
@@ -3880,7 +3883,8 @@ function handleKeyPress(char) {
                 tr { border-bottom: 1px dashed #ccc; }
                 .footer-line { border-top: 2px solid #000; padding-top: 5px; font-weight: bold; font-size: 15px; }
             </style>
-        </head>
+            
+</head>
         <body>
             <div class="invoice-page">
                 <div class="header-black">*${orderData.isUpdate ? 'تعديل صالة' : 'صالة'} - ط ${orderData.tableNumber ||  ''}*</div>

@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$OutputDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist')
 )
 
@@ -114,7 +114,7 @@ try {
         }
     }
 
-    $requiredFiles = @('RestaurantPOS_Server.exe', 'Run_RestaurantPOS.bat', 'Run_RestaurantPOS.vbs', 'Enable-RestaurantPOS-TailscaleFirewall.ps1', 'client-release.flag', 'login.html', 'api.js', 'POS.ico', 'all.min.css', 'cairo.css', 'chart.umd.min.js', 'fa-brands-400.woff2', 'fa-regular-400.woff2', 'fa-solid-900.woff2')
+    $requiredFiles = @('RestaurantPOS_Server.exe', 'Run_RestaurantPOS.bat', 'Run_RestaurantPOS.vbs', 'Enable-RestaurantPOS-TailscaleFirewall.ps1', 'client-release.flag', 'login.html', 'api.js', 'mobile-fixes.css', 'POS.ico', 'all.min.css', 'cairo.css', 'chart.umd.min.js', 'fa-brands-400.woff2', 'fa-regular-400.woff2', 'fa-solid-900.woff2')
     foreach ($requiredFile in $requiredFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $filesRoot $requiredFile) -PathType Leaf)) {
             throw "Required runtime file is missing: $requiredFile"

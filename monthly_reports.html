@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl">
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
     <title>التقارير الشهرية | نظام الكاشير الذكي</title>
     <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="lib/google-fonts/cairo.css">
@@ -562,6 +563,8 @@
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
     <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+    
+    <link rel="stylesheet" href="mobile-fixes.css?v=20261207-mobile7">
 </head>
 
 <body>
@@ -1279,7 +1282,8 @@
                         .section-title { background: #000; color: #fff; padding: 6px; font-weight: bold; text-align: center; margin: 15px auto 5px auto; width: 98%; box-sizing: border-box; border-radius: 4px; }
                         .divider { border-top: 1px dashed #000; margin: 8px 0; width: 100%; }
                     </style>
-                </head>
+                    
+</head>
                 <body>
                     <img src="${savedLogo}" class="logo">
                     ${sloganHtml}
@@ -1413,7 +1417,8 @@
                 grandTotalDelivery += driverDelivery; grandTotalGeneral += driverGeneral;
                 allDriversHtml += `<div style="border: 2px solid #000; margin-bottom: 20px; padding: 5px; border-radius: 5px;"><h3 style="text-align: center; font-size:12px; margin: 5px 0; background: #eee;">سائق: ${driverName}</h3><table><thead><tr><th style="width: 15%;">رقم</th><th style="width: 45%;">العنوان</th><th style="width: 20%;">الخدمة</th><th style="width: 20%;">إجمالي</th></tr></thead><tbody>${driverRows}</tbody></table><div style=" text-align:right; font-weight: bold; font-size: 10px; border-top: 1px dashed #000; padding: 3px 0;"><span>التوصيل: ${driverDelivery.toFixed(2)}</span> / <span>الإجمالي: ${driverGeneral.toFixed(2)}</span></div></div>`;
             }
-            const reportHtml = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><style>@page { size: 80mm auto; margin: 2mm; } body { font-family: 'Tahoma', sans-serif; direction: rtl; width: 98%; font-size: 11px; margin: 0; padding: 0; } .header { text-align: center; border-bottom: 2px solid #000; padding: 5px 0; font-size:12px; margin-bottom: 10px; } .header h2 { margin: 0; font-size: 16px; } table { width: 98%; border-collapse: collapse; margin-bottom: 5px; } th, td { border: 1px solid #000; padding: 2px; font-weight: bold; text-align: center; word-break: break-all; } th { background: #eee; font-size: 9px;font-weight: bold; } .grand-summary { border: 3px double #000; padding: 10px; text-align: center; background: #fff; margin-top: 10px; } .grand-summary h2 { margin: 0 0 10px 0; font-size: 18px; text-decoration: underline; } .grand-summary div { font-size: 14px; font-weight: bold; margin: 5px 0; }</style></head><body><div class="header"><h2>تقرير السائقين الشامل</h2><div style="font-size: 10px;">التاريخ: ${date}</div></div>${allDriversHtml}<div class="grand-summary"><h2>📊 إجمالي الكل </h2><div>إجمالي التوصيل: ${grandTotalDelivery.toFixed(2)} ج.م</div><div>الإجمالي الشامل: ${grandTotalGeneral.toFixed(2)} ج.م</div></div></body></html>`;
+            const reportHtml = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><style>@page { size: 80mm auto; margin: 2mm; } body { font-family: 'Tahoma', sans-serif; direction: rtl; width: 98%; font-size: 11px; margin: 0; padding: 0; } .header { text-align: center; border-bottom: 2px solid #000; padding: 5px 0; font-size:12px; margin-bottom: 10px; } .header h2 { margin: 0; font-size: 16px; } table { width: 98%; border-collapse: collapse; margin-bottom: 5px; } th, td { border: 1px solid #000; padding: 2px; font-weight: bold; text-align: center; word-break: break-all; } th { background: #eee; font-size: 9px;font-weight: bold; } .grand-summary { border: 3px double #000; padding: 10px; text-align: center; background: #fff; margin-top: 10px; } .grand-summary h2 { margin: 0 0 10px 0; font-size: 18px; text-decoration: underline; } .grand-summary div { font-size: 14px; font-weight: bold; margin: 5px 0; }</style>    
+</head><body><div class="header"><h2>تقرير السائقين الشامل</h2><div style="font-size: 10px;">التاريخ: ${date}</div></div>${allDriversHtml}<div class="grand-summary"><h2>📊 إجمالي الكل </h2><div>إجمالي التوصيل: ${grandTotalDelivery.toFixed(2)} ج.م</div><div>الإجمالي الشامل: ${grandTotalGeneral.toFixed(2)} ج.م</div></div></body></html>`;
 
             await sendMonthlyReportToPrinter(reportHtml, 'printAllDriversReport', 'تقرير السائقين الشامل');
         }
@@ -1427,7 +1432,8 @@
                 let addr = inv.clientAddress || ''; if (inv.client && typeof inv.client === 'object') addr = `${inv.client.address || ''}`;
                 return `<tr><td>${inv.number}</td><td style="text-align: right;">${addr}</td><td>${delFee.toFixed(2)}</td><td>${invTotal.toFixed(2)}</td></tr>`;
             }).join('');
-            const reportHtml = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><style>@page { size: 80mm auto; margin: 2mm; } body { font-family: 'Tahoma', sans-serif; direction: rtl; width: 98; font-size: 11px; margin: 0; padding: 0; } .header { text-align: center; border-bottom: 2px solid #000; padding: 5px 0; font-size:12px; margin-bottom: 10px; } table { width: 98%; border-collapse: collapse; margin-bottom: 10px; } th, td { border: 1px solid #000; padding: 4px 2px;font-weight: bold; text-align: center; } .footer { border-top: 2px double #000; padding-top: 5px; font-weight: bold; } .grand-total { border: 2px solid #000; padding: 5px; text-align: center; font-size: 14px; }</style></head><body><div class="header"><h2>سائق: ${titleName}</h2><div>التاريخ: ${date}</div></div><table><thead><tr><th style="width: 15%;">رقم</th><th style="width: 45%;">عنوان العميل</th><th style="width: 20%;">الخدمة</th><th style="width: 20%;">الإجمالي</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="footer"><div style="display:flex; justify-content:space-between;"><span>إجمالي التوصيل:</span><span>${totalDelivery.toFixed(2)}</span></div><div class="grand-total">الاجمالي العام: ${totalGeneral.toFixed(2)} ج.م</div></div></body></html>`;
+            const reportHtml = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><style>@page { size: 80mm auto; margin: 2mm; } body { font-family: 'Tahoma', sans-serif; direction: rtl; width: 98; font-size: 11px; margin: 0; padding: 0; } .header { text-align: center; border-bottom: 2px solid #000; padding: 5px 0; font-size:12px; margin-bottom: 10px; } table { width: 98%; border-collapse: collapse; margin-bottom: 10px; } th, td { border: 1px solid #000; padding: 4px 2px;font-weight: bold; text-align: center; } .footer { border-top: 2px double #000; padding-top: 5px; font-weight: bold; } .grand-total { border: 2px solid #000; padding: 5px; text-align: center; font-size: 14px; }</style>    
+</head><body><div class="header"><h2>سائق: ${titleName}</h2><div>التاريخ: ${date}</div></div><table><thead><tr><th style="width: 15%;">رقم</th><th style="width: 45%;">عنوان العميل</th><th style="width: 20%;">الخدمة</th><th style="width: 20%;">الإجمالي</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="footer"><div style="display:flex; justify-content:space-between;"><span>إجمالي التوصيل:</span><span>${totalDelivery.toFixed(2)}</span></div><div class="grand-total">الاجمالي العام: ${totalGeneral.toFixed(2)} ج.م</div></div></body></html>`;
 
             await sendMonthlyReportToPrinter(reportHtml, 'printSingleDriverReport', `تقرير السائق ${titleName}`);
         }
@@ -1504,7 +1510,8 @@
                     .final-box { margin-top: 20px; background: #f9f9f9; border: 2pt solid #000; border-radius: 5mm; padding: 15px; -webkit-print-color-adjust: exact; }
                     .final-val { font-size: 20pt; font-weight: 900; margin-top: 5px; color: #000; }
                     .footer { margin-top: 20px; font-size: 10px; border-top: 1px solid #eee; padding-top: 10px; }
-                </style></head><body>
+                </style>    
+</head><body>
                     <div class="header-box">
                         <h2>تقرير تقارير المبيعات</h2>
                         <p>التاريخ: ${date || new Date().toLocaleDateString('ar-EG')}</p>
@@ -1549,7 +1556,8 @@
                     table { width: 100%; border-collapse: collapse; margin-bottom: 15px; } 
                     th, td { border: 1px solid #000; padding: 5px 2px; text-align: center; font-weight: bold; } 
                     th { background: #f0f0f0; }
-                </style></head><body>
+                </style>    
+</head><body>
                     <div class="header">
                         <h2>تقرير ${document.querySelector('.tab-btn.active').textContent}</h2>
                         <div>التاريخ: ${date}</div>

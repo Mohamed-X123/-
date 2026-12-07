@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
     <script src="auth-check.js"></script>
     <title>تصميم إيصالات الصيدلية</title>
     <script src="touch-keyboard.js?v=focus-trigger-20261206"></script>
@@ -331,6 +332,8 @@
         .alert.success { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
         .alert.show { display: block; }
     </style>
+    
+    <link rel="stylesheet" href="mobile-fixes.css?v=20261207-mobile7">
 </head>
 <body>
 
@@ -963,6 +966,7 @@ function buildCashierPreviewHtml(type) {
         .totals-box { border:2px solid #000; padding:4px 6px; margin:2px 0; display:flex; justify-content:center; border-radius:4px; width:100%; }
         .footer { margin-top:8px; }
     </style>
+    
 </head>
 <body>
     ${logoSrc ? `<div class="logo-wrap" id="previewLogoWrapper"><div class="logo-frame" id="previewLogoFrame"><img src="${logoSrc}" class="logo" id="previewLogo" draggable="false" onerror="this.style.display='none'">${['n','s','e','w','ne','nw','se','sw'].map(handle => `<span class="logo-handle ${handle}" id="logoHandle_${handle}"></span>`).join('')}</div></div>` : ''}
@@ -1040,6 +1044,7 @@ function buildKitchenPreviewHtml() {
         tr { border-bottom:1px dashed #000; }
         .footer-line { border-top:2px solid #000; padding-top:5px; font-size:${fs('kitchenFooter')}; font-weight:${fw('kitchenFooter')}; }
     </style>
+    
 </head>
 <body>
     <div class="header-black">**توصيل**</div>

@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    
     <meta charset="UTF-8">
     <script src="api.js"></script>
     <script src="protection.js"></script>
@@ -307,6 +309,8 @@
     </style>
     <link rel="stylesheet" href="nav-drawer.css">
     <script src="nav-drawer.js?v=keyboard-focus-20261206"></script>
+    
+    <link rel="stylesheet" href="mobile-fixes.css?v=20261207-mobile7">
 </head>
 
 <body>
@@ -761,7 +765,8 @@
         }
 
         function buildDayReportDocument(content) {
-            return `<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>
+            return `<html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8"><style>
                 @page { size: 80mm auto; margin: 0; }
                 body { font-family: 'Cairo', Arial, sans-serif; direction: rtl; padding: 4mm; width: 72mm; margin: 0 auto; text-align: center; color: #000; font-size: 14px; }
                 h2 { margin: 0; font-size: 22px; }
@@ -782,7 +787,8 @@
                 .driver-order-fee, .expense-time { margin-top: 4px; font-size: 13px; }
                 .expense-amount { white-space: nowrap; font-size: 15px; }
                 .footer { margin-top: 20px; font-size: 12px; border-top: 1px solid #999; padding-top: 10px; }
-            </style></head><body>${content}</body></html>`;
+            </style>    
+</head><body>${content}</body></html>`;
         }
 
         async function sendDayReportToPrinter(printContent, title) {
